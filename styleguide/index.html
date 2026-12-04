@@ -29,14 +29,15 @@
       <section class="section" aria-labelledby="intro-title">
         <h1 id="intro-title">Graphic profile</h1>
         <p class="section__intro" id="intro-text">
-          Everything on this page is drawn with the 16 colours of the active palette and one pixel font. Switch both above;
-          the address bar updates, so a combination can be shared as a link.
+          Everything on this page is drawn with the 16 colors of the active palette and one pixel font. Switch both above;
+          the address bar updates, so a combination can be shared as a link. All artwork is original; third-party fonts
+          are used under their verified open licenses.
         </p>
         <p><a id="share-link" href="./">Link to this combination</a></p>
       </section>
 
-      <section class="section" aria-labelledby="colours-title">
-        <h2 id="colours-title" class="section__title">Colours</h2>
+      <section class="section" aria-labelledby="colors-title">
+        <h2 id="colors-title" class="section__title">Colors</h2>
         <p class="section__intro">Sixteen roles, the same in every palette. Code names a role or an alias, never a hex value.</p>
         <ul class="swatches" id="swatches"></ul>
         <h3 class="sg-subtitle">Aliases</h3>
@@ -74,7 +75,7 @@
             <p>A panel holds a group of things. Hard shadow, notched corners, no blur.</p>
           </div>
           <div class="panel panel--inset">
-            <p>An inset panel sits on the page colour.</p>
+            <p>An inset panel sits on the page color.</p>
           </div>
         </div>
 
@@ -105,6 +106,69 @@
           </div>
           <button class="btn btn--secondary" type="button" id="stamp-replay">Land it again</button>
         </div>
+      </section>
+
+      <section class="section" aria-labelledby="sprites-title">
+        <h2 id="sprites-title" class="section__title">Sprites</h2>
+        <p class="section__intro">
+          Every sprite in the manifest, at 1x and enlarged by a whole number. Each one is a grid of palette roles, so it
+          recolors with the palette. A hand-made PNG with the same name replaces the code-drawn placeholder.
+        </p>
+        <p class="caption" id="sprites-dpr"></p>
+        <div class="sprite-grid" id="sprites"></div>
+      </section>
+
+      <section class="section" aria-labelledby="avatars-title">
+        <h2 id="avatars-title" class="section__title">Viewer avatars</h2>
+        <p class="section__intro">
+          Twenty-four viewers generated from fixed seeds: four heads, four faces, four hats or hairstyles, eight head
+          colors and up to seven hat colors.
+        </p>
+        <div class="stage-frame" id="avatars"></div>
+      </section>
+
+      <section class="section" aria-labelledby="cakes-title">
+        <h2 id="cakes-title" class="section__title">Cakes</h2>
+        <p class="section__intro">
+          Twelve Half Baked cakes from fixed seeds. Each is one blob without holes, clearly irregular, and has at least one
+          cut in the great band.
+        </p>
+        <div class="cake-grid" id="cakes"></div>
+      </section>
+
+      <section class="section" aria-labelledby="loses-title">
+        <h2 id="loses-title" class="section__title">Host loses</h2>
+        <p class="section__intro">
+          The end of a lost match on the host stage (320 x 180): the scene freezes on the losing pose, the dunce cap drops,
+          then the ROTTED stamp lands. With reduced motion the end state is shown without the drop.
+        </p>
+        <div class="stage-frame bleed" id="host-loses"></div>
+        <div class="cluster sg-controls">
+          <button class="btn" type="button" id="loses-replay">Replay</button>
+          <button class="btn btn--secondary" type="button" id="loses-reduced">Show the reduced-motion version</button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="stream-title">
+        <h2 id="stream-title" class="section__title">Stream readability</h2>
+        <p class="section__intro">
+          A finished reveal on the host stage, as the stream sees it. Shown here at the largest whole-number scale that
+          fits this page. Judge the real thing in the capture view, which renders the identical scene at exactly 4x
+          (1280 x 720) on a page of its own.
+        </p>
+        <p><a href="./capture/" id="capture-link" data-keep-theme>Open 1280x720 capture view</a></p>
+        <div class="stage-frame bleed" id="stream-host"></div>
+        <p class="caption" id="stream-host-caption"></p>
+        <h3 class="sg-subtitle">Thumbnail size</h3>
+        <p class="section__intro">The same scene at 1x, 320 x 180: the size of a typical stream thumbnail.</p>
+        <div class="stage-frame bleed" id="stream-thumb"></div>
+        <p class="caption" id="stream-thumb-caption"></p>
+      </section>
+
+      <section class="section" aria-labelledby="phone-title">
+        <h2 id="phone-title" class="section__title">Phone stage</h2>
+        <p class="section__intro">The same moment from a viewer's side, on the 180 x 320 phone stage.</p>
+        <div class="stage-frame bleed" id="phone-mock"></div>
       </section>
     </main>
 

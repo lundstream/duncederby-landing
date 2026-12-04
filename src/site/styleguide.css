@@ -99,7 +99,7 @@ html {
   margin-bottom: calc(var(--u) * 6);
 }
 
-/* Colour swatches */
+/* Color swatches */
 
 .swatches {
   display: grid;
@@ -158,6 +158,62 @@ html {
 .sg-table th {
   color: var(--c-text-muted);
   font-weight: 400;
+}
+
+/* Sprites, avatars, cakes */
+
+.sprite-grid,
+.cake-grid {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.sprite-card,
+.cake-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+  margin: var(--u);
+  padding: calc(var(--u) * 6);
+  background: var(--c-surface);
+  box-shadow: var(--pixel-ring);
+  min-width: 0;
+}
+
+.sprite-card__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 6);
+  align-items: flex-end;
+}
+
+.sprite-card__view {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sprite-card__big {
+  flex: 1 1 120px;
+}
+
+.sprite-card__label,
+.cake-card__label {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--c-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.sprite-card__name {
+  color: var(--c-text);
+}
+
+.sg-controls {
+  margin-top: calc(var(--u) * 6);
 }
 
 /* Type scale */

@@ -17,6 +17,8 @@ export default defineConfig({
       input: {
         main: `${root}index.html`,
         styleguide: `${root}styleguide/index.html`,
+        capture: `${root}styleguide/capture/index.html`,
+        notFound: `${root}404.html`,
       },
     },
   },

@@ -1,0 +1,21 @@
+/* Capture view: the 1280 x 720 stage sits in the page's top-left corner with nothing around it. */
+
+.capture__stage {
+  display: block;
+  width: max-content;
+}
+
+.capture__info {
+  max-width: 1280px;
+  margin-inline: 0;
+  padding-block: calc(var(--u) * 8);
+}
+
+.capture__info > * + * {
+  margin-top: calc(var(--u) * 4);
+}
+
+.capture__title {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+}

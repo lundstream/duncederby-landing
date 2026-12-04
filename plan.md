@@ -11,7 +11,7 @@ Work items with status. Updated after every item.
 | 3 | Placeholder sprites and asset manifest (PNG overrides, favicon and social image generated at build time) | Done |
 | 4 | Half Baked playable demo (seeded cake, cut input, pixel scoring, scale reveal, roast lines, tests) | Done |
 | 5 | Landing page at `/` | Done |
-| 6 | Style guide at `/styleguide/` (switchers, URL parameters, all sections, stream and phone mocks) | Not started |
+| 6 | Style guide at `/styleguide/` (switchers, URL parameters, all sections, stream and phone mocks) | Done |
 | 7 | Docker and deployment (Dockerfile, nginx config, docker-compose.yml, README) | Not started |
 | 8 | Verification and report (tests, build, Docker image, third-party and palette checks, push) | Not started |
 
@@ -23,8 +23,8 @@ The review's requirements are built into the original items as they are made (se
 | # | Item | Built in | Status |
 |---|------|----------|--------|
 | R1 | Numbers, scale and reaction line agree (`judgeCut`, exact 50/50 only, "Almost 50/50", great cut guaranteed, silhouette = scored area) | 4 | Not started |
-| R2 | "Host loses" sequence on the host stage in the style guide (cap drop, ROTTED, score, replay, reduced motion) | 6 | Not started |
-| R3 | 720p test in its own view; host scene at the largest whole scale that fits; 1x thumbnail; no overflow at 320 px | 2, 6 | Pixel stage done (no downscaling, `exact` flag) |
+| R2 | "Host loses" sequence on the host stage in the style guide (cap drop, ROTTED, score, replay, reduced motion) | 6 | Built in item 6 (24 avatars kept) |
+| R3 | 720p test in its own view; host scene at the largest whole scale that fits; 1x thumbnail; no overflow at 320 px | 2, 6 | Built in items 2 and 6 (`/styleguide/capture/`) |
 | R4 | Palette rule verifiable after a PNG replacement (source palette, build-time rejection, checks per palette, art rule wording) | 3, 8 | Art rule wording done in docs |
 | R5 | Public copy and page order (new step 3, "Coming soon" in the headline area) | 5 | Built in item 5; both pages searched for "first to three wins" and "how wrong the host was" (none left) |
 | R6 | Acceptance checks in a browser and report | 8 | Not started |

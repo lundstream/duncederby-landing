@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="The Dunce Derby host stage at exactly 1280 x 720 for stream capture tests." />
+    <title>1280x720 capture view · Dunce Derby style guide</title>
+  </head>
+  <body class="capture">
+    <main id="main">
+      <div class="capture__stage" id="capture-stage"></div>
+      <div class="capture__info page">
+        <h1 class="capture__title">1280x720 capture view</h1>
+        <p id="capture-status" role="status"></p>
+        <p class="text-muted">
+          The host stage (320 x 180) at exactly 4x, in the top-left corner of the page. Capture this area in your
+          streaming software, or take a screenshot at 100% browser zoom on a display without scaling, and judge it as it
+          would look on a stream. The palette and font follow the address bar.
+        </p>
+        <p><a href="../" id="back-link" data-keep-theme>Back to the style guide</a></p>
+      </div>
+    </main>
+    <script type="module" src="/src/site/capture.ts"></script>
+  </body>
+</html>
