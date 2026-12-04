@@ -3,13 +3,80 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dunce Derby</title>
+    <title>Dunce Derby: can you beat your own chat?</title>
+    <meta
+      name="description"
+      content="A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your mistakes, on the big screen. Coming soon."
+    />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="%THEME_COLOR%" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dunce Derby" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="Dunce Derby: can you beat your own chat?" />
+    <meta
+      property="og:description"
+      content="A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your mistakes, on the big screen."
+    />
+    <meta property="og:image" content="%SITE_URL%/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Dunce Derby wordmark, a host wearing a dunce cap and a row of viewers." />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <a class="skip-link" href="#demo">Skip to the cake</a>
+
+    <header class="hero page">
+      <div class="hero__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
+      <h1 class="hero__title">Can you beat your own chat?</h1>
+      <p class="hero__status"><span class="badge badge--accent">Coming soon.</span></p>
+      <p class="hero__lead text-lead">
+        A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your mistakes,
+        on the big screen.
+      </p>
+    </header>
+
     <main id="main">
-      <h1>Dunce Derby</h1>
-      <p>Coming soon.</p>
+      <section class="demo page" id="demo" aria-labelledby="demo-title">
+        <h2 class="demo__title" id="demo-title">Try one: cut the cake in half.</h2>
+        <div class="demo__stage stage-frame bleed" id="demo-stage"></div>
+        <div class="demo__result">
+          <p class="demo__status" id="demo-status" role="status" aria-live="polite"></p>
+          <p class="demo__reaction" id="demo-reaction"></p>
+          <button class="btn" id="new-cake" type="button" hidden>New cake</button>
+        </div>
+        <p class="demo__hint text-muted" id="demo-hint">
+          Drag across the cake and let go to cut. With a mouse, move and click. With a keyboard, use the arrow keys and
+          press Enter.
+        </p>
+      </section>
+
+      <section class="how page" aria-labelledby="how-title">
+        <h2 class="how__title" id="how-title">How it works</h2>
+        <ol class="how__steps">
+          <li class="how__step">
+            <div class="how__art" data-art="host"></div>
+            <p>The host opens a room and drops the link in chat.</p>
+          </li>
+          <li class="how__step">
+            <div class="how__art" data-art="viewers"></div>
+            <p>Everyone plays the same 20-second challenge on their phone.</p>
+          </li>
+          <li class="how__step">
+            <div class="how__art" data-art="cap"></div>
+            <p>See the host's answer, then the truth. Highest score after five rounds wins. First to three ends it early.</p>
+          </li>
+        </ol>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="page"><p>A Lundstream project.</p></div>
+    </footer>
     <script type="module" src="/src/site/landing.ts"></script>
   </body>
 </html>

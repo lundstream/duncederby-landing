@@ -1,6 +1,6 @@
 /*
  * Base styles for any page that uses the graphic profile.
- * Colours: only var(--c-*) tokens, `transparent` and `currentColor`. Never a literal colour.
+ * Colors: only var(--c-*) tokens, `transparent` and `currentColor`. Never a literal color.
  * Sizes: type comes from the --fs-* / --lh-* scale; spacing and borders are multiples of --u.
  */
 
@@ -119,6 +119,10 @@ img {
 
 canvas {
   image-rendering: pixelated;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .visually-hidden {

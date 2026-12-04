@@ -1,0 +1,137 @@
+/* Landing page only. Mobile first. */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding-top: calc(var(--u) * 16);
+  padding-bottom: calc(var(--u) * 8);
+  text-align: center;
+}
+
+.hero__logo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.hero__title {
+  max-width: 16em;
+}
+
+.hero__status {
+  margin: 0;
+}
+
+.hero__lead {
+  max-width: 34em;
+  color: var(--c-text-muted);
+}
+
+/* Demo */
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding-block: calc(var(--u) * 12);
+  text-align: center;
+}
+
+.demo__stage {
+  width: calc(100% + var(--page-pad) * 2);
+}
+
+@media (min-width: 720px) {
+  .demo__stage {
+    width: 100%;
+  }
+}
+
+.half-baked__canvas {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.half-baked__canvas[aria-disabled='true'] {
+  cursor: default;
+}
+
+.demo__hint {
+  max-width: 34em;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.demo__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  max-width: 34em;
+}
+
+.demo__status:empty,
+.demo__reaction:empty {
+  display: none;
+}
+
+.demo__reaction {
+  color: var(--c-text-muted);
+}
+
+/* How it works */
+
+.how {
+  padding-block: calc(var(--u) * 12) calc(var(--u) * 8);
+}
+
+.how__title {
+  margin-bottom: calc(var(--u) * 10);
+  text-align: center;
+}
+
+.how__steps {
+  display: grid;
+  gap: calc(var(--u) * 10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+@media (min-width: 720px) {
+  .how__steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.how__step {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  counter-increment: step;
+}
+
+.how__step p {
+  max-width: 22em;
+}
+
+.how__step p::before {
+  content: counter(step) '. ';
+}
+
+.how__art {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-width: calc(var(--u) * 30);
+  min-height: calc(var(--u) * 48);
+}

@@ -1,0 +1,14 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  padding-block: calc(var(--u) * 24);
+  text-align: center;
+}
+
+.not-found__art {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
