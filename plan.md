@@ -27,8 +27,11 @@ The review's requirements are built into the original items as they are made (se
 | R3 | 720p test in its own view; host scene at the largest whole scale that fits; 1x thumbnail; no overflow at 320 px | 2, 6 | Built in items 2 and 6 (`/styleguide/capture/`) |
 | R4 | Palette rule verifiable after a PNG replacement (source palette, build-time rejection, checks per palette, art rule wording) | 3, 8 | Built in items 3 and 8 (source palette Party Paper, build-time rejection, `check:dist`, per-palette browser checks) |
 | R5 | Public copy and page order (new step 3, "Coming soon" in the headline area) | 5 | Built in item 5; both pages searched for "first to three wins" and "how wrong the host was" (none left) |
-| R6 | Acceptance checks in a browser and report | 8 | Not started |
+| R6 | Acceptance checks in a browser and report | 8 | Done: 42/42 browser checks against the Docker image; record and open points in docs/verification.md |
 
 ## Notes
 
 - Commit after each completed numbered item. Never stop inside an item.
+- R1 to R5 have no commits of their own: each was built into the original item named above and
+  is part of that item's commit. R6 is recorded in `docs/verification.md`.
+- Open points for a next session are listed under "Not verified" in `docs/verification.md`.
