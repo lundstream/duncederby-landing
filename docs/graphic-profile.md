@@ -390,7 +390,7 @@ PNGs exist, do not change it or Party Paper's hex values: the PNGs would stop ma
 ### The cut
 
 - One vertical cut on a column boundary. A boundary has no width in virtual pixels, so the cut
-  line is drawn at device resolution, centerd on it, across the plate. The knife sits above the
+  line is drawn at device resolution, centered on it, across the plate. The knife sits above the
   plate with its blade seam on the boundary and never covers a cake pixel.
 - Touch: the line follows the finger and can be adjusted until release, which cuts. Just above the
   fingertip the line is drawn wider with light edges, so the finger does not hide it. A vertical

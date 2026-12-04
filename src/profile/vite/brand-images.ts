@@ -51,7 +51,7 @@ export function encodeIco(pngs: Array<{ size: number; data: Buffer }>): Buffer {
 }
 
 /** Centers `src` inside a new grid of the given size. */
-function centerd(src: PixelGrid, width: number, height: number): PixelGrid {
+function centered(src: PixelGrid, width: number, height: number): PixelGrid {
   const out = emptyGrid(width, height)
   blit(out, src, Math.floor((width - src.width) / 2), Math.floor((height - src.height) / 2))
   return out
@@ -70,12 +70,12 @@ export function buildBrandImages(overrides: SpriteOverrides = {}): BrandImage[] 
   const cap32 = sprite('dunce-cap-32')
 
   const ico = encodeIco([
-    { size: 16, data: encodePng(centerd(cap16, 16, 16), palette, 1) },
-    { size: 32, data: encodePng(centerd(cap16, 16, 16), palette, 2) },
+    { size: 16, data: encodePng(centered(cap16, 16, 16), palette, 1) },
+    { size: 32, data: encodePng(centered(cap16, 16, 16), palette, 2) },
   ])
 
   // 180 x 180, opaque (iOS fills transparency with black): the 32 px cap at 5x on the page color.
-  const touch = encodePng(centerd(cap32, 36, 36), palette, 5, 'bg')
+  const touch = encodePng(centered(cap32, 36, 36), palette, 5, 'bg')
 
   return [
     { fileName: 'favicon.ico', contentType: 'image/x-icon', data: ico },

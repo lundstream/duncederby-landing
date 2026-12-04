@@ -99,7 +99,7 @@ export function pans(layout: StageLayout, tilt: number): { left: PanPlacement; r
   return { left: place(-BEAM_HALF_LENGTH), right: place(BEAM_HALF_LENGTH) }
 }
 
-/** Where each piece rests on its pan: centerd on the pan, kept inside the stage. */
+/** Where each piece rests on its pan: centered on the pan, kept inside the stage. */
 export function piecesOnPans(layout: StageLayout, tilt: number, c: PreparedCut): { left: Point; right: Point } {
   const p = pans(layout, tilt)
   const put = (pan: PanPlacement, w: number, h: number): Point => {
@@ -156,7 +156,7 @@ export function knifeRestY(p: PreparedCake): number {
 
 /**
  * The cut line, drawn at device resolution exactly on the column boundary (a boundary has no width
- * in virtual pixels). Two device pixels or more, centerd on the boundary, across the plate.
+ * in virtual pixels). Two device pixels or more, centered on the boundary, across the plate.
  */
 export function drawCutLine(ctx: CanvasRenderingContext2D, p: PreparedCake, cut: number, deviceScale: number, palette: Palette): void {
   const x = (p.origin.x + cut) * deviceScale
@@ -173,7 +173,7 @@ export const TOUCH_MARKER = { gap: 8, length: 26 } as const
 /**
  * While a finger aims, the cut line just above the fingertip is drawn wider with light edges, so
  * the player sees exactly where the cut is although the finger covers the touch point. Device
- * resolution, centerd on the boundary; it never hides more than the boundary itself.
+ * resolution, centered on the boundary; it never hides more than the boundary itself.
  */
 export function drawTouchMarker(ctx: CanvasRenderingContext2D, p: PreparedCake, cut: number, touchY: number, deviceScale: number, palette: Palette): void {
   const x = (p.origin.x + cut) * deviceScale

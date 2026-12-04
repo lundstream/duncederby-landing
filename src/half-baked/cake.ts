@@ -80,7 +80,7 @@ function randomShape(rng: Rng): Shape {
   }
 }
 
-/** Polygon vertices in 1/SUB pixel units, centerd on (0, 0). Integer only. */
+/** Polygon vertices in 1/SUB pixel units, centered on (0, 0). Integer only. */
 function polygon(shape: Shape): Array<[number, number]> {
   const pts: Array<[number, number]> = []
   for (let k = 0; k < N; k++) {

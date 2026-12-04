@@ -33,7 +33,6 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **Jersey 10's native size is 56/3 px (18.667 px).** One font pixel is 75 of 1400 units; fractional CSS font sizes are fine and keep every glyph pixel on a whole CSS pixel.
 - **Latin subset, weight 400 only, `font-synthesis: none`.** The UI is English; synthetic bold smears pixel glyphs.
 - **Two type scales per font (below and above 720 CSS px), body never below 16 CSS px.** Pixel fonts only come in whole multiples, so a phone and a desktop need different multiples for headings.
-
 - **Default look: Chalkboard with Jersey 10 (`src/profile/defaults.ts`).** It is the recommended combination (see the final report): the classroom chalkboard is where a dunce cap belongs, and Jersey 10 is the most readable font on a stage and on stream.
 
 ## Tokens and theming
@@ -63,7 +62,7 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 
 ## Half Baked
 
-- **Cake shape: a 32-point polygon with five seeded harmonics, rasterized with exact integer tests, then cleaned (largest 4-connected component, holes filled).** Smooth, lopsided blobs; integer-only maths keeps every device in agreement.
+- **Cake shape: a 32-point polygon with five seeded harmonics, rasterized with exact integer tests, then cleaned (largest 4-connected component, holes filled).** Smooth, lopsided blobs; integer-only math keeps every device in agreement.
 - **Irregularity is enforced, not hoped for:** at most 90 % mirror overlap and the middle of the bounding box at least 4 points off; otherwise the seed is re-rolled from the same RNG stream.
 - **Bands: great = 49/51 or better (incl. Almost and Perfect), average = up to 40/60, terrible beyond. Tilt: 1 step up to 48/52, 2 up to 40/60, 3 beyond; 7 beam sprites in all.** Few, clearly different steps read on a stream; the bands follow the steps.
 - **Rounding: left share rounded half to even, right = 100 - left.** Always sums to 100 and is symmetric (mirroring the cut mirrors the numbers).
@@ -77,7 +76,7 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 
 ## Pages
 
-- **The landing hero is centerd; "Coming soon." is an accent badge directly under the headline.** R5 moved it into the headline area so a visitor sees at once that the full game comes later.
+- **The landing hero is centered; "Coming soon." is an accent badge directly under the headline.** R5 moved it into the headline area so a visitor sees at once that the full game comes later.
 - **The demo's result, reaction and "New cake" button sit directly under the stage; the instructions follow.** After a keyboard cut, focus moves to "New cake" with a minimal scroll, so the result on the stage stays in view.
 - **"How it works" has small illustrations (host, three viewers, the cap).** They use the profile's sprites and show the identity without using ROTTED on the landing page.
 - **The style guide keeps 24 generated avatars (R2 allowed 12).** They are one canvas and cost nothing; the Host loses sequence did not need the trade.
@@ -93,7 +92,9 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **`absolute_redirect off` in nginx.** `/styleguide` -> `/styleguide/` must not leak the container's internal port behind a proxy.
 - **Healthcheck on `/healthz` with busybox `wget`.** It is already in nginx:alpine; no extra packages.
 
-- **Reduced motion turns animations and transitions off (`animation: none`, `transition: none`), instead of the common 0.01 ms reset.** The reset makes every property change a transition (transition-property defaults to `all`), so colours could blend for a frame; found by the browser check.
+## Fixes found by the checks
+
+- **Reduced motion turns animations and transitions off (`animation: none`, `transition: none`), instead of the common 0.01 ms reset.** The reset makes every property change a transition (transition-property defaults to `all`), so colors could blend for a frame; found by the browser check.
 - **The wordmark is capped at 4x below 720 px (6x above).** At 6x on a 360 px phone the logo filled the first screen; at 4x the cake starts on it.
 - **A palette-styled 404 page (`404.html`, served by nginx for unknown paths).** nginx's default error page is white and outside every palette.
 

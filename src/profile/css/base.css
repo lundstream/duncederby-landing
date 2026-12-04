@@ -153,7 +153,7 @@ canvas {
 
 /*
  * Reduced motion: no animations and no transitions at all. (The common "0.01ms" reset would turn
- * every property change, colours included, into a transition, because transition-property
+ * every property change, colors included, into a transition, because transition-property
  * defaults to `all`; a palette switch could then blend for a frame.)
  */
 @media (prefers-reduced-motion: reduce) {
