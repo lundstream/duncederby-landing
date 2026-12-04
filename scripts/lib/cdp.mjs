@@ -194,7 +194,11 @@ export async function launch({ width = 1280, height = 900, dpr = 1, mobile = fal
     },
     async screenshot(file, clip) {
       const params = { format: 'png' }
-      if (clip) params.clip = { ...clip, scale: 1 }
+      if (clip) {
+        params.clip = { ...clip, scale: 1 }
+        // Without this, any part of the clip below the viewport comes back blank.
+        params.captureBeyondViewport = true
+      }
       const r = await send('Page.captureScreenshot', params)
       fs.mkdirSync(path.dirname(file), { recursive: true })
       fs.writeFileSync(file, Buffer.from(r.data, 'base64'))

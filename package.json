@@ -11,7 +11,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:dist": "node scripts/check-dist.mjs"
+    "check:dist": "node --experimental-strip-types --no-warnings scripts/check-dist.ts",
+    "verify:browser": "node --experimental-strip-types --no-warnings scripts/verify-browser.mjs",
+    "sprites:sheet": "node --experimental-strip-types --no-warnings scripts/sprite-sheet.ts",
+    "palettes:write": "node --experimental-strip-types --no-warnings scripts/write-palette-files.ts"
   },
   "engines": {
     "node": ">=22"

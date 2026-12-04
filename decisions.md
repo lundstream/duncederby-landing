@@ -93,7 +93,13 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **`absolute_redirect off` in nginx.** `/styleguide` -> `/styleguide/` must not leak the container's internal port behind a proxy.
 - **Healthcheck on `/healthz` with busybox `wget`.** It is already in nginx:alpine; no extra packages.
 
+- **Reduced motion turns animations and transitions off (`animation: none`, `transition: none`), instead of the common 0.01 ms reset.** The reset makes every property change a transition (transition-property defaults to `all`), so colours could blend for a frame; found by the browser check.
+- **The wordmark is capped at 4x below 720 px (6x above).** At 6x on a 360 px phone the logo filled the first screen; at 4x the cake starts on it.
+- **A palette-styled 404 page (`404.html`, served by nginx for unknown paths).** nginx's default error page is white and outside every palette.
+
 ## Verification
 
 - **`scripts/check-dist.ts` checks the build output; `scripts/verify-browser.mjs` checks a running build in headless Edge.** The first proves what is authored, the second what is actually rendered, per palette.
 - **The font copyright URLs are allow-listed in the third-party check.** They are license text shown on the style guide, never requested; the browser check confirms no request leaves the origin.
+- **The UI-color screenshots are taken with `Page.setBypassCSP`.** The check hides text with its own injected style, which the production CSP (correctly) blocks; the routes check runs with the real CSP and confirms no violations.
+- **Browser checks run against the Docker container on `LANDING_PORT=8089` here.** Docker Desktop's backend already listens on 127.0.0.1:8080 on this machine; the default stays 8080.
