@@ -88,6 +88,21 @@ docker compose up -d --build          # http://localhost:8080
 LANDING_PORT=9000 docker compose up -d --build
 ```
 
+## Deployed with Portainer
+
+The live site runs as a Portainer stack named `duncederby-landing`:
+
+- **Git-based stack** from this repository: branch `main`, compose file `docker-compose.yml`. The
+  image is built on the server, and the unit tests run as part of that build.
+- **Automatic updates by polling** the repository every 5 minutes. A push to `main` is built and
+  deployed without manual steps; a failing test stops the build and leaves the running site as it
+  was. `pull_policy: build` in the compose file keeps Portainer's pre-redeploy image pull from
+  failing on the locally built image.
+- **Stack environment variables:** `LANDING_PORT` (the host port, default `8080`) and `SITE_URL`
+  (the public origin used in the Open Graph tags, default `https://duncederby.com`).
+- A reverse proxy in front of the stack terminates TLS for the domain and forwards to the stack's
+  host port. `/healthz` answers `ok` for health checks.
+
 ## What the server sends
 
 - A Content-Security-Policy that allows same-origin resources only, plus `nosniff`,

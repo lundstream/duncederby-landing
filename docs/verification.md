@@ -52,8 +52,10 @@ Screenshots of the touch aim and result, the Host loses frames and the capture a
   viewports; zooming in a desktop browser was not tested by hand.
 - **A real stream.** The capture view is pixel-exact, but no capture through streaming software and a
   platform's video compression was judged.
-- **Portainer.** The stack was built and run with `docker compose` locally; deployment through
-  Portainer from the Git repository was not performed.
+- **HTTPS in production.** The Portainer stack is deployed and was checked over plain HTTP on the
+  local network: health, pages and 38 of the 42 browser checks pass; the other 4 only report the
+  browser's expected warning that `Cross-Origin-Opener-Policy` is ignored without HTTPS. The site
+  behind the HTTPS reverse proxy for the domain has not been checked.
 - **Screen readers.** ARIA roles, labels, values and the live region are set and checked by script,
   but no screen reader was used.
 - **Link previews.** The Open Graph tags and the 1200 x 630 image exist; how chat apps and social

@@ -93,6 +93,10 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **Healthcheck on `/healthz` with busybox `wget`.** It is already in nginx:alpine; no extra packages.
 - **`pull_policy: build` on the service.** Portainer's Git polling runs a pull before every redeploy (Portainer 2.33 source); the locally built image is on no registry, so that pull failed (tested with Docker Compose). With `pull_policy: build` the pull is skipped and the image is built from the new commit.
 - **`LANDING_PORT` and `SITE_URL` are the only stack variables, both with defaults (8080, https://duncederby.com).** Server-specific values live in the Portainer stack, never in the repository.
+- **Deployed as a Git-based Portainer stack, `duncederby-landing`, with automatic updates by polling every 5 minutes.** Pushes to `main` deploy themselves; the image is built and tested on the server, so a failing test never replaces the running site.
+- **The host port was chosen at deploy time as the first free port counting up from 8080.** It is a stack variable on the server and is not recorded in the repository.
+- **Server details (addresses, ports, tokens) are kept out of the repository, commits and docs.** The repository is public; the Portainer API was driven from a local script that reads the credentials from the user environment.
+- **A browser warning about `Cross-Origin-Opener-Policy` is expected when the stack is opened over plain HTTP on a LAN address.** Browsers only honor COOP on HTTPS or localhost; through the HTTPS reverse proxy the header applies and the warning goes away.
 
 ## Neutral match format
 
