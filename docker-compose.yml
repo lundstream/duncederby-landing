@@ -1,0 +1,19 @@
+# Dunce Derby landing page. Builds the image from this repository, so it can be deployed as a
+# Portainer stack straight from Git. Set LANDING_PORT to choose the host port (default 8080).
+services:
+  landing:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SITE_URL: ${SITE_URL:-https://duncederby.com}
+    image: duncederby-landing:latest
+    ports:
+      - "${LANDING_PORT:-8080}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

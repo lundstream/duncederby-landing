@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.git
+.verify
+.vscode
+.idea
+*.log
+.env
+.env.*

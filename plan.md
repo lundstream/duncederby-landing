@@ -12,7 +12,7 @@ Work items with status. Updated after every item.
 | 4 | Half Baked playable demo (seeded cake, cut input, pixel scoring, scale reveal, roast lines, tests) | Done |
 | 5 | Landing page at `/` | Done |
 | 6 | Style guide at `/styleguide/` (switchers, URL parameters, all sections, stream and phone mocks) | Done |
-| 7 | Docker and deployment (Dockerfile, nginx config, docker-compose.yml, README) | Not started |
+| 7 | Docker and deployment (Dockerfile, nginx config, docker-compose.yml, README) | Done |
 | 8 | Verification and report (tests, build, Docker image, third-party and palette checks, push) | Not started |
 
 ## Review brief (arrived during item 2)
