@@ -1,5 +1,9 @@
 # Dunce Derby landing page. Builds the image from this repository, so it can be deployed as a
-# Portainer stack straight from Git. Set LANDING_PORT to choose the host port (default 8080).
+# Portainer stack straight from Git.
+#
+# Stack environment variables (both optional):
+#   LANDING_PORT  host port for the site (default 8080)
+#   SITE_URL      public origin used in the Open Graph tags at build time (default https://duncederby.com)
 services:
   landing:
     build:
@@ -8,6 +12,9 @@ services:
       args:
         SITE_URL: ${SITE_URL:-https://duncederby.com}
     image: duncederby-landing:latest
+    # The image only exists locally: always build it, never try to pull it from a registry.
+    # (Portainer's Git polling runs a pull before every redeploy; without this the pull fails.)
+    pull_policy: build
     ports:
       - "${LANDING_PORT:-8080}:80"
     restart: unless-stopped

@@ -34,7 +34,7 @@ The review's requirements are built into the original items as they are made (se
 | # | Item | Status |
 |---|------|--------|
 | T1 | Public copy neutral about the match format (step 3, "Host loses" label, no scores in specimens, note in the profile) | Done |
-| T2 | Prepare the deployment (find the environment and a free port, site address and port from stack variables) | Not started |
+| T2 | Prepare the deployment (find the environment and a free port, site address and port from stack variables) | Done (one Docker environment; a free port chosen; `pull_policy: build` so polling redeploys can build) |
 | T3 | Deploy as a Git-based Portainer stack with automatic updates by polling | Not started |
 | T4 | Verify the deployed site, README section, report | Not started |
 
