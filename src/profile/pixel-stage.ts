@@ -2,7 +2,7 @@
  * Pixel stage: a canvas with a fixed virtual resolution, scaled up by whole numbers only.
  *
  * You draw into `stage.ctx`, which is exactly `width` x `height` virtual pixels, then call
- * `present()`. The frame is copied to the visible canvas with nearest-neighbour scaling.
+ * `present()`. The frame is copied to the visible canvas with nearest-neighbor scaling.
  *
  * Scale rules (see docs/graphic-profile.md, "Scaling"):
  * - The scale is counted in device pixels, so every virtual pixel is an exact k x k square of
@@ -12,7 +12,7 @@
  * - 'fit' mode picks the largest whole-number scale that fits the container.
  * - 'fixed' mode shows an exact CSS size (1x thumbnail, 4x capture view). When the device pixel
  *   ratio makes that a fractional number of device pixels, `exact` is false and the browser's
- *   nearest-neighbour scaling makes some pixel rows one device pixel wider. Colours stay exact.
+ *   nearest-neighbor scaling makes some pixel rows one device pixel wider. Colors stay exact.
  */
 
 export type StageMode = { kind: 'fit'; maxCssScale?: number } | { kind: 'fixed'; cssScale: number }
@@ -100,7 +100,8 @@ export function chooseScale(input: ScaleInput): ScaleChoice {
 export interface PixelStageOptions {
   width: number
   height: number
-  mode?: StageMode
+  /** A mode, or a function read on every fit (for a mode that depends on the viewport). */
+  mode?: StageMode | (() => StageMode)
   /** Extra height limit in CSS px, read on every fit (for example a share of the viewport). */
   maxHeight?: () => number
   /** Called after every re-fit, before the next present(). */
@@ -176,7 +177,7 @@ export class PixelStage {
     }
   }
 
-  /** Copies the virtual frame to the visible canvas with nearest-neighbour scaling. */
+  /** Copies the virtual frame to the visible canvas with nearest-neighbor scaling. */
   present(): void {
     const c = this.choice
     this.view.imageSmoothingEnabled = false
@@ -216,7 +217,7 @@ export class PixelStage {
       availableWidth,
       availableHeight,
       devicePixelRatio: window.devicePixelRatio || 1,
-      mode: this.options.mode,
+      mode: typeof this.options.mode === 'function' ? this.options.mode() : this.options.mode,
     })
   }
 
