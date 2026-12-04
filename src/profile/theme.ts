@@ -63,7 +63,7 @@ export function applyTheme(change: Partial<Theme>, options: { updateUrl?: boolea
   return next
 }
 
-/** Makes the browser chrome colour follow the page background. */
+/** Makes the browser chrome color follow the page background. */
 function syncThemeColorMeta(theme: Theme): void {
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   if (!meta) {
@@ -81,7 +81,7 @@ export function onThemeChange(listener: (theme: Theme) => void): () => void {
   return () => observer.disconnect()
 }
 
-/** Call once at start-up: normalises the attributes and the theme-color meta. */
+/** Call once at start-up: normalizes the attributes and the theme-color meta. */
 export function initTheme(): Theme {
   return applyTheme(themeFromSearch(location.search))
 }

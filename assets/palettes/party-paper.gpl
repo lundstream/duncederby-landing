@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Dunce Derby Party Paper
+Columns: 4
+#
+249 233 200	bg
+255 255 255	surface
+ 30  18  38	outline
+ 59  40  81	ink
+109  90 114	muted
+255 106  61	primary
+ 79 147 248	secondary
+255 201  40	accent
+ 56 180 108	success
+214  31  72	danger
+226 160  80	cake
+142  75  38	cake-shade
+255 188 220	frosting
+217 205 239	plate
+196 230 246	paper
+127 169 210	paper-shade

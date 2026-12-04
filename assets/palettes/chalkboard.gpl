@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Dunce Derby Chalkboard
+Columns: 4
+#
+ 27  50  39	bg
+ 42  74  58	surface
+ 11  21  17	outline
+243 241 231	ink
+168 196 179	muted
+246 213  92	primary
+142 196 236	secondary
+201 166 242	accent
+142 219 140	success
+204  42  32	danger
+216 154  82	cake
+126  70  37	cake-shade
+248 188 213	frosting
+208 218 219	plate
+238 220 174	paper
+179 156 106	paper-shade

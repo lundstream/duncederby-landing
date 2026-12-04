@@ -31,7 +31,7 @@ export interface FontLicense {
   spdx: 'OFL-1.1'
   copyright: string
   source: string
-  /** How the licence was verified. */
+  /** How the license was verified. */
   verified: string
 }
 

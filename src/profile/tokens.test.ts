@@ -16,7 +16,7 @@ describe('buildTokensCss', () => {
     }
   })
 
-  it('contains no colour literal that is not a palette colour', () => {
+  it('contains no color literal that is not a palette color', () => {
     const allowed = new Set(PALETTE_IDS.flatMap((id) => Object.values(PALETTES[id].colors)))
     const literals = css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []
     expect(literals.length).toBe(PALETTE_IDS.length * ROLES.length)

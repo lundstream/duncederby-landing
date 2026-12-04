@@ -21,8 +21,8 @@ const TEXT_PAIRS: Array<[ColorName, ColorName]> = [
   ['on-danger', 'danger'],
 ]
 
-/** Colours that touch in the art. They must stay apart after video compression. */
-const NEIGHBOURS: Array<[ColorName, ColorName, number]> = [
+/** Colors that touch in the art. They must stay apart after video compression. */
+const NEIGHBORS: Array<[ColorName, ColorName, number]> = [
   ['cake-shade', 'plate', 3], // the edge of the scored area: must be unmistakable
   ['cake', 'cake-shade', 2],
   ['paper', 'paper-shade', 1.5],
@@ -32,7 +32,7 @@ const NEIGHBOURS: Array<[ColorName, ColorName, number]> = [
 const MIN_OKLAB_DISTANCE = 0.06
 
 describe.each(PALETTE_IDS.map((id) => [id, PALETTES[id]] as [string, Palette]))('palette %s', (_id, p) => {
-  it('has exactly 16 distinct #rrggbb colours, one per role', () => {
+  it('has exactly 16 distinct #rrggbb colors, one per role', () => {
     expect(Object.keys(p.colors).sort()).toEqual([...ROLES].sort())
     for (const hex of Object.values(p.colors)) expect(hex).toMatch(/^#[0-9a-f]{6}$/)
     expect(new Set(Object.values(p.colors)).size).toBe(16)
@@ -61,11 +61,11 @@ describe.each(PALETTE_IDS.map((id) => [id, PALETTES[id]] as [string, Palette]))(
     }
   })
 
-  it.each(NEIGHBOURS)('keeps %s and %s apart (contrast >= %s)', (a, b, min) => {
+  it.each(NEIGHBORS)('keeps %s and %s apart (contrast >= %s)', (a, b, min) => {
     expect(contrastRatio(resolveColor(p, a), resolveColor(p, b))).toBeGreaterThanOrEqual(min)
   })
 
-  it(`keeps every pair of colours at least ${MIN_OKLAB_DISTANCE} apart in OKLab`, () => {
+  it(`keeps every pair of colors at least ${MIN_OKLAB_DISTANCE} apart in OKLab`, () => {
     const hexes = ROLES.map((r) => [r, p.colors[r]] as const)
     for (let i = 0; i < hexes.length; i++) {
       for (let j = i + 1; j < hexes.length; j++) {

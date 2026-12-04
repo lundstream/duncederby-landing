@@ -5,7 +5,7 @@
  * Output:
  *   :root[data-palette="<id>"] { --c-<role>: #hex; --c-<alias>: var(--c-<role>); color-scheme }
  *   :root[data-font="<id>"]    { --font-family; --fs-<step>; --lh-<step> } (+ wide breakpoint)
- * The defaults are also applied to plain :root, so the page has colours before any attribute is set.
+ * The defaults are also applied to plain :root, so the page has colors before any attribute is set.
  */
 import { DEFAULT_FONT, DEFAULT_PALETTE } from './defaults.ts'
 import { FONT_IDS, FONTS, TYPE_STEPS, WIDE_BREAKPOINT, formatPx, stepSize, type FontDef } from './fonts.ts'

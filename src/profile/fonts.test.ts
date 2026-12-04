@@ -29,7 +29,7 @@ describe.each(FONT_IDS)('type scale for %s', (id) => {
     expect(stepSize(font, 'small', false).size).toBeGreaterThanOrEqual(16)
   })
 
-  it('records a verified open licence', () => {
+  it('records a verified open license', () => {
     expect(font.license.spdx).toBe('OFL-1.1')
     expect(font.license.copyright).toMatch(/Copyright/)
   })

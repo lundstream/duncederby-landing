@@ -19,12 +19,12 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 
 ## Palettes
 
-- **16 roles: bg, surface, outline, ink, muted, primary, secondary, accent, success, danger, cake, cake-shade, frosting, plate, paper, paper-shade.** The brief's example roles plus `outline` (sprites need a dark outline even where text is light) and `secondary` (the chat's colour, opposite the host's `primary`).
-- **Aliases (`text`, `on-primary`, `focus`, ...) map to roles per palette.** Pairings like "text on red" need light text in one palette and dark in another; aliases do that without a 17th colour.
-- **Every palette rule is a unit test:** WCAG AA for every text pairing, 3:1 for focus rings and button boundaries, 3:1 for the scored cake edge (`cake-shade` on `plate`), and at least 0.06 OKLab between any two colours. A palette that breaks a rule cannot be built.
+- **16 roles: bg, surface, outline, ink, muted, primary, secondary, accent, success, danger, cake, cake-shade, frosting, plate, paper, paper-shade.** The brief's example roles plus `outline` (sprites need a dark outline even where text is light) and `secondary` (the chat's color, opposite the host's `primary`).
+- **Aliases (`text`, `on-primary`, `focus`, ...) map to roles per palette.** Pairings like "text on red" need light text in one palette and dark in another; aliases do that without a 17th color.
+- **Every palette rule is a unit test:** WCAG AA for every text pairing, 3:1 for focus rings and button boundaries, 3:1 for the scored cake edge (`cake-shade` on `plate`), and at least 0.06 OKLab between any two colors. A palette that breaks a rule cannot be built.
 - **Button boundary = fill or border.** In Party Paper the orange fill is close to the cream page, but every button has a dark ink border; WCAG 1.4.11 is met by either.
 - **Party Paper's dunce cap is pale blue paper.** White is taken by the cards and cream by the page; a third near-white would fail the distinctness rule.
-- **The ROTTED stamp is a filled red label with its own text colour (`on-danger`).** Red text on a dark page cannot reach 3:1 in the dark palettes while staying a strong red; a filled stamp can.
+- **The ROTTED stamp is a filled red label with its own text color (`on-danger`).** Red text on a dark page cannot reach 3:1 in the dark palettes while staying a strong red; a filled stamp can.
 - **Hex values live only in `palettes.ts`; the docs repeat them and a test keeps both in sync.**
 
 ## Fonts
@@ -34,14 +34,66 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **Latin subset, weight 400 only, `font-synthesis: none`.** The UI is English; synthetic bold smears pixel glyphs.
 - **Two type scales per font (below and above 720 CSS px), body never below 16 CSS px.** Pixel fonts only come in whole multiples, so a phone and a desktop need different multiples for headings.
 
+- **Default look: Chalkboard with Jersey 10 (`src/profile/defaults.ts`).** It is the recommended combination (see the final report): the classroom chalkboard is where a dunce cap belongs, and Jersey 10 is the most readable font on a stage and on stream.
+
 ## Tokens and theming
 
 - **CSS tokens are generated from TypeScript into a virtual module (`virtual:profile/tokens.css`).** No drift between CSS and TypeScript is possible.
 - **A tiny blocking boot script applies `?palette=`/`?font=` before first paint.** A module script runs too late and the default look would flash; it is a same-origin file because the CSP forbids inline scripts.
 - **The UI pixel unit `--u` is 2 CSS px.** It matches one font pixel of body text in the 8 px fonts.
-- **Pixel borders are four offset box-shadows.** They leave the corners empty (the notched pixel corner) without images or clip-path, and stay recolourable.
+- **Pixel borders are four offset box-shadows.** They leave the corners empty (the notched pixel corner) without images or clip-path, and stay recolorable.
 
 ## Pixel stage
 
 - **Stage scale is counted in device pixels, never below 1 CSS px per virtual pixel.** Device pixels keep every virtual pixel an exact square at ratios like 2.625; the 1 CSS px floor is the "no downscaling" rule from R3.
-- **Fixed-scale stages report `exact: false` instead of pretending.** A 1x thumbnail on a 150 % display cannot be pixel-exact; the colours stay exact and the page says so.
+- **Fixed-scale stages report `exact: false` instead of pretending.** A 1x thumbnail on a 150 % display cannot be pixel-exact; the colors stay exact and the page says so.
+
+## Sprites and images
+
+- **Sprites are grids of role indices with a shared one-character legend.** Readable as ASCII art, diffable, recolorable, and usable in the browser, in Node and in tests.
+- **The character art (caps, host, brain cell, avatar parts, wordmark, stamp) was drawn by a sub-agent working to a written contract**, while the scale, knife and infrastructure were built in parallel. Pixel art needs many render-and-look rounds; the contract fixed ids, sizes, color rules and anchors.
+- **Scale beam, pans and base are generated in code (integer staircase per tilt step).** Exact symmetric steps are easier to guarantee in code than by hand; each step is still its own sprite.
+- **Replacement PNGs are validated and converted at build time and baked into the bundle as role grids.** No PNG is decoded in the browser, so color management cannot shift a color, and a bad file can stop the build.
+- **Source palette for replacement PNGs: Party Paper, as its own constant (`SOURCE_PALETTE`).** It is light and saturated, so mistakes are visible while drawing; keeping it separate from the default palette means changing the default never breaks existing PNGs.
+- **An unknown file name in `assets/sprites/` is an error too.** A typo would otherwise be silently ignored.
+- **Palette files for drawing tools (`assets/palettes/*.hex`, `*.gpl`) are generated and test-checked.** Artists load the exact palette instead of typing hex values.
+- **Favicon: a `.ico` with 16 and 32 px PNGs of the 16 px cap; Apple touch icon 180 x 180 opaque (cap at 5x); social image 200 x 105 virtual pixels at 6x = exactly 1200 x 630.** 6x is the only whole factor that hits 1200 x 630 exactly; the touch icon is opaque because iOS fills transparency with black.
+- **Stage text is rasterized from the active web font at its native size and thresholded to one palette color.** It follows the font switcher, stays crisp and never adds anti-aliased colors. Build-time images use no running text, since Node cannot rasterize the web fonts.
+- **`%SITE_URL%` (default `https://duncederby.com`, override with `SITE_URL`) and `%THEME_COLOR%` are filled in by the plugin.** Open Graph needs absolute URLs, and no hex value may live outside `palettes.ts`.
+
+## Half Baked
+
+- **Cake shape: a 32-point polygon with five seeded harmonics, rasterized with exact integer tests, then cleaned (largest 4-connected component, holes filled).** Smooth, lopsided blobs; integer-only maths keeps every device in agreement.
+- **Irregularity is enforced, not hoped for:** at most 90 % mirror overlap and the middle of the bounding box at least 4 points off; otherwise the seed is re-rolled from the same RNG stream.
+- **Bands: great = 49/51 or better (incl. Almost and Perfect), average = up to 40/60, terrible beyond. Tilt: 1 step up to 48/52, 2 up to 40/60, 3 beyond; 7 beam sprites in all.** Few, clearly different steps read on a stream; the bands follow the steps.
+- **Rounding: left share rounded half to even, right = 100 - left.** Always sums to 100 and is symmetric (mirroring the cut mirrors the numbers).
+- **Reaction lines are picked deterministically from the cake seed and the counts.** A replay of the same cut reads the same; a separate "perfect" pool is used only for exactly equal counts.
+- **The cut line is drawn at device resolution on the boundary; the knife stays above the plate.** A boundary has no width in virtual pixels, and nothing should hide a cake pixel while aiming.
+- **Touch uses `touch-action: pan-y`.** A vertical swipe still scrolls the page (and cancels the aim), so a phone visitor is never trapped on the stage.
+- **The stage is an ARIA slider; the value text is the column, not the split.** Keyboard and screen-reader users can play, but the value does not give the answer away.
+- **The pieces' own crust is redrawn along the cut face.** The outline of each piece is then exactly its scored boundary.
+- **`?cake=<seed>` starts the demo with a known cake.** Useful for sharing a cake and for repeatable browser checks.
+- **The empty plate stays on the stage after the cut.** Nothing fades in this profile; the plate marks where the cake was.
+
+## Pages
+
+- **The landing hero is centerd; "Coming soon." is an accent badge directly under the headline.** R5 moved it into the headline area so a visitor sees at once that the full game comes later.
+- **The demo's result, reaction and "New cake" button sit directly under the stage; the instructions follow.** After a keyboard cut, focus moves to "New cake" with a minimal scroll, so the result on the stage stays in view.
+- **"How it works" has small illustrations (host, three viewers, the cap).** They use the profile's sprites and show the identity without using ROTTED on the landing page.
+- **The style guide keeps 24 generated avatars (R2 allowed 12).** They are one canvas and cost nothing; the Host loses sequence did not need the trade.
+- **Host loses: everything at 2x on the host stage, three viewers on each side as "the chat", the stamp on the host's body below the face.** The dazed face is half the joke; 2x keeps it readable at thumbnail size.
+- **The capture view is its own page at `/styleguide/capture/`, with the stage in the page's top-left corner.** Easy to crop in streaming software; the page states whether the current display can show it pixel-exact.
+
+## Deployment
+
+- **The Docker build runs the unit tests before building.** A broken palette or cake rule should never reach the server.
+- **HTML is served with `Cache-Control: no-cache`, not `no-store`.** Browsers revalidate every time (a deploy shows at once) but can use cheap 304 responses.
+- **No `upgrade-insecure-requests` in the CSP and no HSTS in the container.** Both would break plain-HTTP testing on the LAN port; HSTS belongs on the TLS-terminating proxy.
+- **No `Cross-Origin-Resource-Policy` header.** Some link-preview clients load the social image directly; the image is public anyway.
+- **`absolute_redirect off` in nginx.** `/styleguide` -> `/styleguide/` must not leak the container's internal port behind a proxy.
+- **Healthcheck on `/healthz` with busybox `wget`.** It is already in nginx:alpine; no extra packages.
+
+## Verification
+
+- **`scripts/check-dist.ts` checks the build output; `scripts/verify-browser.mjs` checks a running build in headless Edge.** The first proves what is authored, the second what is actually rendered, per palette.
+- **The font copyright URLs are allow-listed in the third-party check.** They are license text shown on the style guide, never requested; the browser check confirms no request leaves the origin.

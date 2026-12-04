@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Dunce Derby Arcade Night
+Columns: 4
+#
+ 15  12  37	bg
+ 34  26  75	surface
+  4   3  13	outline
+241 238 255	ink
+166 157 219	muted
+255 210  63	primary
+180 140 255	secondary
+ 51 225 237	accent
+108 240 138	success
+255  77  94	danger
+227 147  82	cake
+138  58  41	cake-shade
+255 184 227	frosting
+196 201 238	plate
+255 242 210	paper
+127 111 184	paper-shade

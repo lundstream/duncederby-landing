@@ -1,10 +1,10 @@
-/** Colour math used by the palette tests, the style guide and the build-time checks. */
+/** Color math used by the palette tests, the style guide and the build-time checks. */
 
 export type Rgb = readonly [number, number, number]
 
 export function hexToRgb(hex: string): Rgb {
   const m = /^#([0-9a-f]{6})$/i.exec(hex)
-  if (!m) throw new Error(`Not a #rrggbb colour: ${hex}`)
+  if (!m) throw new Error(`Not a #rrggbb color: ${hex}`)
   const v = parseInt(m[1] as string, 16)
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
 }

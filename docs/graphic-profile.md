@@ -15,7 +15,7 @@ judges exactly what the eye sees.
 - Never score from hidden sub-pixel geometry, smooth curves or anything the player cannot see.
 - The visible cake silhouette and the scored area are the same set of pixels. Decorations may sit
   on top of the cake (they are cake pixels too). A shadow may sit outside the cake, but it must
-  read clearly as a shadow (dithered, never a cake colour) and it is never counted.
+  read clearly as a shadow (dithered, never a cake color) and it is never counted.
 - The displayed numbers, the tilt of the scale and the reaction line all come from the same pixel
   counts, in one function (`judgeCut` in `src/half-baked/scoring.ts`), so they can never disagree.
 
@@ -34,7 +34,7 @@ thing that exists.
 
 ## 3. Scaling
 
-- Scale up by whole numbers only, with nearest-neighbour sampling. No smoothing, no fractional
+- Scale up by whole numbers only, with nearest-neighbor sampling. No smoothing, no fractional
   scale, no CSS `transform: scale()` on a stage.
 - The scale is counted in device pixels, so one virtual pixel is always an exact square of
   physical pixels, also at device pixel ratios such as 1.5 or 2.625.
@@ -44,17 +44,17 @@ thing that exists.
 - "Fit" stages pick the largest whole-number scale that fits their container and re-fit on
   resize, orientation change and browser zoom.
 - "Fixed" stages show an exact CSS size (a 1x thumbnail, the 4x capture view). If the device pixel
-  ratio makes that a fractional number of device pixels, the stage says so: colours stay exact,
+  ratio makes that a fractional number of device pixels, the stage says so: colors stay exact,
   but some pixel rows are one device pixel wider. Capture at 100 % zoom on a 1x display for a
   pixel-exact 1280 x 720 picture.
 
 Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 
-## 4. Colour
+## 4. Color
 
 ### Rules
 
-- A palette has exactly 16 colours. Everything that is drawn uses the active palette only: CSS,
+- A palette has exactly 16 colors. Everything that is drawn uses the active palette only: CSS,
   canvas, sprites, generated images. The only other values allowed are `transparent` and
   `currentColor`.
 - Code never contains a hex value outside `src/profile/palettes.ts`. It names a **role**
@@ -62,12 +62,12 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
   `<html data-palette="party-paper">`.
 - Every palette defines the same 16 roles. Aliases map a semantic use to one of the 16 roles per
   palette, so "text on a red stamp" can be light in one palette and dark in another without a 17th
-  colour.
+  color.
 - Contrast: all text pairings meet WCAG AA (4.5:1), the focus ring and button boundaries 3:1. The
   edge of the scored cake (`cake-shade` on `plate`) is at least 3:1, because that edge is the score.
-- Distinctness: every pair of colours in a palette is at least 0.06 apart in OKLab, so neighbours
+- Distinctness: every pair of colors in a palette is at least 0.06 apart in OKLab, so neighbors
   survive video compression. At 4x on a stream a virtual pixel is a 4 x 4 block, which also keeps
-  colour from bleeding under 4:2:0 chroma subsampling.
+  color from bleeding under 4:2:0 chroma subsampling.
 - These rules are unit tests (`src/profile/palettes.test.ts`); a palette that breaks one does not
   build.
 
@@ -77,12 +77,12 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 |------|-----|
 | `bg` | Page background |
 | `surface` | Panels and the game stage |
-| `outline` | Darkest colour: sprite outlines, borders, hard shadows |
+| `outline` | Darkest color: sprite outlines, borders, hard shadows |
 | `ink` | Main text |
 | `muted` | Secondary text, inactive things |
 | `primary` | Main action, the host |
-| `secondary` | Second action colour, the chat |
-| `accent` | Highlights and party colour |
+| `secondary` | Second action color, the chat |
+| `accent` | Highlights and party color |
 | `success` | Good results |
 | `danger` | Bad results, the ROTTED stamp |
 | `cake` | Cake top |
@@ -109,7 +109,7 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 
 ### Chalkboard
 
-Dark classroom greens and slate, chalk white, soft chalk colours, cream paper and one strong red.
+Dark classroom greens and slate, chalk white, soft chalk colors, cream paper and one strong red.
 
 | Role | Hex | Notes |
 |------|-----|-------|
@@ -132,7 +132,7 @@ Dark classroom greens and slate, chalk white, soft chalk colours, cream paper an
 
 ### Party Paper
 
-Warm cream background, white cards, saturated party colours and dark ink outlines.
+Warm cream background, white cards, saturated party colors and dark ink outlines.
 
 | Role | Hex | Notes |
 |------|-----|-------|
@@ -163,7 +163,7 @@ Deep navy and purple with a few bright highlights: yellow, violet, cyan, green a
 | `surface` | `#221a4b` | Night purple |
 | `outline` | `#04030d` | Near black |
 | `ink` | `#f1eeff` | Cool white |
-| `muted` | `#a69ddb` | Lavender grey |
+| `muted` | `#a69ddb` | Lavender gray |
 | `primary` | `#ffd23f` | Coin yellow |
 | `secondary` | `#b48cff` | Violet |
 | `accent` | `#33e1ed` | Cyan |
@@ -187,20 +187,20 @@ Implementation: `src/profile/palettes.ts` (data), `src/profile/tokens.ts` (CSS c
   pixels).
 - A font is rendered only at whole multiples of its native size: the size at which one font pixel
   is one CSS pixel. Line heights are whole numbers of font pixels, so baselines land on the grid.
-- On a stage, text is drawn at the native size (or a whole multiple), rasterised once and
-  thresholded to one palette colour. No anti-aliased edges, no colours outside the palette.
+- On a stage, text is drawn at the native size (or a whole multiple), rasterized once and
+  thresholded to one palette color. No anti-aliased edges, no colors outside the palette.
 - Body text is never below 16 CSS px.
 
 ### Candidate fonts
 
-| Font | Native size | Cap height | Licence | Character |
+| Font | Native size | Cap height | License | Character |
 |------|-------------|------------|---------|-----------|
 | Press Start 2P | 8 px | 7 px | OFL-1.1 | Heavy monospaced arcade capitals on an 8x8 grid. Loud and unmistakable, wide on small screens. |
 | Silkscreen | 8 px | 5 px | OFL-1.1 | Small, light capitals (lower case is drawn as small capitals). Calm and tidy, smallest on a stage. |
 | Jersey 10 | 18.667 px (56/3) | 10 px | OFL-1.1 | Condensed sports-jersey letters with real lower case. Easiest to read in running text. |
 
 Native sizes were measured from the font outlines (units per em divided by the glyph grid).
-Licences were verified in each @fontsource package: the SPDX id in `package.json` and
+Licenses were verified in each @fontsource package: the SPDX id in `package.json` and
 `metadata.json`, and the full OFL 1.1 text in its `LICENSE` file.
 
 ### Type scale
@@ -236,14 +236,229 @@ Implementation: `src/profile/fonts.ts` (unit tested), CSS custom properties `--f
 - Sprites are never rotated freely and never scaled by a non-integer factor. A tilted thing is a
   separate drawn sprite (the scale beam has one sprite per tilt step).
 - The scale tips in fixed steps, one step at a time.
-- Scaling effects use whole factors in discrete frames (the stamp lands at 2x, then 1x), never a
-  tween of the scale.
+- Scaling effects use whole factors in discrete frames (the HTML stamp lands at 2x, then 1x; the
+  stage stamp at 3x, then 2x), never a tween of the scale.
+- Nothing fades. Alpha blending would create colors outside the palette, so things appear,
+  disappear or move; they never become partly transparent.
 - `prefers-reduced-motion: reduce` skips drops, slides and shakes and shows the end state
   directly, after the same short hold.
 - There is no sound. Nothing may depend on it.
+
+Implementation: `src/profile/motion.ts` (easing, whole-pixel tweens, shared timings).
 
 ## 8. Art
 
 All artwork must be original. Third-party fonts are permitted under their verified open licenses.
 
 No emotes, memes, existing game characters, brand logos or other copyrighted material.
+
+## 9. Sprites
+
+### Format
+
+A sprite is a grid of palette roles, never of hex values, so it recolors with the palette. In code
+it is written as rows of characters with a legend (`src/profile/sprites/grid.ts`):
+
+| Char | Role | Char | Role |
+|------|------|------|------|
+| `.` | transparent | `#` | `outline` |
+| `y` | `primary` | `b` | `secondary` |
+| `a` | `accent` | `g` | `success` |
+| `r` | `danger` | `m` | `muted` |
+| `c` | `cake` | `C` | `cake-shade` |
+| `f` | `frosting` | `l` | `plate` |
+| `p` | `paper` | `P` | `paper-shade` |
+| `i` | `ink` | `s` / `k` | `surface` / `bg` |
+
+A sprite may add its own characters for aliases (the stage stamp maps `o` to `on-danger`).
+
+### Conventions
+
+- 1 px `outline` around every shape, flat fills, light from the top left (the shaded side is on the
+  right). In the dark palettes the outline melts into the background; the fill carries the shape.
+- No isolated single pixels of detail and no 1 px gaps: they do not survive video compression.
+- Do not use `ink`, `surface` or `bg` in sprites. `ink` flips from light to dark between palettes,
+  and the other two are backgrounds.
+- Sizes: icons 16 x 16, characters 32 x 32, viewer avatar parts 16 x 16 (layered), scale parts and
+  the wordmark as needed. Sprites may be drawn at a whole-number scale (2x on the host stage).
+- Anchors are named constants next to the art: `HOST_CAP_ANCHOR` (top of the host's head) and
+  `CAP32_BRIM` (center of the cap's brim) place the cap; `KNIFE_SEAM_X` puts the knife's blade
+  seam on the cut; `PIVOT_IN_BEAM`, `PAN_ANCHOR` and `BASE_ANCHOR` assemble the scale.
+- Every sprite goes through the manifest (`src/profile/sprites/manifest.ts`). The style guide shows
+  each one at 1x and enlarged, in the active palette.
+
+### Viewer avatars
+
+A viewer is composed from three 16 x 16 layers: head, face, hat or hair (4 of each), plus a head
+color (8) and a hat color (up to 7). The same seed always gives the same viewer. Color contract:
+heads are filled with `paper` and hats with `secondary`; the composer swaps those two for the chosen
+colors. Faces use `outline`, plus `danger` or `frosting` for mouths and cheeks.
+
+### The sprites
+
+The table lists every manifest id and its size. A replacement PNG must have exactly this size.
+
+<!-- sprite-table:start -->
+| Sprite id | Size (px) | Use |
+|-----------|-----------|-----|
+| `logo-wordmark` | 41 x 39 | The DUNCE DERBY wordmark with the cap |
+| `dunce-cap-16` | 16 x 16 | Dunce cap, small: favicon, loser icon |
+| `dunce-cap-32` | 32 x 32 | Dunce cap, large: lands on the host |
+| `host-avatar` | 32 x 32 | The host |
+| `host-avatar-lose` | 32 x 32 | The host in the losing pose (same silhouette) |
+| `brain-cell` | 16 x 16 | Brain cell, whole |
+| `brain-cell-cracked` | 16 x 16 | Brain cell, cracked |
+| `viewer-head-1` | 16 x 16 | Viewer head shape 1 (fill p = head color) |
+| `viewer-head-2` | 16 x 16 | Viewer head shape 2 (fill p = head color) |
+| `viewer-head-3` | 16 x 16 | Viewer head shape 3 (fill p = head color) |
+| `viewer-head-4` | 16 x 16 | Viewer head shape 4 (fill p = head color) |
+| `viewer-face-1` | 16 x 16 | Viewer face 1 |
+| `viewer-face-2` | 16 x 16 | Viewer face 2 |
+| `viewer-face-3` | 16 x 16 | Viewer face 3 |
+| `viewer-face-4` | 16 x 16 | Viewer face 4 |
+| `viewer-hat-1` | 16 x 16 | Viewer hat or hair 1 (fill b = hat color) |
+| `viewer-hat-2` | 16 x 16 | Viewer hat or hair 2 (fill b = hat color) |
+| `viewer-hat-3` | 16 x 16 | Viewer hat or hair 3 (fill b = hat color) |
+| `viewer-hat-4` | 16 x 16 | Viewer hat or hair 4 (fill b = hat color) |
+| `stamp-rotted` | 56 x 20 | ROTTED stamp for stages |
+| `knife` | 6 x 19 | Cut marker; blade seam on the cut |
+| `scale-base` | 39 x 30 | Scale post and foot |
+| `scale-beam-l3` | 123 x 28 | Scale beam, tilt step -3 |
+| `scale-beam-l2` | 123 x 28 | Scale beam, tilt step -2 |
+| `scale-beam-l1` | 123 x 28 | Scale beam, tilt step -1 |
+| `scale-beam-0` | 123 x 28 | Scale beam, tilt step 0 |
+| `scale-beam-r1` | 123 x 28 | Scale beam, tilt step 1 |
+| `scale-beam-r2` | 123 x 28 | Scale beam, tilt step 2 |
+| `scale-beam-r3` | 123 x 28 | Scale beam, tilt step 3 |
+| `scale-pan` | 54 x 10 | Scale pan on its stem |
+<!-- sprite-table:end -->
+
+## 10. Replacing a placeholder with a hand-made PNG
+
+1. **Palette.** Draw with the 16 colors of the **source palette, Party Paper** (section 4), and
+   nothing else. Ready-made palette files are in `assets/palettes/party-paper.hex` (Aseprite,
+   Lospec) and `assets/palettes/party-paper.gpl` (GIMP, Aseprite, Krita). Each color stands for its
+   role, so the finished sprite is drawn in whichever palette is active, exactly like a code-drawn
+   placeholder: a pixel painted in Party Paper's `cake` color becomes Chalkboard's `cake` color.
+2. **Transparency.** Pixels are either fully opaque or fully transparent (alpha 0). No soft edges,
+   no anti-aliasing, no partly transparent pixels.
+3. **Size.** Exactly the size in the table above, at 1x: one image pixel is one virtual pixel. Do
+   not upscale; the game scales.
+4. **Name.** `assets/sprites/<sprite id>.png`, for example `assets/sprites/dunce-cap-16.png`.
+5. **Color contracts.** Viewer heads use `paper` (`#c4e6f6`) for the part that takes the head
+   color; hats use `secondary` (`#4f93f8`) for the part that takes the hat color.
+6. **Aliases.** A PNG can only name roles. Where a code-drawn sprite uses an alias (the stage
+   stamp's letters use `on-danger`), the PNG pixel names the role that the alias means in Party
+   Paper (`surface`), and that role is used in every palette. Check such sprites in all three
+   palettes in the style guide.
+7. **Export.** PNG, 8-bit RGBA or indexed. Color profiles and gamma chunks are ignored: the raw
+   values are read.
+8. **Build.** Run `npm run dev` or `npm run build`. The build validates every file in
+   `assets/sprites/` and stops with an error that names the file, the color and where it was found,
+   for example:
+   `assets/sprites/dunce-cap-16.png: colors outside the source palette (Party Paper): #ff00ff (1 px, first at 3,5)`.
+   A wrong size, a partly transparent pixel or a file name that is not a manifest id also stop it.
+9. **Check.** The style guide's Sprites section marks the sprite "from PNG". The favicon and the
+   social preview image are regenerated from it.
+
+The source palette is a separate constant (`SOURCE_PALETTE` in `src/profile/defaults.ts`). Once
+PNGs exist, do not change it or Party Paper's hex values: the PNGs would stop matching.
+
+## 11. Half Baked: the cake, the cut and the scale
+
+### The cake
+
+- Seen from the top, with even thickness: area is weight.
+- Generated from a seed with integer-only arithmetic, so every device gets the same cake from the
+  same seed (`src/half-baked/cake.ts`).
+- Every cake is one 4-connected blob without holes, between 72 and 112 pixels wide and at most 88
+  tall, clearly irregular (at most 90 % of it overlaps its own mirror image, and cutting through the
+  middle of its bounding box is at least 4 points off), and it has at least one cut in the great
+  band. Candidates that fail are re-rolled deterministically. Some cakes have no exactly equal cut on
+  a column boundary; that is fine as long as a great cut exists.
+
+### Drawing the cake
+
+- Every cake pixel is drawn in a cake color and no other pixel is. The edge of the set is crust
+  (`cake-shade`), the inside is sponge (`cake`) with 2 x 2 frosting dollops on top. After a cut
+  each piece gets its own crust along the cut face, so a piece's outline is its scored boundary.
+- The plate is an oval in `plate` with an `outline` rim and a `muted` ring.
+- The shadow lies down and to the right of the cake, on the plate only, as a checkerboard of
+  `outline`. It is never a cake color and never counted.
+- Implementation: `src/half-baked/render.ts` (tested: drawn silhouette = scored set).
+
+### The cut
+
+- One vertical cut on a column boundary. A boundary has no width in virtual pixels, so the cut
+  line is drawn at device resolution, centerd on it, across the plate. The knife sits above the
+  plate with its blade seam on the boundary and never covers a cake pixel.
+- Touch: the line follows the finger and can be adjusted until release, which cuts. Just above the
+  fingertip the line is drawn wider with light edges, so the finger does not hide it. A vertical
+  swipe scrolls the page and cancels the aim. Mouse: move, click. Keyboard: the stage is a slider;
+  arrows move one column (Shift: five), Home and End jump to the edges, Enter or Space cuts.
+
+### Judging the cut
+
+`judgeCut(left, right)` in `src/half-baked/scoring.ts` is the only place a cut is judged. The
+numbers, the tilt and the reaction line all come from it.
+
+| Pixel counts | Shown | Scale | Band |
+|--------------|-------|-------|------|
+| Exactly equal | "Perfect 50/50", "Both halves are exactly equal." | Level | great (perfect lines) |
+| Unequal, rounds to 50/50 | "Almost 50/50", names the heavier half | 1 step toward the heavier half | great |
+| 49/51 to 48/52 | "49/51", names the heavier half | 1 step | great (49/51) or average (48/52) |
+| 47/53 to 40/60 | the numbers, names the heavier half | 2 steps | average |
+| Beyond 40/60 | the numbers, names the heavier half | 3 steps | terrible |
+
+- Percentages are whole numbers that always sum to 100 (left share rounded half to even, which is
+  symmetric).
+- The scale always tips toward the side with more pixels, one fixed step at a time.
+- Reaction lines live in `src/half-baked/lines.ts`: calm and impressed for great cuts, a short dry
+  roast otherwise. The "perfect" lines are used only for exactly equal counts.
+- A cut never earns the ROTTED stamp. The stamp belongs to a lost match.
+
+### The reveal
+
+Knife (240 ms), the halves separate (260 ms), they travel to the pans (560 ms), the scale tips one
+step per 150 ms, the result appears, a 1.1 s hold, then "New cake". With reduced motion the pieces
+are on the pans and the scale at its final step at once.
+
+## 12. Host loses
+
+The identity moment, on the host stage (`src/profile/scenes/host-loses.ts`): the scene freezes on
+the host's losing pose, the dunce cap drops onto the head (520 ms, accelerating, with a 3 px
+bounce), then the ROTTED stamp lands on the host's body: one frame at 3x, then 2x, with a one-pixel
+jolt. The score ("Host 1-3 Chat") stays readable throughout. With reduced motion the end state is
+shown at once. ROTTED appears only here, at the end of a lost match.
+
+## 13. Stream readability
+
+- The host stage is judged at exactly 4x (1280 x 720): the style guide's capture view renders the
+  scene at that size in the top-left corner of its own page.
+- Thumbnails are judged at 1x (320 x 180), the size of a typical stream thumbnail.
+- Stage text is drawn with a one-pixel halo in the stage color so it stays readable over art.
+- The text that matters on stream (who cut what, the score) is drawn at 2x where it fits.
+
+## 14. Accessibility
+
+- WCAG AA contrast for every text pairing in every palette (tested), 3:1 for focus rings and
+  button boundaries.
+- Everything works with a keyboard; focus is always visible. The Half Baked stage is a slider with
+  a label, a value and instructions, and the result is announced in a polite live region.
+- Canvas art has a text alternative or is marked decorative.
+- `prefers-reduced-motion` is respected everywhere. There is no sound.
+
+## 15. Verifying the palette rule
+
+All three palettes exist in a build on purpose, and replacement PNGs keep their own pixels until
+they are loaded, so "no color outside the active palette" is checked in three ways:
+
+1. **Build time.** Replacement PNGs are rejected unless every pixel is a source-palette color
+   (section 10). `npm run check:dist` fails if any CSS color literal is not a palette token with
+   its palette's exact value, if any JavaScript color is not a palette color, if an inline style
+   exists, or if a generated image has a pixel outside the default palette.
+2. **Unit tests.** Every sprite, placeholder or PNG, is rendered in every palette and must use only
+   that palette's colors.
+3. **In a browser.** `npm run verify:browser` opens the pages in each palette and checks every
+   canvas pixel, then screenshots the pages with all text made transparent (browser text
+   anti-aliasing is not a palette color and is excluded) and checks every remaining pixel.

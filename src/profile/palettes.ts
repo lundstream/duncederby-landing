@@ -1,7 +1,7 @@
 /**
- * The three candidate palettes. Exactly 16 colours each, every palette defines the same 16 roles.
+ * The three candidate palettes. Exactly 16 colors each, every palette defines the same 16 roles.
  *
- * Everything that is drawn (CSS, canvas, generated images) uses these colours only. Code refers to
+ * Everything that is drawn (CSS, canvas, generated images) uses these colors only. Code refers to
  * roles (`cake`, `outline`) or to aliases (`on-primary`), never to hex values, so switching the
  * palette is one attribute on the root element: `<html data-palette="party-paper">`.
  *
@@ -32,12 +32,12 @@ export type Role = (typeof ROLES)[number]
 export const ROLE_INFO: Record<Role, string> = {
   bg: 'Page background',
   surface: 'Panels and the game stage',
-  outline: 'Darkest colour: sprite outlines, borders, hard shadows',
+  outline: 'Darkest color: sprite outlines, borders, hard shadows',
   ink: 'Main text',
   'muted': 'Secondary text, inactive things',
   primary: 'Main action, the host',
-  secondary: 'Second action colour, the chat',
-  accent: 'Highlights and party colour',
+  secondary: 'Second action color, the chat',
+  accent: 'Highlights and party color',
   success: 'Good results',
   danger: 'Bad results, the ROTTED stamp',
   cake: 'Cake top',
@@ -50,7 +50,7 @@ export const ROLE_INFO: Record<Role, string> = {
 
 /**
  * Semantic aliases. Each palette maps every alias to one of its 16 roles, so pairings such as
- * "text on a primary button" can differ per palette without adding colours.
+ * "text on a primary button" can differ per palette without adding colors.
  */
 export const ALIASES = [
   'text',
@@ -95,7 +95,7 @@ export const PALETTES: Record<PaletteId, Palette> = {
   chalkboard: {
     id: 'chalkboard',
     name: 'Chalkboard',
-    character: 'Dark classroom greens and slate, chalk white, soft chalk colours, cream paper and one strong red.',
+    character: 'Dark classroom greens and slate, chalk white, soft chalk colors, cream paper and one strong red.',
     colorScheme: 'dark',
     colors: {
       bg: '#1b3227',
@@ -131,7 +131,7 @@ export const PALETTES: Record<PaletteId, Palette> = {
   'party-paper': {
     id: 'party-paper',
     name: 'Party Paper',
-    character: 'Warm cream background, white cards, saturated party colours and dark ink outlines.',
+    character: 'Warm cream background, white cards, saturated party colors and dark ink outlines.',
     colorScheme: 'light',
     colors: {
       bg: '#f9e9c8',
@@ -222,5 +222,5 @@ export function resolveColor(palette: Palette, name: ColorName): string {
   return palette.colors[resolveRole(palette, name)]
 }
 
-/** Index of each role. Sprites store role indices, so they recolour with the palette. */
+/** Index of each role. Sprites store role indices, so they recolor with the palette. */
 export const ROLE_INDEX: Record<Role, number> = Object.fromEntries(ROLES.map((r, i) => [r, i])) as Record<Role, number>
