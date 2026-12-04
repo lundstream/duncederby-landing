@@ -12,7 +12,7 @@ const host = document.getElementById('capture-stage') as HTMLElement
 const status = document.getElementById('capture-status') as HTMLElement
 const stage = new PixelStage(host, { width: 320, height: 180, mode: { kind: 'fixed', cssScale: 4 } })
 stage.canvas.setAttribute('role', 'img')
-stage.canvas.setAttribute('aria-label', 'Host stage at 1280 by 720: the host cut 81/19, the scale tips far to the left. Score: Host 1, Chat 2.')
+stage.canvas.setAttribute('aria-label', 'Host stage at 1280 by 720: the host cut 81/19, the scale tips far to the left. Label: Host vs Chat.')
 
 const draw = (): void => {
   drawHostRevealMock(stage.ctx, currentPalette(), currentFont())

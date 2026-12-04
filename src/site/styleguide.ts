@@ -94,7 +94,7 @@ function renderColors(theme: Theme): void {
 /* ---------- Type ---------- */
 
 const SAMPLES: Record<string, string> = {
-  display: 'Host 2-1 Chat',
+  display: 'Host vs Chat',
   h1: 'Can you beat your own chat?',
   h2: 'Try one: cut the cake in half.',
   h3: 'How it works',
@@ -227,7 +227,7 @@ function buildHostLoses(): void {
     height,
     { kind: 'fit' },
     (ctx, palette, font) => drawHostLoses(ctx, hostLosesFrame(performance.now() - start, forceReduced || prefersReducedMotion()), palette, font),
-    'The host in a dunce cap, stamped ROTTED. Score: Host 1, Chat 3. Chat wins the match.',
+    'Host loses: the host in a dunce cap, stamped ROTTED, surrounded by the chat.',
   )
   const play = (reduced: boolean): void => {
     cancelAnimationFrame(raf)
@@ -254,7 +254,7 @@ function buildHostLoses(): void {
 }
 
 function buildStream(): void {
-  const fit = mountScene($('stream-host'), 320, 180, { kind: 'fit' }, drawHostRevealMock, 'Host stage: the host cut 81/19, the scale tips far to the left. Score: Host 1, Chat 2.')
+  const fit = mountScene($('stream-host'), 320, 180, { kind: 'fit' }, drawHostRevealMock, 'Host stage: the host cut 81/19, the scale tips far to the left. Label: Host vs Chat.')
   const thumb = mountScene($('stream-thumb'), 320, 180, { kind: 'fixed', cssScale: 1 }, drawHostRevealMock, 'The same host stage at thumbnail size.')
   const captions = (): void => {
     $('stream-host-caption').textContent = exactness(fit.stage, 'Shown at the largest whole scale that fits')
@@ -268,7 +268,7 @@ function buildStream(): void {
     320,
     { kind: 'fit' },
     drawPhoneRevealMock,
-    'Phone stage: you cut 49/51, the host cut 81/19. Score: Host 1, Chat 2.',
+    'Phone stage: you cut 49/51, the host cut 81/19. Label: Host vs Chat.',
     () => Math.floor(smallViewportHeight() * 0.85),
   )
 }

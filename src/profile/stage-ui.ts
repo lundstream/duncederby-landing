@@ -1,5 +1,6 @@
 /**
- * UI drawn inside a pixel stage: stage text rows and the score badge ("Host 1-2 Chat").
+ * UI drawn inside a pixel stage: stage text rows, a label box and the score badge (a primitive:
+ * "Host 2-1 Chat" with sample numbers; the match format is not decided).
  * The HTML primitives in css/ui.css are the same design for page UI.
  */
 import type { FontDef } from './fonts.ts'
@@ -47,7 +48,33 @@ export function drawTextBlock(
   return y
 }
 
-/** Score badge: [Host] 1-2 [Chat]. Returns its width. */
+/** A short label in a filled box with a one-pixel border, such as "Host loses". Returns its width. */
+export function drawLabel(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  top: number,
+  font: FontDef,
+  palette: Palette,
+  fill: ColorName = 'primary',
+  ink: ColorName = 'on-primary',
+  align: Align = 'center',
+): number {
+  const padX = 4
+  const padY = 3
+  const innerW = measureText(text, font) + padX * 2
+  const innerH = font.capHeight + padY * 2 + 1
+  const total = innerW + 2
+  const left = align === 'left' ? x : align === 'center' ? x - Math.round(total / 2) : x - total
+  ctx.fillStyle = resolveColor(palette, 'border')
+  ctx.fillRect(left, top, total, innerH + 2)
+  ctx.fillStyle = resolveColor(palette, fill)
+  ctx.fillRect(left + 1, top + 1, innerW, innerH)
+  drawText(ctx, text, left + 1 + padX, top + 1 + padY + font.capHeight, font, palette, { color: ink })
+  return total
+}
+
+/** Score badge: [Host] 2-1 [Chat]. Returns its width. */
 export function drawScore(
   ctx: CanvasRenderingContext2D,
   host: number,

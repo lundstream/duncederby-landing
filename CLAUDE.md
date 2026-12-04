@@ -8,9 +8,10 @@ must stay free of landing-page-specific code (that goes in `src/site/`).
 
 The repository is **public**. Never commit secrets, tokens, `.env` files or private hostnames.
 
-Game rules to keep straight in any copy: a match is at most five rounds, the higher score after five
-wins, and reaching three ends it early. The host can be exactly right. ROTTED belongs to a lost match
-only, never to a single cut.
+Game rules to keep straight in any copy: the match format is **not decided** (no round counts, no
+"first to N", no "Host X-Y Chat" score in public copy or specimens; use neutral labels such as "Host
+loses"). The score display stays a UI primitive with sample numbers. The host can be exactly right.
+ROTTED belongs to a lost match only, never to a single cut.
 
 ## Commands
 

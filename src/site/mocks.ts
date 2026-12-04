@@ -1,8 +1,9 @@
 /**
  * Static specimens for the style guide and the capture view: one finished Half Baked round seen
- * from the host stage ("Host cut 81/19", score "Host 1-2 Chat") and from a viewer's phone
- * ("You cut 49/51. Host cut 81/19."). The cake is the first seed, from a fixed start, that allows
- * both cuts exactly, so the specimens are identical on every load.
+ * from the host stage ("Host cut 81/19") and from a viewer's phone ("You cut 49/51. Host cut
+ * 81/19."). They carry a neutral "Host vs Chat" label instead of a score, because the match format
+ * is not decided. The cake is the first seed, from a fixed start, that allows both cuts exactly,
+ * so the specimens are identical on every load.
  */
 import { generateCake } from '../half-baked/cake.ts'
 import {
@@ -17,7 +18,7 @@ import {
 } from '../half-baked/scene.ts'
 import type { FontDef } from '../profile/fonts.ts'
 import type { Palette } from '../profile/palettes.ts'
-import { drawScore, drawTextBlock } from '../profile/stage-ui.ts'
+import { drawLabel, drawTextBlock } from '../profile/stage-ui.ts'
 
 export interface RevealMock {
   seed: number
@@ -47,7 +48,7 @@ export function drawHostRevealMock(ctx: CanvasRenderingContext2D, palette: Palet
   const m = revealMock()
   fillStage(ctx, HOST_LAYOUT, palette)
   drawSettledReveal(ctx, HOST_LAYOUT, m.host, palette)
-  drawScore(ctx, 1, 2, HOST_LAYOUT.width / 2, 4, font, palette)
+  drawLabel(ctx, 'Host vs Chat', HOST_LAYOUT.width / 2, 4, font, palette, 'secondary', 'on-secondary')
   const r = m.host.result
   drawTextBlock(ctx, [{ text: `Host cut ${r.leftPct}/${r.rightPct}`, scale: 2 }], HOST_LAYOUT.width / 2, 22, font, palette)
 }
@@ -70,5 +71,5 @@ export function drawPhoneRevealMock(ctx: CanvasRenderingContext2D, palette: Pale
     font,
     palette,
   )
-  drawScore(ctx, 1, 2, PHONE_LAYOUT.width / 2, 60, font, palette)
+  drawLabel(ctx, 'Host vs Chat', PHONE_LAYOUT.width / 2, 60, font, palette, 'secondary', 'on-secondary')
 }

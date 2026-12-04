@@ -92,6 +92,12 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **`absolute_redirect off` in nginx.** `/styleguide` -> `/styleguide/` must not leak the container's internal port behind a proxy.
 - **Healthcheck on `/healthz` with busybox `wget`.** It is already in nginx:alpine; no extra packages.
 
+## Neutral match format
+
+- **The public copy and the specimens make no promise about the match format.** It is not decided yet; step 3 reads "See the host's answer, then the truth." and nothing mentions round counts or "first to N".
+- **Scores in specimens became neutral labels: "Host loses" in the Host loses sequence, "Host vs Chat" in the stream and phone mocks.** A score implies a format; a label names the moment without one. The new stage helper `drawLabel` draws them.
+- **The score display stays a primitive with sample numbers ("Host 2-1 Chat"), captioned as a sample.** The game will need it whatever the format turns out to be.
+
 ## Fixes found by the checks
 
 - **Reduced motion turns animations and transitions off (`animation: none`, `transition: none`), instead of the common 0.01 ms reset.** The reset makes every property change a transition (transition-property defaults to `all`), so colors could blend for a frame; found by the browser check.

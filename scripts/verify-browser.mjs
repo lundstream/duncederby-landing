@@ -300,7 +300,7 @@ for (const reduced of [false, true]) {
       const capAdded = (end[paper] ?? 0) - (frozen[paper] ?? 0)
       const stampAdded = (end[danger] ?? 0) - (frozen[danger] ?? 0)
       check('host loses (normal): freezes without cap and stamp, then both land', capAdded > 150 && stampAdded > 1500, `paper +${capAdded} px (cap), danger +${stampAdded} px (stamp)`)
-      check('host loses: score "Host 1-3 Chat" is drawn', await page.evaluate(`document.querySelector('#host-loses canvas').getAttribute('aria-label').includes('Host 1, Chat 3')`))
+      check('host loses: labelled "Host loses", no score', await page.evaluate(`(() => { const l = document.querySelector('#host-loses canvas').getAttribute('aria-label'); return l.startsWith('Host loses') && !/\\d-\\d|Chat \\d/.test(l) })()`))
     }
   })
 }

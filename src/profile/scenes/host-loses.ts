@@ -2,7 +2,8 @@
  * "Host loses": the identity moment of the game, on the host stage (320 x 180).
  *
  * The scene freezes on the host's losing pose, the dunce cap drops onto the host's head, then the
- * ROTTED stamp lands. The score stays readable the whole time. Motion follows the profile: the
+ * ROTTED stamp lands. A neutral "Host loses" label stays readable the whole time (no score: the
+ * match format is not decided). Motion follows the profile: the
  * cap only moves (whole-pixel positions), the stamp lands in two whole-number frames (3x, then
  * 2x) with a one-pixel jolt, nothing rotates or fades. Under reduced motion the end state is
  * shown directly.
@@ -17,7 +18,7 @@ import { CAP32_BRIM } from '../sprites/art/dunce-cap.ts'
 import { HOST_CAP_ANCHOR } from '../sprites/art/host.ts'
 import { drawGrid, drawSprite, sprite } from '../sprites/bank.ts'
 import { avatarParts, composeAvatar } from '../sprites/viewer-avatar.ts'
-import { drawScore, drawTextBlock } from '../stage-ui.ts'
+import { drawLabel } from '../stage-ui.ts'
 
 export const HOST_LOSES_SIZE = { width: 320, height: 180 } as const
 
@@ -100,6 +101,5 @@ export function drawHostLoses(ctx: CanvasRenderingContext2D, frame: HostLosesFra
     drawSprite(ctx, 'stamp-rotted', cx - Math.floor((s.width * k) / 2), cy - Math.floor((s.height * k) / 2), palette, k)
   }
 
-  drawScore(ctx, 1, 3, width / 2, 4, font, palette)
-  drawTextBlock(ctx, [{ text: 'Chat wins the match.', color: 'text-muted' }], width / 2, 22, font, palette)
+  drawLabel(ctx, 'Host loses', width / 2, 6, font, palette)
 }

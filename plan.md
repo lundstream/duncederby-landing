@@ -29,6 +29,15 @@ The review's requirements are built into the original items as they are made (se
 | R5 | Public copy and page order (new step 3, "Coming soon" in the headline area) | 5 | Built in item 5; both pages searched for "first to three wins" and "how wrong the host was" (none left) |
 | R6 | Acceptance checks in a browser and report | 8 | Done: 42/42 browser checks against the Docker image; record and open points in docs/verification.md |
 
+## Neutral copy and deployment (third brief)
+
+| # | Item | Status |
+|---|------|--------|
+| T1 | Public copy neutral about the match format (step 3, "Host loses" label, no scores in specimens, note in the profile) | Done |
+| T2 | Prepare the deployment (find the environment and a free port, site address and port from stack variables) | Not started |
+| T3 | Deploy as a Git-based Portainer stack with automatic updates by polling | Not started |
+| T4 | Verify the deployed site, README section, report | Not started |
+
 ## Notes
 
 - Commit after each completed numbered item. Never stop inside an item.

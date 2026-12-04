@@ -6,6 +6,10 @@ it can be copied unchanged into the game repository. The code that implements it
 the scoring and the scale). Where this document and the code disagree, the code's tests decide and
 this document gets fixed.
 
+**The match format is not decided yet** (how many rounds, how a match is won). Public copy and
+specimens must not promise one: they use neutral labels such as "Host loses" or "Host vs Chat"
+instead of a score. The score display stays a UI primitive, shown with sample numbers.
+
 ## 1. The principle: what you see is what is scored
 
 Dunce Derby is pixel art because pixel art makes the judging honest. In Half Baked the cake is a
@@ -226,7 +230,9 @@ Implementation: `src/profile/fonts.ts` (unit tested), CSS custom properties `--f
 - Pixel borders have notched corners (four offset box-shadows, corners left empty). Shadows are
   hard, offset by whole units, in `outline`. No rounded corners, no blur, no gradients.
 - Primitives: button (default, hover, pressed, focus, disabled), panel, badge, score display
-  ("Host 2-1 Chat") and the ROTTED stamp. Implementation: `src/profile/css/ui.css`.
+  ("Host 2-1 Chat", sample numbers; the match format is not decided) and the ROTTED stamp.
+  Implementation: `src/profile/css/ui.css`; on stages, `drawScore` and `drawLabel` in
+  `src/profile/stage-ui.ts`.
 - Focus is always visible: a 2-unit ring in the `focus` alias, offset from the element.
 - The ROTTED stamp belongs to a lost match only. It is never used as a reaction to a single round.
 
@@ -428,8 +434,9 @@ are on the pans and the scale at its final step at once.
 The identity moment, on the host stage (`src/profile/scenes/host-loses.ts`): the scene freezes on
 the host's losing pose, the dunce cap drops onto the head (520 ms, accelerating, with a 3 px
 bounce), then the ROTTED stamp lands on the host's body: one frame at 3x, then 2x, with a one-pixel
-jolt. The score ("Host 1-3 Chat") stays readable throughout. With reduced motion the end state is
-shown at once. ROTTED appears only here, at the end of a lost match.
+jolt. A neutral "Host loses" label stays readable throughout (no score: the match format is not
+decided). With reduced motion the end state is shown at once. ROTTED appears only here, at the end
+of a lost match.
 
 ## 13. Stream readability
 
@@ -437,7 +444,7 @@ shown at once. ROTTED appears only here, at the end of a lost match.
   scene at that size in the top-left corner of its own page.
 - Thumbnails are judged at 1x (320 x 180), the size of a typical stream thumbnail.
 - Stage text is drawn with a one-pixel halo in the stage color so it stays readable over art.
-- The text that matters on stream (who cut what, the score) is drawn at 2x where it fits.
+- The text that matters on stream (who cut what) is drawn at 2x where it fits.
 
 ## 14. Accessibility
 
