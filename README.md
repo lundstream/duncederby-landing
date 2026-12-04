@@ -33,8 +33,8 @@ npm run preview    # serve dist/ on http://localhost:4173
 The dev server (and `npm run preview`) listen on every network interface.
 
 1. Run `npm run dev` on your computer.
-2. Vite prints a `Network:` address such as `http://192.168.0.42:5173/`. Open that address on a
-   phone connected to the same Wi-Fi.
+2. Vite prints a `Network:` address, `http://<your computer's local address>:5173/`. Open that
+   address on a phone connected to the same Wi-Fi.
 3. If the phone cannot connect, allow Node.js through the computer's firewall for private
    networks (Windows asks the first time; otherwise add an inbound rule for TCP port 5173).
 
