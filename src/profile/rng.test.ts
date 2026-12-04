@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRng, hashSeed } from './rng'
+import { createRng, hashSeed } from './rng.ts'
 
 describe('rng', () => {
   it('gives the same sequence for the same seed', () => {

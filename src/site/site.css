@@ -1,0 +1,77 @@
+/*
+ * Layout for the landing page and the style guide. Uses only profile tokens.
+ * Not part of the graphic profile: the game will have its own layout.
+ */
+
+:root {
+  --page-pad: calc(var(--u) * 8);
+  --page-max: 1040px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --page-pad: calc(var(--u) * 16);
+  }
+}
+
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+.section {
+  padding-block: calc(var(--u) * 16);
+}
+
+.section + .section {
+  border-top: var(--u) solid var(--c-surface);
+}
+
+.section__title {
+  margin-bottom: calc(var(--u) * 8);
+}
+
+.section__intro {
+  max-width: 40em;
+  margin-bottom: calc(var(--u) * 8);
+  color: var(--c-text-muted);
+}
+
+/* A figure that may use the full viewport width on narrow screens, so a stage at 1x never overflows. */
+.bleed {
+  margin-inline: calc(var(--page-pad) * -1);
+  overflow-x: auto;
+}
+
+@media (min-width: 720px) {
+  .bleed {
+    margin-inline: 0;
+  }
+}
+
+.stage-frame {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.caption {
+  margin-top: calc(var(--u) * 4);
+  color: var(--c-text-muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.grid {
+  display: grid;
+  gap: calc(var(--u) * 8);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+.site-footer {
+  padding-block: calc(var(--u) * 16);
+  color: var(--c-text-muted);
+}

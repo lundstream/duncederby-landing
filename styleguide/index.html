@@ -4,12 +4,113 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Dunce Derby style guide</title>
+    <meta name="description" content="The Dunce Derby graphic profile: palettes, type, UI primitives, sprites and stage tests." />
+    <title>Style guide · Dunce Derby</title>
   </head>
   <body>
-    <main id="main">
-      <h1>Dunce Derby style guide</h1>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="sg-header">
+      <div class="page sg-header__inner">
+        <p class="sg-header__title">Dunce Derby style guide</p>
+        <form class="switcher" aria-label="Look" id="switcher">
+          <fieldset class="switcher__group">
+            <legend class="switcher__legend">Palette</legend>
+            <div class="switcher__options" data-options="palette"></div>
+          </fieldset>
+          <fieldset class="switcher__group">
+            <legend class="switcher__legend">Font</legend>
+            <div class="switcher__options" data-options="font"></div>
+          </fieldset>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <section class="section" aria-labelledby="intro-title">
+        <h1 id="intro-title">Graphic profile</h1>
+        <p class="section__intro" id="intro-text">
+          Everything on this page is drawn with the 16 colours of the active palette and one pixel font. Switch both above;
+          the address bar updates, so a combination can be shared as a link.
+        </p>
+        <p><a id="share-link" href="./">Link to this combination</a></p>
+      </section>
+
+      <section class="section" aria-labelledby="colours-title">
+        <h2 id="colours-title" class="section__title">Colours</h2>
+        <p class="section__intro">Sixteen roles, the same in every palette. Code names a role or an alias, never a hex value.</p>
+        <ul class="swatches" id="swatches"></ul>
+        <h3 class="sg-subtitle">Aliases</h3>
+        <div class="table-wrap">
+          <table class="sg-table" id="aliases"></table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="type-title">
+        <h2 id="type-title" class="section__title">Type</h2>
+        <p class="section__intro" id="type-intro"></p>
+        <div class="type-scale" id="type-scale"></div>
+      </section>
+
+      <section class="section" aria-labelledby="ui-title">
+        <h2 id="ui-title" class="section__title">UI primitives</h2>
+        <p class="section__intro">Plain HTML and CSS on a 2 px unit. Hover, pressed and focus are forced on with classes here so every state is visible at once.</p>
+
+        <h3 class="sg-subtitle">Button</h3>
+        <div class="cluster sg-specimen">
+          <button class="btn" type="button">Default</button>
+          <button class="btn is-hover" type="button" tabindex="-1">Hover</button>
+          <button class="btn is-pressed" type="button" tabindex="-1">Pressed</button>
+          <button class="btn is-focus" type="button" tabindex="-1">Focus</button>
+          <button class="btn" type="button" disabled>Disabled</button>
+        </div>
+        <div class="cluster sg-specimen">
+          <button class="btn btn--secondary" type="button">Secondary</button>
+          <button class="btn btn--accent" type="button">Accent</button>
+        </div>
+
+        <h3 class="sg-subtitle">Panel</h3>
+        <div class="grid sg-specimen">
+          <div class="panel">
+            <p>A panel holds a group of things. Hard shadow, notched corners, no blur.</p>
+          </div>
+          <div class="panel panel--inset">
+            <p>An inset panel sits on the page colour.</p>
+          </div>
+        </div>
+
+        <h3 class="sg-subtitle">Badge</h3>
+        <div class="cluster sg-specimen">
+          <span class="badge">Neutral</span>
+          <span class="badge badge--primary">Host</span>
+          <span class="badge badge--secondary">Chat</span>
+          <span class="badge badge--accent">Live</span>
+          <span class="badge badge--success">Round won</span>
+          <span class="badge badge--danger">Round lost</span>
+        </div>
+
+        <h3 class="sg-subtitle">Score</h3>
+        <div class="cluster sg-specimen">
+          <div class="score" role="img" aria-label="Score: Host 2, Chat 1">
+            <span class="score__team score__team--host" aria-hidden="true">Host</span>
+            <span class="score__value" aria-hidden="true">2-1</span>
+            <span class="score__team score__team--chat" aria-hidden="true">Chat</span>
+          </div>
+        </div>
+
+        <h3 class="sg-subtitle">Stamp</h3>
+        <p class="section__intro">Only for a lost match. Never a reaction to a single round.</p>
+        <div class="cluster sg-specimen">
+          <div class="stamp" id="stamp-specimen" role="img" aria-label="Rotted">
+            <span class="stamp__label" aria-hidden="true">Rotted</span>
+          </div>
+          <button class="btn btn--secondary" type="button" id="stamp-replay">Land it again</button>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="page"><p>A Lundstream project.</p></div>
+    </footer>
     <script type="module" src="/src/site/styleguide.ts"></script>
   </body>
 </html>

@@ -1,17 +1,33 @@
 # Plan
 
-Work items from the original brief, with status. Updated after every item.
+Work items with status. Updated after every item.
+
+## Original brief
 
 | # | Item | Status |
 |---|------|--------|
 | 1 | Scaffold and project memory (Vite + TS, Vitest, scripts, LAN dev server, CLAUDE.md, decisions.md, plan.md) | Done |
-| 2 | Graphic profile foundations (docs/graphic-profile.md, three 16-colour palettes as tokens, three fonts and type scale, pixel-stage utility, UI primitives) | Not started |
+| 2 | Graphic profile foundations (docs/graphic-profile.md, three 16-colour palettes as tokens, three fonts and type scale, pixel-stage utility, UI primitives) | Done |
 | 3 | Placeholder sprites and asset manifest (PNG overrides, favicon and social image generated at build time) | Not started |
 | 4 | Half Baked playable demo (seeded cake, cut input, pixel scoring, scale reveal, roast lines, tests) | Not started |
 | 5 | Landing page at `/` | Not started |
 | 6 | Style guide at `/styleguide/` (switchers, URL parameters, all sections, stream and phone mocks) | Not started |
 | 7 | Docker and deployment (Dockerfile, nginx config, docker-compose.yml, README) | Not started |
 | 8 | Verification and report (tests, build, Docker image, third-party and palette checks, push) | Not started |
+
+## Review brief (arrived during item 2)
+
+The review's requirements are built into the original items as they are made (see decisions.md,
+"Process"). Each R item is checked, and committed if anything is left, after item 8.
+
+| # | Item | Built in | Status |
+|---|------|----------|--------|
+| R1 | Numbers, scale and reaction line agree (`judgeCut`, exact 50/50 only, "Almost 50/50", great cut guaranteed, silhouette = scored area) | 4 | Not started |
+| R2 | "Host loses" sequence on the host stage in the style guide (cap drop, ROTTED, score, replay, reduced motion) | 6 | Not started |
+| R3 | 720p test in its own view; host scene at the largest whole scale that fits; 1x thumbnail; no overflow at 320 px | 2, 6 | Pixel stage done (no downscaling, `exact` flag) |
+| R4 | Palette rule verifiable after a PNG replacement (source palette, build-time rejection, checks per palette, art rule wording) | 3, 8 | Art rule wording done in docs |
+| R5 | Public copy and page order (new step 3, "Coming soon" in the headline area) | 5 | Not started |
+| R6 | Acceptance checks in a browser and report | 8 | Not started |
 
 ## Notes
 
