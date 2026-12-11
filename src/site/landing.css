@@ -611,7 +611,7 @@ main,
   text-wrap: pretty;
 }
 
-/* A status that is not a control: muted text in a thin muted ring, no fill, no shadow. */
+/* A status: small text in a thin ring, no fill, no shadow. Muted when it is not a control. */
 .tag {
   display: inline-block;
   margin: var(--u);
@@ -679,13 +679,26 @@ main,
   padding-top: calc(var(--u) * 2);
 }
 
+/* "Playable here": the same tag, as a link back to the cake, in chalk white with a yellow ring. */
+.tag--link {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  box-shadow:
+    0 calc(var(--u) * -1) 0 0 var(--c-primary),
+    0 var(--u) 0 0 var(--c-primary),
+    calc(var(--u) * -1) 0 0 0 var(--c-primary),
+    var(--u) 0 0 0 var(--c-primary);
+}
+
 /*
- * "What would you make them play?" (src/site/content/games.ts): compact rows, the icon left of
- * the name, the line and the status, so six ideas scan quickly. One column on phones with a rule
- * between rows, two columns from 720 px. The list wraps by itself for any number of entries.
+ * "Inside the pack" (src/site/content/games.ts): compact rows, the icon left of the name, the line
+ * and the status tag, so six games scan quickly. One column on phones with a rule between rows,
+ * two columns from 720 px. The icons are 16 px drawn at 3x, about two lines of body text (2 x 25
+ * px), at every width. The list wraps by itself for any number of entries.
  */
 .games {
-  --icon: calc(var(--u) * 16);
+  --icon: calc(var(--u) * 24);
   display: grid;
   gap: calc(var(--u) * 6) calc(var(--u) * 16);
   margin: 0;
@@ -719,13 +732,7 @@ main,
 }
 
 .game__status {
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  color: var(--c-text-muted);
-}
-
-.game__play {
-  color: var(--c-text);
+  margin-top: var(--u);
 }
 
 @media (max-width: 719.98px) {
@@ -737,7 +744,6 @@ main,
 
 @media (min-width: 720px) {
   .games {
-    --icon: calc(var(--u) * 24);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: calc(var(--u) * 12);
   }

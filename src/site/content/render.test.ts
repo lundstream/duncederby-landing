@@ -70,26 +70,31 @@ describe('game list', () => {
   it('ships the six games with their lines, statuses and icons, in order', () => {
     expect(GAMES.map((g) => [g.name, g.line, GAME_STATUS_LABELS[g.status], g.icon])).toEqual([
       ['Half Baked', 'Cut the cake in half. You get one cut.', 'Playable here', 'cake'],
-      ["The Judge's Rule", "Test cards, work out the Judge's secret rule, then call it.", 'Being built', 'cards'],
+      ['Chalk Auction', 'Secretly bid on three prizes. Who blew all their chalk on one?', 'Idea', 'chalk'],
       ['Draw Blind', 'Draw a circle without seeing your line.', 'Idea', 'blind'],
+      ["The Judge's Rule", 'Show the Judge a card. He says yes or no. Can you spot his rule?', 'Being built', 'cards'],
       ['Margin of Error', 'The splat disappears. Draw the smallest box it will fit inside when it returns.', 'Idea', 'splat'],
-      ['Chalk Auction', 'Split six chalk sticks between three prizes. Highest bid takes each.', 'Idea', 'chalk'],
       ['Fix the Route', "Turn one arrow to send the parcel to the Judge's desk.", 'Idea', 'route'],
     ])
   })
 
-  it('links "Playable here" back to the cake and keeps every other status plain text', () => {
+  it('shows every status as a bordered tag; "Playable here" is a link back to the cake, the rest plain text', () => {
     const list = items(renderGames(GAMES))
     expect(list).toHaveLength(6)
     for (const [i, html] of list.entries()) {
       const g = GAMES[i] as GameEntry
       expect(html).toContain(`data-icon="${g.icon}"`)
-      if (g.status === 'playable') expect(html).toContain(`<p class="game__status"><a class="game__play" href="${DEMO_ANCHOR}">Playable here</a></p>`)
+      if (g.status === 'playable') expect(html).toContain(`<p class="game__status"><a class="tag tag--link game__play" href="${DEMO_ANCHOR}">Playable here</a></p>`)
       else {
-        expect(html).toContain(`<p class="game__status">${GAME_STATUS_LABELS[g.status]}</p>`)
+        expect(html).toContain(`<p class="game__status"><span class="tag">${GAME_STATUS_LABELS[g.status]}</span></p>`)
         expect(html).not.toMatch(/<a\b|<button\b/)
       }
     }
+  })
+
+  it('is headed "Inside the pack" on the page', () => {
+    const page = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')
+    expect(page).toContain('<h2 class="section__heading" id="games-title">Inside the pack</h2>')
   })
 
   it('takes a seventh entry, reusing an icon, without anything else changing', () => {

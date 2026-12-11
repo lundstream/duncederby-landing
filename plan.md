@@ -81,7 +81,7 @@ the cake, the duel, the board and the tally, the poster, the copy, and the check
 | M4 | Fill the empty green (content width, chalk doodles in the margins and gaps, the ledge, the tally, chalk dust) | Done (content at most 1280 px; slot-seeded chalk strokes in the margins at 2x to 4x, marks in the gaps, the ledge at the bottom; the tally in memory, drawn strokes, figures past fifteen, once per cake; tests; checked at 360, 1366 and 1920 px) |
 | M1 | The cover as a poster at the top (crops, frame, logo and plate, first screen on a phone, budget, fallback) | Done (`npm run poster:import`: desktop and phone crops, AVIF and JPEG, metadata stripped, manifest with hashes; pixel frame, pins and tape; logo on the board, tagline and status on a plate; phone first screen holds the poster, headline, cake, knife and instruction; 1366 x 768 keeps the result on screen, 1920 x 1080 a 3x stage; `check:dist` exempts only the poster's committed bytes) |
 | M5 | The modes ("Somebody has to wear the cap.", one line, no "Coming" tags, new copy) | Done (heading and one line once; no status tags; "Play" link kept for a destination (fixture test); new copy; style guide specimens updated) |
-| M6 | The games ("Inside the pack", new order and copy, icons at two body lines, bordered status tags) | Open |
+| M6 | The games ("Inside the pack", new order and copy, icons at two body lines, bordered status tags) | Done (new heading, order and copy; icons 3x at every width (phones were 2x; desktop already 3x, not enlarged again); statuses as bordered tags, "Playable here" a tag link to the cake) |
 | M7 | The ask ("What's the next cake?", one paragraph) | Open |
 | M9 | Verify, deploy and report | Open |
 

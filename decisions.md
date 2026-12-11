@@ -237,6 +237,8 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **The poster's files carry pixels only.** No EXIF, no color profile, no XMP (tested on the JPEG markers and the AVIF boxes).
 - **Two red pushpins and a strip of tape hold the poster, as landing-only pixel art.** The tape's slant is drawn row by row, never rotated.
 - **The modes section: "Somebody has to wear the cap." with one muted line under it, and cards without a status.** The line says once for all three that the game is in the making, so a "Coming" tag on every card would repeat it; a card with a destination still gets its "Play" link at its bottom. The style guide's type specimens use the new copy.
+- **The game icons are 3x at every width (48 px, two lines of 25 px body text).** The earlier session had made them 3x from 720 px and 2x on phones; only the phone size changed, so nothing was enlarged twice.
+- **Every game status is a bordered tag in the small step; "Playable here" is the same tag as a link, in chalk white with a yellow ring.** It must read as the one control among the tags; the ring and the underline say "link" without a button's weight.
 - **The Judge's raised sign is a 37 px wide pose.** The sign is held out beside his face on a bent arm; inside the imported 31 px it would cover his ear. His head, his other side and his legs stay exactly as imported (tested).
 
 ## Verification

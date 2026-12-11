@@ -121,8 +121,8 @@ if (posterFrame) new ResizeObserver(refit).observe(posterFrame)
 // The used chalkboard: doodles in the margins and the gaps, the ledge at the bottom.
 mountBoard($('demo'))
 
-// The game list's icons (decoration: the names carry the meaning). 2x on phones, 3x from 720 px.
+// The game list's icons (decoration: the names carry the meaning): 3x, about two lines of body text.
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {
   const id = el.dataset.icon
-  if (isGameIconId(id)) mountGrid(el, GAME_ICONS[id], { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 3 : 2 }) })
+  if (isGameIconId(id)) mountGrid(el, GAME_ICONS[id], { mode: () => ({ kind: 'fit', maxCssScale: 3 }) })
 }

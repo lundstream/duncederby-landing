@@ -57,14 +57,14 @@ export function renderModes(modes: readonly PlayMode[]): string {
 
 /**
  * The game list: per entry its icon (drawn by landing.ts from data-icon), name, line and status.
- * "Playable here" links to the cake; every other status is plain text.
+ * Every status is a bordered tag; "Playable here" is a link to the cake, every other one plain text.
  */
 export function renderGames(games: readonly GameEntry[]): string {
   const items = games.map((g) => {
     if (!isGameIconId(g.icon)) throw new Error(`Game "${g.name}": unknown icon "${String(g.icon)}"`)
     const label = GAME_STATUS_LABELS[g.status]
     if (!label) throw new Error(`Game "${g.name}": unknown status "${String(g.status)}"`)
-    const status = g.status === 'playable' ? `<a class="game__play" href="${DEMO_ANCHOR}">${escapeHtml(label)}</a>` : escapeHtml(label)
+    const status = g.status === 'playable' ? `<a class="tag tag--link game__play" href="${DEMO_ANCHOR}">${escapeHtml(label)}</a>` : `<span class="tag">${escapeHtml(label)}</span>`
     return [
       `<li class="game" data-status="${g.status}">`,
       `<div class="game__icon" data-icon="${g.icon}"></div>`,
