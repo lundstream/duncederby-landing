@@ -289,9 +289,36 @@ main,
  */
 .duel__scene {
   position: relative;
+  isolation: isolate;
   display: flex;
   justify-content: center;
   width: 100%;
+}
+
+/*
+ * The stage's band spans the content column, to the outer edges of the poster's and the cards'
+ * rings (their boxes, plus the ring), so the page keeps one column edge from top to bottom. The
+ * stage itself (the cake, the Host, the Judge and the bubble) keeps its scale, centred in it. On a
+ * phone narrower than the stage the stage covers the band and runs edge to edge, as before.
+ */
+.duel__scene::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--u) * 2) 0 0;
+  z-index: -1;
+  background: var(--c-stage);
+}
+
+/* Where the stage does not run edge to edge, the scene is the band, so the stage centres in it. */
+@media (min-width: 720px) {
+  .duel__scene {
+    width: calc(100% - var(--u) * 2);
+    margin-right: calc(var(--u) * 2);
+  }
+
+  .duel__scene::before {
+    inset: 0;
+  }
 }
 
 .duel__stage {
