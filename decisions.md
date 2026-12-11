@@ -107,7 +107,7 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 ## Fixes found by the checks
 
 - **Reduced motion turns animations and transitions off (`animation: none`, `transition: none`), instead of the common 0.01 ms reset.** The reset makes every property change a transition (transition-property defaults to `all`), so colors could blend for a frame; found by the browser check.
-- **The wordmark is capped at 4x below 720 px (6x above).** At 6x on a 360 px phone the logo filled the first screen; at 4x the cake starts on it. (Superseded by 3x and 4x, see "Design review".)
+- **The wordmark is capped at 4x below 720 px (6x above).** At 6x on a 360 px phone the logo filled the first screen; at 4x the cake starts on it. (Superseded by 2x on phones and 4x on wide screens, see "Design review".)
 - **A palette-styled 404 page (`404.html`, served by nginx for unknown paths).** nginx's default error page is white and outside every palette.
 
 ## Design review (fourth brief)
@@ -118,8 +118,11 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **No text on the demo stage.** The result moved into the page next to the stage, where it can be large and is plain text for every reader; the stage has no room left above the plate.
 - **Two columns from 960 px: text left, stage and result right, both top-aligned.** Top alignment means nothing moves when the result appears. The demo column is at most 720 px (4x) and shrinks with the viewport height, so a height-limited stage is not boxed in empty space.
 - **The stage height is limited so the stage, the result's reserved space and a 16 px margin fit in the first screen, never below 2 CSS px per virtual pixel.** At 1366 x 768 that gives 3x, at 1920 x 1080 4x; the result block reserves its full height before the cut.
-- **The wordmark is capped at 4x on wide screens and 3x on phones (was 6x and 4x).** The design review found that the logo outweighed the joke; the art is unchanged.
+- **The wordmark is capped at 4x on wide screens (was 6x).** The design review found that the logo outweighed the joke; the art is unchanged.
 - **No scrolling from code.** After a keyboard cut, focus moves to the button with `preventScroll`; the layout keeps the result in view instead.
+- **One column below 960 px, in the order logo, headline, badge, "Try one", stage, instruction or result, description.** The wrappers of the two desktop columns dissolve (`display: contents`, plain divs only, so no role is lost) into one grid. The description follows the demo on phones because at 360 x 800 the cake and its whole result only fit the first screen without it.
+- **The instruction and the result share the grid cell under the stage.** The result replaces the instruction where the visitor is looking, and the cell keeps the result's reserved height, so nothing jumps.
+- **The wordmark is 2x on phones.** At 3x the result of a cut ended below an 800 px screen; 2x keeps the art crisp and the joke on screen.
 
 ## Verification
 

@@ -143,6 +143,7 @@ export class HalfBakedDemo {
     this.el.status.textContent = ''
     this.el.reaction.textContent = ''
     this.el.newCake.hidden = true
+    this.el.hint.hidden = false
     const host = this.el.stageHost
     const p = this.prepared
     host.dataset.seed = String(seed)
@@ -283,6 +284,8 @@ export class HalfBakedDemo {
     this.reduced = prefersReducedMotion()
     this.revealStart = performance.now()
     this.stage.canvas.setAttribute('aria-disabled', 'true')
+    // The instruction has done its job; the result takes its place.
+    this.el.hint.hidden = true
     const r = this.cutData.result
     const rows = revealRows(this.layout, this.cutData)
     const host = this.el.stageHost

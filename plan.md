@@ -46,7 +46,7 @@ pixel counts get less.
 | # | Item | Status |
 |---|------|--------|
 | D1 | Two-column opening on wide screens; less empty space above the plate | Done (demo stage 180 x 148 where the scale replaces the plate; 3x at 1366 x 768, 4x at 1920 x 1080, result in view) |
-| D2 | Mobile: the cake first, the result where the eye already is (360 x 800, touch) | Open |
+| D2 | Mobile: the cake first, the result where the eye already is (360 x 800, touch) | Done (stage 2x at the top of the first screen; the result replaces the instruction under it; touch cut leaves the page at the top) |
 | D3 | Redraw the cake from the reference image (top surface only before the cut, layered cut faces after) | Open |
 | D4 | The scale, the numbers and the joke carry the result ("33 / 67", "One more cake", "How it's scored") | Open |
 | D5 | One instruction, matched to touch, mouse or keyboard | Open |

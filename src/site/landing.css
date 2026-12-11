@@ -40,6 +40,66 @@
   color: var(--c-text-muted);
 }
 
+/*
+ * One column (below 960 px): the cake comes first. The text and demo wrappers dissolve into one
+ * grid, so the description can follow the demo, and the instruction and the result share the cell
+ * under the stage: the result replaces the instruction where the visitor is already looking.
+ */
+@media (max-width: 959.98px) {
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'logo'
+      'title'
+      'status'
+      'demo-title'
+      'stage'
+      'below'
+      'lead';
+    justify-items: center;
+    row-gap: calc(var(--u) * 4);
+    padding-top: calc(var(--u) * 6);
+  }
+
+  .opening__text,
+  .opening__demo {
+    display: contents;
+  }
+
+  .hero__logo {
+    grid-area: logo;
+  }
+
+  .hero__title {
+    grid-area: title;
+  }
+
+  .hero__status {
+    grid-area: status;
+  }
+
+  .demo__title {
+    grid-area: demo-title;
+    margin-top: calc(var(--u) * 2);
+  }
+
+  .demo__stage {
+    grid-area: stage;
+  }
+
+  .demo__hint,
+  .demo__result {
+    grid-area: below;
+    align-self: start;
+  }
+
+  .hero__lead {
+    grid-area: lead;
+    margin-top: calc(var(--u) * 8);
+  }
+}
+
 @media (min-width: 960px) {
   .opening {
     --page-max: 1360px;

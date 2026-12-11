@@ -19,9 +19,9 @@ const $ = <T extends HTMLElement>(id: string): T => {
 initTheme()
 
 // The wordmark. The container carries the accessible name, the canvas is decoration. Smaller on
-// phones, so the playable cake starts on the first screen.
+// phones, so the cake and its whole result fit on the first screen.
 const wide = window.matchMedia('(min-width: 720px)')
-mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 4 : 3 }) })
+mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 4 : 2 }) })
 
 // ?cake=<number> starts with a known cake (handy for sharing and for tests).
 const cakeParam = Number.parseInt(new URLSearchParams(location.search).get('cake') ?? '', 10)
