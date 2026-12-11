@@ -4,8 +4,9 @@ import './landing.css'
 import { HalfBakedDemo } from '../half-baked/demo.ts'
 import { DEMO_LAYOUT } from '../half-baked/scene.ts'
 import { smallViewportHeight, type PixelStage } from '../profile/pixel-stage.ts'
-import { mountSprite } from '../profile/sprite-view.ts'
+import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
+import { GAME_ICONS, isGameIconId } from './game-icons.ts'
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id)
@@ -75,6 +76,12 @@ for (const el of document.querySelectorAll<HTMLElement>('.hero__cast')) {
 }
 for (const el of document.querySelectorAll<HTMLElement>('.demo__cast')) {
   sceneCast.push(mountSprite(el, el.dataset.cast as string, { mode: () => ({ kind: 'fit', maxCssScale: demo.stageChoice.cssScale }) }))
+}
+
+// The game list's icons (decoration: the names carry the meaning). 2x on phones, 3x from 720 px.
+for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {
+  const id = el.dataset.icon
+  if (isGameIconId(id)) mountGrid(el, GAME_ICONS[id], { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 3 : 2 }) })
 }
 
 // The stage is centered in its column; when its whole-number scale leaves part of the column

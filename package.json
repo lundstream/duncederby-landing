@@ -14,6 +14,7 @@
     "check:dist": "node --experimental-strip-types --no-warnings scripts/check-dist.ts",
     "verify:browser": "node --experimental-strip-types --no-warnings scripts/verify-browser.mjs",
     "sprites:sheet": "node --experimental-strip-types --no-warnings scripts/sprite-sheet.ts",
+    "cover:import": "node --experimental-strip-types --no-warnings scripts/import-cover.ts",
     "cast:import": "node --experimental-strip-types --no-warnings scripts/import-cast.ts",
     "palettes:write": "node --experimental-strip-types --no-warnings scripts/write-palette-files.ts"
   },

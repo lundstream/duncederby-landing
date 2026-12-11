@@ -460,3 +460,84 @@
   margin-top: auto;
   padding-top: calc(var(--u) * 2);
 }
+
+/*
+ * "What would you make them play?" (src/site/content/games.ts): compact rows, the icon left of
+ * the name, the line and the status, so six ideas scan quickly. One column on phones with a rule
+ * between rows, two columns from 720 px. The list wraps by itself for any number of entries.
+ */
+.games {
+  --icon: calc(var(--u) * 16);
+  display: grid;
+  gap: calc(var(--u) * 6) calc(var(--u) * 16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: var(--icon) minmax(0, 1fr);
+  column-gap: calc(var(--u) * 6);
+  align-items: start;
+}
+
+.game__icon {
+  display: flex;
+  justify-content: center;
+  width: var(--icon);
+  padding-top: calc(var(--u) * 2);
+}
+
+.game__name {
+  color: var(--c-primary);
+}
+
+.game__line {
+  max-width: 30em;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  text-wrap: pretty;
+}
+
+.game__status {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--c-text-muted);
+}
+
+.game__play {
+  color: var(--c-text);
+}
+
+@media (max-width: 719.98px) {
+  .game + .game {
+    padding-top: calc(var(--u) * 6);
+    box-shadow: 0 calc(var(--u) * -1) 0 0 var(--c-surface);
+  }
+}
+
+@media (min-width: 720px) {
+  .games {
+    --icon: calc(var(--u) * 24);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: calc(var(--u) * 12);
+  }
+}
+
+/* "Got an idea for one?": two lines of ordinary copy, not a button or a link. */
+.invite {
+  padding-bottom: calc(var(--u) * 8);
+}
+
+/* About 45 to 50 characters per line at the lead step (2x from 720 px). */
+.invite__line {
+  max-width: 22em;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  text-wrap: pretty;
+}
+
+.invite__line + .invite__line {
+  margin-top: calc(var(--u) * 4);
+}

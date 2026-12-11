@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dunce Derby: can you beat your own chat?</title>
+    <title>Dunce Derby: somebody has to wear the cap</title>
     <meta
       name="description"
-      content="A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your mistakes, on the big screen. Coming soon."
+      content="Try one now: cut the cake in half, right in your browser. Dunce Derby is a pack of tiny games in the making. Play solo, put your friends on the spot, or take on your own chat."
     />
     <link rel="canonical" href="%SITE_URL%/" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
@@ -16,16 +16,19 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Dunce Derby" />
     <meta property="og:url" content="%SITE_URL%/" />
-    <meta property="og:title" content="Dunce Derby: can you beat your own chat?" />
+    <meta property="og:title" content="Dunce Derby: cut the cake in half. Playable now." />
     <meta
       property="og:description"
-      content="A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your mistakes, on the big screen."
+      content="Somebody has to wear the cap. A pack of tiny games in the making: play solo, put your friends on the spot, or take on your own chat. The cake is ready to play in your browser."
     />
-    <meta property="og:image" content="%SITE_URL%/social-preview.png" />
+    <!-- The cover illustration (src/site/social.ts). Painted art, only ever a link preview. -->
+    <meta property="og:image" content="%SITE_URL%/social-cover.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Dunce Derby wordmark, a host wearing a dunce cap and a row of viewers." />
+    <meta property="og:image:alt" content="The Host points at a flying dunce cap over a cut cake while friends play on their phones and the Judge holds up a sign." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content="The Host points at a flying dunce cap over a cut cake while friends play on their phones and the Judge holds up a sign." />
   </head>
   <body>
     <a class="skip-link" href="#demo">Skip to the cake</a>
@@ -77,6 +80,18 @@
         <h2 class="section__heading" id="modes-title">Three ways to play</h2>
         <!-- Rendered at build time from src/site/content/modes.ts. -->
         <!-- landing:modes -->
+      </section>
+
+      <section class="block page" aria-labelledby="games-title">
+        <h2 class="section__heading" id="games-title">What would you make them play?</h2>
+        <!-- Rendered at build time from src/site/content/games.ts; icons from src/site/game-icons.ts. -->
+        <!-- landing:games -->
+      </section>
+
+      <section class="block invite page" aria-labelledby="invite-title">
+        <h2 class="section__heading" id="invite-title">Got an idea for one?</h2>
+        <p class="invite__line">A good one fits in a sentence. A computer can score it. The whole room wants to see the result.</p>
+        <p class="invite__line">Next time we talk, pitch me one. What does everyone do, and what goes wrong on the big screen?</p>
       </section>
     </main>
 

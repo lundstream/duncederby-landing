@@ -1,7 +1,7 @@
 # Dunce Derby landing page and graphic profile
 
-Public "coming soon" page for Dunce Derby (duncederby.com), a free browser party game for
-streamers and their viewers. More importantly, this repository is where the game's **graphic
+Public landing page for Dunce Derby (duncederby.com), a pack of tiny browser games in the making
+(solo, party on one TV, or against your own chat), with the playable cake. More importantly, this repository is where the game's **graphic
 profile** is defined and tested before the game is built in a separate repository. Everything
 under `src/profile/` and `src/half-baked/` is meant to be copied into the game unchanged, so it
 must stay free of landing-page-specific code (that goes in `src/site/`).
@@ -25,6 +25,7 @@ ROTTED belongs to a lost match only, never to a single cut.
 | `npm run check:dist` | After a build: no third-party references, no color outside the palettes, generated images in the default palette. |
 | `npm run verify:browser -- <url>` | Headless Edge/Chrome checks against a running build (routes, palettes per page, touch/keyboard demo, Host loses, capture view, 320 px). Default URL http://localhost:8080. Output in `.verify/`. |
 | `npm run sprites:sheet -- <out.png> [scale]` | Every sprite in all three palettes on one PNG, for review. |
+| `npm run cover:import` | Re-import the social preview cover from `docs/reference/` into `assets/social/cover-1200x630.png` (pixels only). Only needed when the cover changes. |
 | `npm run cast:import` | Re-import the Host and the Judge from `docs/reference/sprites/` (Chalkboard PNGs) into `src/profile/sprites/art/cast.ts`. Only needed when the source art changes. |
 | `npm run palettes:write` | Regenerate `assets/palettes/*.hex` and `*.gpl` after changing a palette. |
 | `node --experimental-strip-types scripts/write-sprite-table.ts` | Regenerate the sprite table in the docs after changing a sprite's size. |
@@ -54,6 +55,12 @@ Deploy: Portainer stack from this Git repository, see README.md.
 | `src/profile/vite/` | Vite plugin: token CSS, boot script, sprite overrides, favicon and social image. |
 | `src/half-baked/` | The first mini-game: cake generator, `judgeCut` scoring, reaction lines, renderer, scene, demo. |
 | `src/site/` | Landing page, style guide and capture view scripts and layout. Not part of the profile. |
+| `src/site/content/modes.ts` | "Three ways to play": the mode cards. Set `destination` to turn "Coming" into a "Play <name>" link. |
+| `src/site/content/games.ts` | "What would you make them play?": name, line, status and icon per game. Add an entry to add a game. |
+| `src/site/game-icons.ts` | The 16 x 16 pixel icons the game list refers to (a new game may reuse one). |
+| `src/site/vite/landing-content.ts` | Renders the content files into `index.html` at build time (`<!-- landing:... -->`). |
+| `src/site/social.ts`, `assets/social/` | The social preview: the committed cover illustration (painted, exempt from the palette check). |
+| `src/profile/sprites/art/cast.ts` | The Host and the Judge, imported from Chalkboard PNGs (`npm run cast:import`). |
 | `assets/sprites/` | Optional hand-made PNGs that replace placeholders (validated at build time). |
 | `assets/palettes/` | Palette files for drawing tools (generated). |
 | `scripts/` | `check-dist.ts`, `verify-browser.mjs`, `lib/cdp.mjs` (headless browser driver), generators. |
@@ -66,6 +73,9 @@ Deploy: Portainer stack from this Git repository, see README.md.
 - Colors: only the 16 colors of the active palette, everywhere (CSS, canvas, generated images).
   CSS uses `var(--c-<role>)` or `var(--c-<alias>)`, `transparent` or `currentColor`; never a literal.
   Canvas code resolves roles through the palette. Nothing fades (alpha creates new colors).
+  The one exception is the social preview cover (painted, never on a page); `check:dist` exempts
+  exactly that file. The landing page is always Chalkboard.
+- On the landing page nobody wears the cap: the logo is the only cap, and it is never decoration.
 - Type: only the `--fs-*` / `--lh-*` steps; they are whole multiples of the font's native size.
 - Pixel art: whole-number scaling only, nearest-neighbor, no free rotation of sprites.
 - What you see is what is scored: the visible cake silhouette is exactly the scored pixel set.

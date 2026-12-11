@@ -1,11 +1,13 @@
 # Dunce Derby landing page
 
-The "coming soon" page for [Dunce Derby](https://duncederby.com), a free browser party game for
-streamers and their viewers, and the workbench where the game's graphic profile is defined and
-tested before the game itself is built.
+The landing page for [Dunce Derby](https://duncederby.com), a pack of tiny browser games in the
+making (play solo, with friends on one TV, or against your own chat), and the workbench where the
+graphic profile is defined and tested before the games themselves are built.
 
-- `/` is the landing page, with a playable Half Baked demo: cut an irregular pixel cake into two
-  equal halves with one vertical cut and watch the pieces land on a scale.
+- `/` is the landing page, always in the Chalkboard palette, with a playable Half Baked demo: cut
+  an irregular pixel cake into two equal halves with one vertical cut and watch the pieces land on
+  a scale. Below it: the three ways to play (`src/site/content/modes.ts`), the list of games
+  (`src/site/content/games.ts`) and an invitation to pitch one.
 - `/styleguide/` is the graphic profile: three 16-color palettes and three pixel fonts you can
   switch (and share with `?palette=` and `?font=`), the UI primitives, every sprite, generated
   viewers and cakes, the "Host loses" sequence and stream readability tests.

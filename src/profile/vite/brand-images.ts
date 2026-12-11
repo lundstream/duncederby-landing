@@ -63,7 +63,11 @@ export interface BrandImage {
   data: Buffer
 }
 
-export function buildBrandImages(overrides: SpriteOverrides = {}): BrandImage[] {
+/**
+ * The favicon, the touch icon and, unless `social` is false (a site that publishes its own cover,
+ * see the plugin's `socialImage` option), the generated social preview.
+ */
+export function buildBrandImages(overrides: SpriteOverrides = {}, { social = true }: { social?: boolean } = {}): BrandImage[] {
   const palette = PALETTES[DEFAULT_PALETTE]
   const sprite = (id: string): PixelGrid => resolveSprite(id, overrides)
   const cap16 = sprite('dunce-cap-16')
@@ -80,7 +84,7 @@ export function buildBrandImages(overrides: SpriteOverrides = {}): BrandImage[] 
   return [
     { fileName: 'favicon.ico', contentType: 'image/x-icon', data: ico },
     { fileName: 'apple-touch-icon.png', contentType: 'image/png', data: touch },
-    { fileName: 'social-preview.png', contentType: 'image/png', data: encodePng(socialScene(sprite), palette, 6) },
+    ...(social ? [{ fileName: 'social-preview.png', contentType: 'image/png', data: encodePng(socialScene(sprite), palette, 6) }] : []),
   ]
 }
 

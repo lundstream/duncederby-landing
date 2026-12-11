@@ -10,8 +10,10 @@
  *    CSS must be a var(--c-...) token, `transparent` or `currentColor`. JS may only contain hex
  *    colors that are palette colors (the palette data itself), and no rgb()/hsl() colors.
  *    No inline style attributes in HTML (the CSP would block them anyway).
- * 3. Generated images: every pixel of the favicon, touch icon and social image is in the default
- *    palette, fully opaque or fully transparent.
+ * 3. Images: every pixel of the favicon and the touch icon is in the default palette, fully opaque
+ *    or fully transparent. The one exception is the social preview, a painted cover: it must be
+ *    byte for byte the committed assets/social/cover-1200x630.png (1200 x 630, no metadata chunks).
+ *    og:image on every page points at a file of the build with the declared size and an alt text.
  * 4. Only the site's own file types; nothing from docs/reference/.
  * 5. The imported cast (Host and Judge) is in the bundle, built from the committed role grids.
  * Rendered colors per palette are checked in a real browser by scripts/verify-browser.mjs.
@@ -24,6 +26,7 @@ import { DEFAULT_PALETTE } from '../src/profile/defaults.ts'
 import { PALETTE_IDS, PALETTES, ROLES } from '../src/profile/palettes.ts'
 import { host48, judge48 } from '../src/profile/sprites/art/cast.ts'
 import { BASE_LEGEND, gridToRows } from '../src/profile/sprites/grid.ts'
+import { COVER, COVER_CHUNKS, pngChunkTypes } from '../src/site/social.ts'
 
 const require = createRequire(import.meta.url)
 const { PNG } = require('pngjs') as typeof import('pngjs')
@@ -159,7 +162,43 @@ function checkPng(name: string, data: Buffer): void {
   if (bad.size) findings.push(`${name}: ${bad.size} colors outside the default palette (${[...bad].slice(0, 5).join(', ')})`)
   else notes.push(`${name}: ${img.width}x${img.height}, default palette only`)
 }
-for (const f of files.filter((f) => f.endsWith('.png'))) checkPng(rel(f), readFileSync(f))
+// The one exception: the social preview is a painted cover illustration (decisions.md, "Playable
+// pitch"). It is exempt only under its own name and only if it is byte for byte the committed
+// derived file; every other image, and everything drawn on a page, keeps the palette check.
+const coverPath = join(dist, COVER.fileName)
+const committedCover = readFileSync(new URL(`../${COVER.derived}`, import.meta.url))
+for (const f of files.filter((f) => f.endsWith('.png'))) {
+  if (f === coverPath) {
+    const data = readFileSync(f)
+    const img = PNG.sync.read(data)
+    const chunks = [...new Set(pngChunkTypes(data))]
+    if (!data.equals(committedCover)) findings.push(`${rel(f)}: is not the committed ${COVER.derived}`)
+    else if (img.width !== COVER.width || img.height !== COVER.height) findings.push(`${rel(f)}: ${img.width}x${img.height}, expected ${COVER.width}x${COVER.height}`)
+    else if (chunks.join() !== COVER_CHUNKS.join()) findings.push(`${rel(f)}: unexpected PNG chunks ${chunks.join(', ')}`)
+    else notes.push(`${rel(f)}: ${img.width}x${img.height}, the committed cover (painted, exempt from the palette check)`)
+    continue
+  }
+  checkPng(rel(f), readFileSync(f))
+}
+if (!files.includes(coverPath)) findings.push(`${COVER.fileName}: the social preview is missing from the build`)
+
+// Every page's og:image points at a file in the build with the declared size.
+for (const f of text.filter((f) => f.endsWith('.html'))) {
+  const html = readFileSync(f, 'utf8')
+  const meta = (p: string): string | undefined => new RegExp(`<meta property="${p}" content="([^"]*)"`).exec(html)?.[1]
+  const image = meta('og:image')
+  if (!image) continue
+  const path = image.startsWith(`${siteUrl}/`) ? image.slice(siteUrl.length + 1) : null
+  const target = path ? join(dist, path) : null
+  if (!target || !files.includes(target)) {
+    findings.push(`${rel(f)}: og:image ${image} is not a file of this build`)
+    continue
+  }
+  const img = PNG.sync.read(readFileSync(target))
+  const ok = meta('og:image:width') === String(img.width) && meta('og:image:height') === String(img.height) && (meta('og:image:alt') ?? '').length > 0
+  if (ok) notes.push(`${rel(f)}: og:image -> ${path} (${img.width}x${img.height}, with alt text)`)
+  else findings.push(`${rel(f)}: og:image ${path} is ${img.width}x${img.height}; declared ${meta('og:image:width')}x${meta('og:image:height')}, alt "${meta('og:image:alt') ?? ''}"`)
+}
 for (const f of files.filter((f) => f.endsWith('.ico'))) {
   const ico = readFileSync(f)
   const count = ico.readUInt16LE(4)

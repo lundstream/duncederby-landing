@@ -484,6 +484,73 @@ await withPage({ width: 1366, height: 768 }, async (page) => {
   check('modes (fixture): Tab reaches "Play Party" with a visible focus ring', focus.tag === 'A' && focus.text === 'Play Party' && focus.visible && /solid/.test(focus.outline) && parseFloat(focus.outline.split(' ')[1]) >= 2, `${focus.tag} "${focus.text}", outline ${focus.outline}`)
 })
 
+/* ---------- Game list: every entry, and "Playable here" back to the cake ---------- */
+const { GAMES, GAME_STATUS_LABELS } = await import('../src/site/content/games.ts')
+const GAME_INFO = `[...document.querySelectorAll('.games .game')].map((g) => {
+  const c = g.querySelector('.game__icon canvas')
+  const link = g.querySelector('.game__status a')
+  return {
+    name: g.querySelector('.game__name').textContent,
+    line: g.querySelector('.game__line').textContent,
+    status: g.querySelector('.game__status').textContent,
+    href: link ? link.getAttribute('href') : null,
+    controls: g.querySelectorAll('a, button').length,
+    icon: c ? { w: c.getBoundingClientRect().width, opaque: [...c.getContext('2d').getImageData(0, 0, c.width, c.height).data].filter((v, i) => i % 4 === 3 && v === 255).length } : null,
+  }
+})`
+for (const size of [
+  { w: 360, h: 800, touch: true },
+  { w: 1366, h: 768, touch: false },
+]) {
+  await withPage({ width: size.w, height: size.h, dpr: size.touch ? 2 : 1, mobile: size.touch }, async (page) => {
+    await page.goto(`${base}/?cake=4242`)
+    await page.evaluate('document.fonts.ready.then(() => true)')
+    await sleep(400)
+    const games = await page.evaluate(GAME_INFO)
+    const expected = GAMES.map((g) => `${g.name}|${g.line}|${GAME_STATUS_LABELS[g.status]}`)
+    const listed = games.map((g) => `${g.name}|${g.line}|${g.status}`)
+    const iconsOk = games.every((g) => g.icon && g.icon.w >= 32 && g.icon.opaque > 0)
+    const linksOk = games.every((g, i) => (GAMES[i].status === 'playable' ? g.href === '#demo' && g.controls === 1 : g.controls === 0))
+    check(`${size.w}x${size.h}: the six games, with their lines, statuses and icons`, listed.join() === expected.join() && iconsOk && linksOk, games.map((g) => `${g.name}: ${g.status}${g.href ? ` -> ${g.href}` : ''}, icon ${g.icon ? `${Math.round(g.icon.w)} px` : 'missing'}`).join('; '))
+    // Follow "Playable here" from far down the page: the cake comes back into view.
+    await page.evaluate(`document.querySelector('.game__play').scrollIntoView({ block: 'center' })`)
+    await sleep(200)
+    if (size.touch) {
+      const at = await page.evaluate(`(() => { const b = document.querySelector('.game__play').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+      await page.touch('touchStart', at.x, at.y)
+      await page.touch('touchEnd', at.x, at.y)
+    } else {
+      await page.evaluate(`document.querySelector('.game__play').focus()`)
+      await page.key('Enter')
+    }
+    await sleep(500)
+    const view = await page.evaluate(`(() => { const s = document.querySelector('#demo-stage canvas').getBoundingClientRect(); const h = document.getElementById('demo-title').getBoundingClientRect(); return { hash: location.hash, stageTop: s.top, stageBottom: s.bottom, titleTop: h.top, vh: innerHeight } })()`)
+    const cakeInView = view.stageTop >= -1 && view.stageTop < view.vh / 2
+    check(`${size.w}x${size.h}: "Playable here" ${size.touch ? '(tap)' : '(keyboard)'} brings the cake back into view`, view.hash === '#demo' && cakeInView && (!size.touch || view.titleTop >= -1), `hash ${view.hash}, stage top ${Math.round(view.stageTop)}, heading top ${Math.round(view.titleTop)}`)
+  })
+}
+
+/* ---------- Link preview: the cover, only in the metadata ---------- */
+const { COVER } = await import('../src/site/social.ts')
+await withPage({ width: 1280, height: 900 }, async (page) => {
+  await page.goto(`${base}/`)
+  const meta = await page.evaluate(`(() => {
+    const m = (p) => document.querySelector('meta[property="' + p + '"]')?.content ?? null
+    return { image: m('og:image'), w: m('og:image:width'), h: m('og:image:height'), alt: m('og:image:alt'), type: m('og:image:type'), title: m('og:title'), onPage: [...document.querySelectorAll('img, picture, [style], canvas')].some((e) => /cover/.test(e.outerHTML)) }
+  })()`)
+  const path = meta.image ? new URL(meta.image).pathname : null
+  const res = path ? await fetch(`${base}${path}`) : null
+  const bytes = res && res.ok ? Buffer.from(await res.arrayBuffer()) : null
+  const img = bytes ? PNG.sync.read(bytes) : null
+  const committed = fs.readFileSync(COVER.derived)
+  check(
+    'link preview: og:image is the committed cover, 1200 x 630 as declared, with an alt text, and not shown on the page',
+    path === `/${COVER.fileName}` && res.headers.get('content-type') === 'image/png' && img.width === 1200 && img.height === 630 && meta.w === '1200' && meta.h === '630' && meta.alt && meta.alt.length > 20 && bytes.equals(committed) && !meta.onPage,
+    `${meta.image} -> ${res?.status} ${res?.headers.get('content-type')}, ${img?.width}x${img?.height}, declared ${meta.w}x${meta.h}, same bytes as ${COVER.derived}: ${bytes?.equals(committed)}`,
+  )
+  check('link preview: the title says the cake is playable now', /cut the cake in half/i.test(meta.title) && /playable now/i.test(meta.title), meta.title)
+})
+
 /* ---------- 4. Host loses ---------- */
 const sceneCounts = (id) => `(() => {
   const c = document.querySelector('#host-loses canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data

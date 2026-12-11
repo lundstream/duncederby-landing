@@ -8,11 +8,13 @@
  * - `virtual:profile/sprite-overrides`: replacement PNGs from assets/sprites/, validated against
  *   the source palette and turned into role grids. An invalid PNG stops the build.
  * - favicon.ico, apple-touch-icon.png and social-preview.png, generated from the sprites in the
- *   default palette.
+ *   default palette. With the `socialImage` option a committed file is published instead of the
+ *   generated social-preview.png (a site's own cover art).
  * - `%SITE_URL%` in HTML is replaced with $SITE_URL (default https://duncederby.com), for the
  *   absolute URLs that Open Graph needs; `%THEME_COLOR%` with the default palette's background.
  */
 import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin, ResolvedConfig } from 'vite'
 import { DEFAULT_FONT, DEFAULT_PALETTE } from '../defaults.ts'
@@ -29,13 +31,31 @@ const DEFAULT_SITE_URL = 'https://duncederby.com'
 
 const shortHash = (text: string | Uint8Array): string => createHash('sha256').update(text).digest('hex').slice(0, 10)
 
-export function profilePlugin(): Plugin {
+export interface ProfilePluginOptions {
+  /**
+   * A committed PNG (path from the project root) to publish as the social preview under
+   * `fileName`, instead of the generated social-preview.png. A missing file stops the build.
+   */
+  socialImage?: { source: string; fileName: string }
+}
+
+export function profilePlugin(options: ProfilePluginOptions = {}): Plugin {
   const boot = buildBootScript()
   const bootPath = `assets/profile-boot-${shortHash(boot)}.js`
   const siteUrl = (process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, '')
   let root = process.cwd()
 
-  const brandImages = (): BrandImage[] => buildBrandImages(loadSpriteOverrides(root).grids)
+  const brandImages = (): BrandImage[] => {
+    const social = options.socialImage
+    const images = buildBrandImages(loadSpriteOverrides(root).grids, { social: !social })
+    if (social) {
+      const file = resolve(root, social.source)
+      if (!existsSync(file)) throw new Error(`The social image ${social.source} is missing`)
+      images.push({ fileName: social.fileName, contentType: 'image/png', data: readFileSync(file) })
+    }
+    return images
+  }
+  const brandNames = ['favicon.ico', 'apple-touch-icon.png', options.socialImage ? options.socialImage.fileName : 'social-preview.png']
 
   return {
     name: 'duncederby-profile',
@@ -86,7 +106,7 @@ export function profilePlugin(): Plugin {
           return
         }
         const name = path.replace(/^\//, '')
-        if (name === 'favicon.ico' || name === 'apple-touch-icon.png' || name === 'social-preview.png') {
+        if (brandNames.includes(name)) {
           try {
             const image = brandImages().find((b) => b.fileName === name)
             if (image) {

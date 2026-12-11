@@ -567,4 +567,12 @@ they are loaded, so "no color outside the active palette" is checked in three wa
    that palette's colors.
 3. **In a browser.** `npm run verify:browser` opens the pages in each palette and checks every
    canvas pixel, then screenshots the pages with all text made transparent (browser text
-   anti-aliasing is not a palette color and is excluded) and checks every remaining pixel.
+   anti-aliasing is not a palette color and is excluded) and checks every remaining pixel. A page
+   with a fixed palette (the landing page, Chalkboard) is checked against that palette whatever
+   `?palette=` says.
+
+**The one exception: a painted cover.** A site may publish finished, painted cover art as its
+link preview (the Vite plugin's `socialImage` option replaces the generated `social-preview.png`).
+It is never drawn on a page, only named in the preview metadata, so it is not held to a palette.
+`check:dist` exempts exactly that file, by name and by its committed bytes; everything else keeps
+the check.
