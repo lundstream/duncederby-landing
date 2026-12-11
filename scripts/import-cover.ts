@@ -3,7 +3,7 @@
  *
  *   npm run cover:import
  *
- * Reads docs/reference/dunce_derby_cover_social_1200x630.png (never committed), checks that it is a
+ * Reads COVER.source in src/site/social.ts (under docs/reference/, never committed), checks that it is a
  * 1200 x 630 PNG, and writes assets/social/cover-1200x630.png: the same pixels, re-encoded as plain
  * RGB without any other chunk (no text, no embedded manifest). If the source is missing it is named
  * and nothing is written. The cover is painted art and is not held to the palette.

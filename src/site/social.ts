@@ -7,7 +7,7 @@
  * It is the one image exempt from the palette check (decisions.md); it never appears on a page.
  */
 export const COVER = {
-  source: 'docs/reference/dunce_derby_cover_social_1200x630.png',
+  source: 'docs/reference/dunce_derby_cover_v2_social_1200x630.png',
   derived: 'assets/social/cover-1200x630.png',
   /** Served path, without the leading slash. */
   fileName: 'social-cover.png',
