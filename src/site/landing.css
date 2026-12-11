@@ -200,6 +200,19 @@ main,
   bottom: calc(var(--u) * -4);
 }
 
+/*
+ * After the visitor's cut on a screen too short for the stage and the result (src/site/follow.ts):
+ * the painting gives way and the logo plate stays in its frame, with the pins and the tape, for
+ * the rest of the visit. Only the poster with its plate under the picture ever collapses.
+ */
+.poster[data-collapsed='true'] .poster__picture {
+  display: none;
+}
+
+.poster[data-collapsed='true'] .poster__label {
+  margin-top: 0;
+}
+
 @media (min-width: 720px) {
   .poster {
     --poster-aspect: 1800 / 749;

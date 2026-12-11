@@ -7,6 +7,7 @@ import { smallViewportHeight } from '../profile/pixel-stage.ts'
 import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
 import { TallyView, mountBoard } from './board.ts'
+import { mountFollow } from './follow.ts'
 import { GAME_ICONS, isGameIconId } from './game-icons.ts'
 import { PIN, TAPE } from './poster-art.ts'
 
@@ -75,6 +76,22 @@ const placeExplain = (): void => {
 sideBySide.addEventListener('change', placeExplain)
 placeExplain()
 
+// After the cut on a short screen: the verdict and "One more cake" come into view on their own,
+// the poster keeping only its logo plate from then on (src/site/follow.ts).
+const poster = document.querySelector<HTMLElement>('.poster')
+const follow =
+  poster && posterFrame
+    ? mountFollow({
+        poster,
+        picture: posterFrame.querySelector<HTMLElement>('.poster__picture') ?? posterFrame,
+        label: posterFrame.querySelector<HTMLElement>('.poster__label') ?? posterFrame,
+        below: $('demo-title'),
+        stage: stageHost,
+        hint,
+        controls: () => [$('duel-panel'), $('demo-reaction'), $('demo-explain'), $('new-cake'), $('tally')],
+      })
+    : null
+
 const demo = new HalfBakedDemo(
   {
     stageHost,
@@ -100,17 +117,23 @@ const demo = new HalfBakedDemo(
     layout,
     maxHeight: stageMaxHeight,
     onVerdict: (duel) => tally.record(duel.winner),
-    onCut: (duel) => tally.reserve(duel.winner),
+    onCut: (duel) => {
+      tally.reserve(duel.winner)
+      follow?.cut()
+    },
+    onShown: () => follow?.shown(),
+    onNewCake: () => follow?.newCake(),
   },
 )
 
 // The stage is sized from where it starts on the page: size it again once the fonts are in (the
-// headline above it may change height) and whenever the poster above it changes size.
+// headline above it may change height) and whenever the poster above it changes size. Not when the
+// poster collapses after a cut: the stage keeps its size (a resize of the window still refits).
 const refit = (): void => {
   demo.refit()
 }
 void document.fonts.ready.then(refit)
-if (posterFrame) new ResizeObserver(refit).observe(posterFrame)
+if (posterFrame) new ResizeObserver(() => follow?.collapsed || refit()).observe(posterFrame)
 
 // The used chalkboard: doodles in the margins and the gaps, the ledge at the bottom.
 mountBoard($('demo'), $('invite-title').closest<HTMLElement>('section') ?? undefined)

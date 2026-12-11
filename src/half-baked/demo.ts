@@ -115,6 +115,10 @@ export interface DemoOptions {
   onVerdict?: (duel: DuelResult) => void
   /** Called when the cut is made, with the duel already decided (before anything is shown). */
   onCut?: (duel: DuelResult) => void
+  /** Called when the verdict has been put on screen (the panel, the reaction and the controls). */
+  onShown?: (duel: DuelResult) => void
+  /** Called when a new cake is on the stage, ready to aim (the first one too). */
+  onNewCake?: () => void
 }
 
 type State = 'aim' | 'reveal' | 'done'
@@ -342,6 +346,7 @@ export class HalfBakedDemo {
     this.syncAria()
     this.draw()
     this.placeOverlays()
+    this.options.onNewCake?.()
   }
 
   /** The stage's data attributes: the cake, both cuts once known, and where things are drawn. */
@@ -584,6 +589,7 @@ export class HalfBakedDemo {
       // Never scroll from here: the layout keeps the result next to the stage.
       el.newCake.focus({ preventScroll: true })
     }
+    this.options.onShown?.(this.duel)
   }
 
   /** The small static picture of both cuts behind "How it's scored". */

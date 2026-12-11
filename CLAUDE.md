@@ -63,7 +63,8 @@ Deploy: Portainer stack from this Git repository, see README.md.
 | `src/site/social.ts`, `assets/social/` | The social preview: the committed cover illustration (painted, exempt from the palette check). |
 | `src/site/poster.ts`, `assets/poster/`, `scripts/import-poster.py` | The poster at the top of the landing page: the painted cover's crops and their manifest (exempt from the palette check by hash). |
 | `src/half-baked/host.ts`, `duel.ts` | The Host's cut per cake and the duel's verdict and texts. |
-| `src/site/board.ts`, `chalk.ts`, `tally.ts`, `poster-art.ts` | The used chalkboard (margins, gaps, ledge), the visit's tally, the poster's pins and tape. Landing only. |
+| `src/site/board.ts`, `chalk.ts`, `tally.ts`, `poster-art.ts` | The used chalkboard (margins, ledge), the visit's tally, the poster's pins and tape. Landing only. |
+| `src/site/follow.ts` | After the cut on a short screen: the result glides into view and the poster keeps only its logo plate. Landing only. |
 | `src/profile/sprites/art/cast-poses.ts` | The cast's poses (patches on the imported grids) and the cap the Host wears. |
 | `src/profile/sprites/art/cast.ts` | The Host and the Judge, imported from Chalkboard PNGs (`npm run cast:import`). |
 | `assets/sprites/` | Optional hand-made PNGs that replace placeholders (validated at build time). |
