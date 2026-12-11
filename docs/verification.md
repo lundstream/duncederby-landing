@@ -1,8 +1,7 @@
 # Verification record
 
-What was checked, how, and what is still unverified. Latest run: 2026-12-11 (second look, seventh
-brief). **Local only: nothing of the sixth or seventh brief has been pushed or deployed**; the
-public site still serves the fifth brief's page.
+What was checked, how, and what is still unverified. Latest run: 2026-12-11 (the public site after
+the push of the sixth and seventh briefs, commit 88aeda7).
 
 ## How to repeat it
 
@@ -12,6 +11,47 @@ npm run build && npm run check:dist        # build output: hosts, colors, file t
 docker compose up -d --build               # production image (nginx), healthcheck must turn healthy
 npm run verify:browser -- http://localhost:8080   # 134 checks in headless Edge/Chrome, pictures in .verify/
 ```
+
+## The public site after the push (2026-12-11)
+
+`main` was pushed (c7fb212 to 88aeda7) at 20:58 UTC. Polling https://duncederby.com/ every 30
+seconds, the new page (the poster and "Inside the pack") was served from 21:00:49 UTC, two minutes
+after the push.
+
+Ten random cakes were played on the public site in headless Edge, no `?cake=` seeds: five at
+1366 x 768 by mouse and five at 360 x 800 by touch, alternating a cut at the centre of the cake's
+width and a cut 15 % in from its left edge. What the page showed:
+
+| # | Size | Cut | You | Host | Verdict | Reaction | Tally after |
+|---|------|-----|-----|------|---------|----------|-------------|
+| 1 | 1366 | centre | 44 / 56 | 51 / 49 | The cap is yours. | Fair-ish. Someone gets the bigger slice and pretends not to notice. | You 0, Host 1 |
+| 2 | 1366 | edge | 6 / 94 | 48 / 52 | The cap is yours. | That is not a half. That is a suggestion. | You 0, Host 2 |
+| 3 | 1366 | centre | 58 / 42 | 49 / 51 | The cap is yours. | You aimed for the middle and found its neighbor. | You 0, Host 3 |
+| 4 | 1366 | edge | 11 / 89 | 52 / 48 | The cap is yours. | Geometry was optional, apparently. | You 0, Host 4 |
+| 5 | 1366 | centre | 45 / 55 | 51 / 49 | The cap is yours. | Fair-ish. Someone gets the bigger slice and pretends not to notice. | You 0, Host 5 |
+| 6 | 360 | centre | 61 / 39 | 56 / 44 | The cap is yours. | Somewhere, a knife is disappointed in you. | You 0, Host 1 |
+| 7 | 360 | edge | 9 / 91 | 55 / 45 | The cap is yours. | Geometry was optional, apparently. | You 0, Host 2 |
+| 8 | 360 | centre | 46 / 54 | 47 / 53 | The cap is yours. | You aimed for the middle and found its neighbor. | You 0, Host 3 |
+| 9 | 360 | edge | 13 / 87 | 48 / 52 | The cap is yours. | Geometry was optional, apparently. | You 0, Host 4 |
+| 10 | 360 | centre | 58 / 42 | 46 / 54 | The cap is yours. | The scale noticed. It always does. | You 0, Host 5 |
+
+- **The visitor lost all ten.** The edge cuts lost as intended. All five centre cuts lost too: the
+  middle of a lopsided cake's width is not the line that halves its area, and those cuts were 4 to
+  11 points off even, while the Host was within 6 points on every cake. So the Host losing and
+  wearing the cap was **not seen on the public site**; it was seen only on the local build (cake 4,
+  column 46). Whether a person aiming by eye wins often enough is a question for play, not for
+  this record.
+- Both visits opened with "Mine's dead center."; later cakes showed "Perfect. Obviously." and
+  "Watch and learn.". The tally counted Host 1 to 5 beside the button (under it on the phone),
+  and the panel, the verdict and the reaction agreed on every cake.
+- **On the phone, "One more cake" was cut off at the bottom of the first screen after every cut**
+  (its top at 777 of 800 px), and the tally was below the screen; each time the page had to be
+  scrolled by hand to reach them. This is the first item of the eighth brief.
+- Each visit made 11 requests, all to duncederby.com; no requests to other hosts, no script
+  errors.
+
+Not verified on the public site: a win, a tie, the keyboard, reduced motion, other browsers and
+real devices (the run above is headless Edge with emulated touch).
 
 ## Second look (seventh brief), local production image
 
@@ -42,7 +82,7 @@ scrolled 101 px, as a visitor sees "One more cake" and the tally under the Judge
 - **What a person sees on a real phone or screen.** Everything above is headless Chromium with
   emulated touch; how readable the body-size bubble text is at 2x on a real laptop, and how dim the
   wiping looks on a real display, were judged only from screenshots.
-- **The public site.** Nothing was pushed or deployed.
+- **The public site.** Not deployed at the time; see the section above.
 - **Firefox and Safari, screen readers, real zoom, tablets, a real stream**, as listed under "Not
   verified" below.
 
