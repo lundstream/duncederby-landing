@@ -48,7 +48,7 @@ export interface OverlaySpot {
   /** The point the overlay's tail points at, in virtual pixels (may lie beside the stage). */
   anchor: Point
   /** Which side of the anchor the overlay sits on. */
-  side: 'left' | 'right'
+  side: 'left' | 'right' | 'above'
   /** The area it must fit in, in virtual pixels; without one it sits beside the stage. */
   box?: { x: number; y: number; width: number; height: number }
 }
@@ -82,7 +82,7 @@ export const CAST_POINTS = {
 /**
  * Wide (from 1100 px): 244 x 148. The Host stands left of the pans with his finger on the cake's
  * middle row, the Judge right of them, both on the same floor; the pans span 38 to 204, so no
- * piece ever stands in front of them. The bubble sits beside the stage above the Host's head, the
+ * piece ever stands in front of them. The bubble sits in the stage above the Host's head, the
  * result panel beside the stage at the raised sign.
  */
 export const DUEL_WIDE: DuelLayout = {
@@ -95,7 +95,10 @@ export const DUEL_WIDE: DuelLayout = {
   piecesBetween: [37, 206],
   host: { x: 2, y: 60 },
   judge: { x: 206, y: 61 },
-  bubble: { anchor: { x: 1, y: 66 }, side: 'left' },
+  // In the stage above the Host's head, its tail down to his crown. The box ends left of column
+  // 62: the widest cake starts at 65 and the knife parked on its edge reaches 62, so the bubble
+  // never covers the cake, the aiming line or the knife.
+  bubble: { anchor: { x: 15, y: 59 }, side: 'above', box: { x: 1, y: 2, width: 60, height: 55 } },
   panel: { anchor: { x: 244, y: 73 }, side: 'right' },
 }
 

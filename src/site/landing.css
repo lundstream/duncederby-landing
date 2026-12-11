@@ -67,22 +67,35 @@ main,
 }
 
 /*
- * The visit's tally next to the cake: under the result on phones; from 1100 px in the column left
- * of the stage, at its bottom (landing.ts moves it into the scene).
+ * The result controls: "One more cake" and the visit's tally, under it on phones and beside it
+ * from 720 px. The tally is there from the first win or loss on; while a result is still pending
+ * it keeps its place invisibly, like the reaction, so nothing moves when it shows.
  */
+.result__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+@media (min-width: 720px) {
+  .result__controls {
+    flex-direction: row;
+    gap: calc(var(--u) * 8);
+  }
+}
+
 .tally {
   display: flex;
   justify-content: center;
-  margin-top: calc(var(--u) * 4);
 }
 
-@media (min-width: 1100px) {
-  .duel__scene > .tally {
-    position: absolute;
-    left: auto;
-    bottom: 0;
-    margin: 0;
-  }
+.tally[hidden] {
+  display: none;
+}
+
+.result[data-pending] .tally {
+  visibility: hidden;
 }
 
 /* ---------- The poster: the painted cover pinned to the board ---------- */
@@ -341,46 +354,82 @@ main,
 .result-panel::before {
   content: '';
   position: absolute;
-  top: calc(var(--tail) - var(--u) / 2);
-  width: var(--u);
-  height: var(--u);
+  width: var(--tp, var(--u));
+  height: var(--tp, var(--u));
   background: var(--c-outline);
 }
 
-/* The overlay sits right of what it points at: the tail is on its left side, pointing left. */
+/*
+ * The tails are drawn in the stage's own pixels (--tp: CSS px per stage pixel, set by the demo),
+ * so they belong to the scene's grid: six pixels from the card to the tip, slanting from three
+ * wide to one, a speech tail at every scale. Squares only, never a smoothed diagonal.
+ */
+
+/* The overlay sits right of what it points at: the tail leaves its left side, pointing left. */
 [data-side='right']::before {
-  left: calc(var(--u) * -4);
+  top: calc(var(--tail) - var(--tp, var(--u)));
+  left: calc(var(--tp, var(--u)) * -6);
   box-shadow:
-    var(--u) 0 0 0 var(--c-outline),
-    calc(var(--u) * 2) 0 0 0 var(--c-outline),
-    var(--u) calc(var(--u) * -1) 0 0 var(--c-outline),
-    calc(var(--u) * 2) calc(var(--u) * -1) 0 0 var(--c-outline),
-    var(--u) var(--u) 0 0 var(--c-outline),
-    calc(var(--u) * 2) var(--u) 0 0 var(--c-outline),
-    calc(var(--u) * 2) calc(var(--u) * -2) 0 0 var(--c-outline),
-    calc(var(--u) * 2) calc(var(--u) * 2) 0 0 var(--c-outline);
+    calc(var(--tp) * 1) 0 0 0 var(--c-outline),
+    calc(var(--tp) * 2) 0 0 0 var(--c-outline),
+    calc(var(--tp) * 2) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * 3) 0 0 0 var(--c-outline),
+    calc(var(--tp) * 3) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * 4) 0 0 0 var(--c-outline),
+    calc(var(--tp) * 4) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * 4) calc(var(--tp) * 2) 0 0 var(--c-outline),
+    calc(var(--tp) * 5) 0 0 0 var(--c-outline),
+    calc(var(--tp) * 5) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * 5) calc(var(--tp) * 2) 0 0 var(--c-outline);
 }
 
-/* The overlay sits left of what it points at: the tail is on its right side, pointing right. */
+/* The overlay sits left of what it points at: the tail leaves its right side, pointing right. */
 [data-side='left']::before {
-  left: calc(100% + var(--u) * 3);
+  top: calc(var(--tail) - var(--tp, var(--u)));
+  left: calc(100% + var(--tp, var(--u)) * 5);
   box-shadow:
-    calc(var(--u) * -1) 0 0 0 var(--c-outline),
-    calc(var(--u) * -2) 0 0 0 var(--c-outline),
-    calc(var(--u) * -1) calc(var(--u) * -1) 0 0 var(--c-outline),
-    calc(var(--u) * -2) calc(var(--u) * -1) 0 0 var(--c-outline),
-    calc(var(--u) * -1) var(--u) 0 0 var(--c-outline),
-    calc(var(--u) * -2) var(--u) 0 0 var(--c-outline),
-    calc(var(--u) * -2) calc(var(--u) * -2) 0 0 var(--c-outline),
-    calc(var(--u) * -2) calc(var(--u) * 2) 0 0 var(--c-outline);
+    calc(var(--tp) * -1) 0 0 0 var(--c-outline),
+    calc(var(--tp) * -2) 0 0 0 var(--c-outline),
+    calc(var(--tp) * -2) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * -3) 0 0 0 var(--c-outline),
+    calc(var(--tp) * -3) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * -4) 0 0 0 var(--c-outline),
+    calc(var(--tp) * -4) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * -4) calc(var(--tp) * 2) 0 0 var(--c-outline),
+    calc(var(--tp) * -5) 0 0 0 var(--c-outline),
+    calc(var(--tp) * -5) var(--tp) 0 0 var(--c-outline),
+    calc(var(--tp) * -5) calc(var(--tp) * 2) 0 0 var(--c-outline);
 }
 
-/* The brag: one short line, in cream like the cap's paper. */
+/* The overlay sits above what it points at: the tail hangs from its bottom, pointing down. */
+[data-side='above']::before {
+  top: calc(100% + var(--tp, var(--u)) * 5);
+  left: calc(var(--tail) - var(--tp, var(--u)));
+  box-shadow:
+    0 calc(var(--tp) * -1) 0 0 var(--c-outline),
+    0 calc(var(--tp) * -2) 0 0 var(--c-outline),
+    var(--tp) calc(var(--tp) * -2) 0 0 var(--c-outline),
+    0 calc(var(--tp) * -3) 0 0 var(--c-outline),
+    var(--tp) calc(var(--tp) * -3) 0 0 var(--c-outline),
+    0 calc(var(--tp) * -4) 0 0 var(--c-outline),
+    var(--tp) calc(var(--tp) * -4) 0 0 var(--c-outline),
+    calc(var(--tp) * 2) calc(var(--tp) * -4) 0 0 var(--c-outline),
+    0 calc(var(--tp) * -5) 0 0 var(--c-outline),
+    var(--tp) calc(var(--tp) * -5) 0 0 var(--c-outline),
+    calc(var(--tp) * 2) calc(var(--tp) * -5) 0 0 var(--c-outline);
+}
+
+/*
+ * The brag, in cream like the cap's paper. It stands in the stage beside the Host (phones) or above
+ * him (wide) and never takes a pointer: the stage under it stays fully playable. It wraps to fit
+ * its place, at the body size when the larger one does not fit (data-fit, set by the demo).
+ */
 .bubble {
   padding: var(--u) calc(var(--u) * 4);
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
-  white-space: nowrap;
+  text-wrap: balance;
+  pointer-events: none;
 }
 
 @media (min-width: 720px) {
@@ -388,6 +437,11 @@ main,
     font-size: var(--fs-h3);
     line-height: var(--lh-h3);
   }
+}
+
+.bubble[data-fit='small'] {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
 }
 
 /*

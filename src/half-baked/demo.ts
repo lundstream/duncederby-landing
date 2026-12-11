@@ -36,7 +36,7 @@ import { drawGrid } from '../profile/sprites/bank.ts'
 import { currentFont, currentPalette, onThemeChange } from '../profile/theme.ts'
 import { generateCake, type Cake } from './cake.ts'
 import { duelDetail, duelSentence, judgeDuel, panelSplit, type DuelResult } from './duel.ts'
-import { hostBrag, hostCut, type HostCut } from './host.ts'
+import { HOST_BRAGS, hostBrag, hostCut, type HostCut } from './host.ts'
 import { reactionLine } from './lines.ts'
 import type { CutResult } from './scoring.ts'
 import {
@@ -113,6 +113,8 @@ export interface DemoOptions {
    * started before that (the visit's tally).
    */
   onVerdict?: (duel: DuelResult) => void
+  /** Called when the cut is made, with the duel already decided (before anything is shown). */
+  onCut?: (duel: DuelResult) => void
 }
 
 type State = 'aim' | 'reveal' | 'done'
@@ -197,6 +199,8 @@ export class HalfBakedDemo {
   private compareStage: PixelStage | null = null
   /** Known cakes still to come (?cake=a,b,c). */
   private queue: number[] = []
+  /** Cakes shown since the page loaded (in memory only). */
+  private cakesShown = 0
 
   constructor(el: DemoElements, options: DemoOptions = {}) {
     this.el = el
@@ -327,7 +331,9 @@ export class HalfBakedDemo {
     el.detail.replaceChildren()
     el.how.open = false
     el.hint.hidden = false
-    el.brag.textContent = hostBrag(seed)
+    // The first cake of a visit always opens with the Host's best line; later ones vary by seed.
+    this.cakesShown++
+    el.brag.textContent = this.cakesShown === 1 ? HOST_BRAGS[0] : hostBrag(seed)
     el.bubble.hidden = false
     this.compareStage?.destroy()
     this.compareStage = null
@@ -524,6 +530,7 @@ export class HalfBakedDemo {
     el.panelVerdict.textContent = duel.verdict
     el.panel.dataset.winner = duel.winner ?? 'tie'
     el.outcome.dataset.pending = 'true'
+    this.options.onCut?.(duel)
     el.outcome.hidden = false
     const host = el.stageHost
     host.dataset.state = 'reveal'
@@ -616,7 +623,10 @@ export class HalfBakedDemo {
       const oy = canvas.top - scene.top
       const ax = ox + spot.anchor.x * k
       const ay = oy + spot.anchor.y * k
-      const tail = 12
+      // The tail is six stage pixels long (landing.css, --tp); the overlay stands that far off its
+      // anchor, so the tail's tip touches what it points at.
+      el.style.setProperty('--tp', `${k}px`)
+      const tail = 6 * k
       el.dataset.side = spot.side
       el.dataset.mode = spot.box ? 'band' : 'side'
       let left: number
@@ -627,10 +637,18 @@ export class HalfBakedDemo {
         const bw = spot.box.width * k
         const bh = spot.box.height * k
         el.style.maxWidth = `${Math.floor(bw)}px`
+        // The larger text if it fits the box, otherwise the body size.
+        el.dataset.fit = 'large'
+        if (el.offsetWidth > bw + 0.5 || el.offsetHeight > bh - (spot.side === 'above' ? tail : 0) + 0.5) el.dataset.fit = 'small'
         const w = el.offsetWidth
         const h = el.offsetHeight
-        left = spot.side === 'right' ? Math.min(bx + bw - w, Math.max(bx, ax + tail)) : Math.max(bx, Math.min(bx + bw - w, ax - tail - w))
-        top = Math.max(by, Math.min(by + bh - h, ay - h / 2))
+        if (spot.side === 'above') {
+          left = Math.max(bx, Math.min(bx + bw - w, ax - w / 2))
+          top = Math.max(by, Math.min(by + bh - h, ay - tail - h))
+        } else {
+          left = spot.side === 'right' ? Math.min(bx + bw - w, Math.max(bx, ax + tail)) : Math.max(bx, Math.min(bx + bw - w, ax - tail - w))
+          top = Math.max(by, Math.min(by + bh - h, ay - h / 2))
+        }
       } else {
         // Beside the stage the overlay keeps to the column the page leaves it (--duel-side in
         // landing.css), from the stage's edge to the scene's, and wraps inside it.
@@ -643,7 +661,9 @@ export class HalfBakedDemo {
       }
       el.style.left = `${Math.round(left)}px`
       el.style.top = `${Math.round(top)}px`
-      const along = Math.max(10, Math.min(el.offsetHeight - 10, ay - Math.round(top)))
+      // Where along its side the tail sits: across the bottom for an overlay above its anchor,
+      // down the side otherwise.
+      const along = spot.side === 'above' ? Math.max(12, Math.min(el.offsetWidth - 12, ax - Math.round(left))) : Math.max(10, Math.min(el.offsetHeight - 10, ay - Math.round(top)))
       el.style.setProperty('--tail', `${Math.round(along)}px`)
     }
     place(this.el.bubble, this.layout.bubble)

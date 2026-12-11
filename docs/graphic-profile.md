@@ -567,9 +567,12 @@ The visitor cuts against the Host, a fictional opponent, on the same cake
 
 ### The reveal
 
-1. **Before the cut** the Host stands still and sure with one brag in a bubble ("Mine's dead
-   center.", "Perfect. Obviously." or "Watch and learn.", from the seed), and only the visitor's
-   aiming line is drawn.
+1. **Before the cut** the Host stands still and sure with one brag in a bubble, and only the
+   visitor's aiming line is drawn. The first cake of a visit always opens with "Mine's dead
+   center."; later cakes take "Perfect. Obviously." or "Watch and learn." (or the first again)
+   from the seed. The bubble stands inside the stage, beside the Host (tall) or above him (wide),
+   with a six-pixel tail in the stage's grid, never over the cake, the aiming line or the knife,
+   and it never takes a pointer.
 2. **Compare (1100 ms).** Both cuts on the intact cake: the visitor's solid in `outline`, the
    Host's dashed in `danger`, labelled YOU and HOST beside their lines (one line labelled
    "YOU + HOST" when they are the same cut). The Host lowers his pointing finger by one pixel.

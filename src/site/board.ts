@@ -140,11 +140,21 @@ export class TallyView {
     this.draw()
   }
 
+  /**
+   * A cut was made. The tally appears with the result controls from the first win or loss on:
+   * from the moment a decisive cut is made it takes its place (invisible while the result is still
+   * pending), so nothing moves when it shows. A dead heat with nothing on it leaves it out.
+   */
+  reserve(winner: Winner): void {
+    if (winner !== null) this.el.hidden = false
+  }
+
   /** One cake has been played: a stroke for the winner, none for a dead heat. */
   record(winner: Winner): void {
     const side = this.tally.record(winner)
     this.label()
     if (!side) return
+    this.el.hidden = false
     this.fresh = prefersReducedMotion() ? null : { side, start: performance.now() }
     cancelAnimationFrame(this.raf)
     const tick = (): void => {

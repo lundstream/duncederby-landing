@@ -60,24 +60,9 @@ function stageMaxHeight(l: DuelLayout): number {
   return Math.max(smallViewportHeight() - top - below, l.height * 2)
 }
 
-// The visit's tally, next to the cake: under the result on phones, in the column left of the stage
-// from 1100 px (under the Host's bubble).
-const tallyEl = $('tally')
-const tally = new TallyView(tallyEl)
-const placeTally = (): void => {
-  if (!sideBySide.matches) {
-    tallyEl.style.right = ''
-    $('demo-result').after(tallyEl)
-    return
-  }
-  // Beside the stage's bottom-left corner, a little away from it.
-  const scene = $('duel-scene')
-  scene.append(tallyEl)
-  const canvas = stageHost.querySelector('canvas')
-  if (canvas) tallyEl.style.right = `${Math.round(scene.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 24)}px`
-}
-sideBySide.addEventListener('change', placeTally)
-window.addEventListener('resize', placeTally)
+// The visit's tally lives with the result controls, beside "One more cake" (under it on phones),
+// and appears from the first win or loss on. No empty YOU and HOST before that.
+const tally = new TallyView($('tally'))
 
 // The explanation line ("Your cut was closer by 2 pixels of imbalance."): in the result panel
 // beside the stage from 1100 px, where it belongs to the outcome and keeps "One more cake" on the
@@ -115,16 +100,14 @@ const demo = new HalfBakedDemo(
     layout,
     maxHeight: stageMaxHeight,
     onVerdict: (duel) => tally.record(duel.winner),
-    onFit: () => placeTally(),
+    onCut: (duel) => tally.reserve(duel.winner),
   },
 )
-placeTally()
 
 // The stage is sized from where it starts on the page: size it again once the fonts are in (the
 // headline above it may change height) and whenever the poster above it changes size.
 const refit = (): void => {
   demo.refit()
-  placeTally()
 }
 void document.fonts.ready.then(refit)
 if (posterFrame) new ResizeObserver(refit).observe(posterFrame)

@@ -80,7 +80,11 @@
           <div class="result" id="demo-outcome" hidden>
             <p class="result__reaction" id="demo-reaction"></p>
             <p class="result__explain" id="demo-explain" hidden></p>
-            <button class="btn result__again" id="new-cake" type="button">One more cake</button>
+            <div class="result__controls">
+              <button class="btn result__again" id="new-cake" type="button">One more cake</button>
+              <!-- The visit's tally (src/site/board.ts): in memory only, shown from the first win or loss. -->
+              <div class="tally" id="tally" hidden></div>
+            </div>
             <details class="result__how" id="demo-how">
               <summary class="result__how-label">How it's scored</summary>
               <div class="result__how-body">
@@ -91,8 +95,6 @@
             </details>
           </div>
         </div>
-        <!-- The visit's tally (src/site/board.ts): in memory only, empty on every visit. -->
-        <div class="tally" id="tally"></div>
       </section>
 
       <!-- Chalk marks in the gaps between sections (src/site/board.ts): decoration only. -->
