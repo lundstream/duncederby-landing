@@ -38,10 +38,10 @@ export const ROLE_INFO: Record<Role, string> = {
   primary: 'Main action, the host',
   secondary: 'Second action color, the chat',
   accent: 'Highlights and party color',
-  success: 'Good results',
-  danger: 'Bad results, the ROTTED stamp',
-  cake: 'Cake top',
-  'cake-shade': 'Cake crust, the edge of the scored area',
+  success: 'Good results, berry leaves',
+  danger: 'Bad results, the ROTTED stamp, berries and jam',
+  cake: 'Sponge on a cut face, shaded side of piped blobs',
+  'cake-shade': 'Cake crust, the edge of the scored area and of every piece',
   frosting: 'Frosting decorations, the brain cell',
   plate: 'Plate and scale metal',
   paper: 'Dunce cap paper',
@@ -63,6 +63,8 @@ export const ALIASES = [
   'on-accent',
   'on-success',
   'on-danger',
+  'icing',
+  'piping',
 ] as const
 export type Alias = (typeof ALIASES)[number]
 
@@ -77,6 +79,8 @@ export const ALIAS_INFO: Record<Alias, string> = {
   'on-accent': 'Text on an accent fill',
   'on-success': 'Text on a success fill',
   'on-danger': 'Text on a danger fill (the ROTTED stamp)',
+  icing: "The cake's top: pale buttercream (pink in Party Paper, whose paper is the blue cap)",
+  piping: "Piped blobs along a stretch of the cake's edge",
 }
 
 export const PALETTE_IDS = ['chalkboard', 'party-paper', 'arcade-night'] as const
@@ -126,6 +130,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
       'on-accent': 'outline',
       'on-success': 'outline',
       'on-danger': 'ink',
+      icing: 'paper',
+      piping: 'primary',
     },
   },
   'party-paper': {
@@ -162,6 +168,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
       'on-accent': 'outline',
       'on-success': 'outline',
       'on-danger': 'surface',
+      icing: 'frosting',
+      piping: 'accent',
     },
   },
   'arcade-night': {
@@ -198,6 +206,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
       'on-accent': 'outline',
       'on-success': 'outline',
       'on-danger': 'outline',
+      icing: 'paper',
+      piping: 'primary',
     },
   },
 }

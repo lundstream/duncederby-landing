@@ -166,7 +166,7 @@ html {
 .cake-grid {
   display: grid;
   gap: calc(var(--u) * 6);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr));
 }
 
 .sprite-card,

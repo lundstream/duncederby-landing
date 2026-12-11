@@ -19,7 +19,8 @@ judges exactly what the eye sees.
 - Never score from hidden sub-pixel geometry, smooth curves or anything the player cannot see.
 - The visible cake silhouette and the scored area are the same set of pixels. Decorations may sit
   on top of the cake (they are cake pixels too). A shadow may sit outside the cake, but it must
-  read clearly as a shadow (dithered, never a cake color) and it is never counted.
+  read clearly as a shadow (dithered, never a cake color, never touching the cake) and it is never
+  counted.
 - The displayed numbers, the tilt of the scale and the reaction line all come from the same pixel
   counts, in one function (`judgeCut` in `src/half-baked/scoring.ts`), so they can never disagree.
 
@@ -88,10 +89,10 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 | `primary` | Main action, the host |
 | `secondary` | Second action color, the chat |
 | `accent` | Highlights and party color |
-| `success` | Good results |
-| `danger` | Bad results, the ROTTED stamp |
-| `cake` | Cake top |
-| `cake-shade` | Cake crust, the edge of the scored area |
+| `success` | Good results, berry leaves |
+| `danger` | Bad results, the ROTTED stamp, berries and jam |
+| `cake` | Sponge on a cut face, shaded side of piped blobs |
+| `cake-shade` | Cake crust, the edge of the scored area and of every piece |
 | `frosting` | Frosting decorations, the brain cell |
 | `plate` | Plate and scale metal |
 | `paper` | Dunce cap paper |
@@ -111,6 +112,8 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 | `on-accent` | Text on an accent fill | `outline` | `outline` | `outline` |
 | `on-success` | Text on a success fill | `outline` | `outline` | `outline` |
 | `on-danger` | Text on a danger fill (the ROTTED stamp) | `ink` | `surface` | `outline` |
+| `icing` | The cake's top: pale buttercream (pink in Party Paper, whose paper is the blue cap) | `paper` | `frosting` | `paper` |
+| `piping` | Piped blobs along a stretch of the cake's edge | `primary` | `accent` | `primary` |
 
 ### Chalkboard
 
@@ -386,13 +389,40 @@ PNGs exist, do not change it or Party Paper's hex values: the PNGs would stop ma
 
 ### Drawing the cake
 
-- Every cake pixel is drawn in a cake color and no other pixel is. The edge of the set is crust
-  (`cake-shade`), the inside is sponge (`cake`) with 2 x 2 frosting dollops on top. After a cut
-  each piece gets its own crust along the cut face, so a piece's outline is its scored boundary.
+One look for every cake: a buttercream cake seen straight from above. The cake colors are
+`cake-shade`, `icing`, `piping`, `cake`, `danger` and `success`; the plate and the shadow use none
+of them.
+
+- **Before the cut only the top shows.** No front edge, no thickness: height, sponge and jam are
+  saved for the reveal. Every cake pixel is drawn in a cake color and no other pixel is.
+- **Crust.** Every pixel of the set with a neighbor outside it (left, right, up or down) is
+  `cake-shade`. It is the edge of the scored area, at least 3:1 against the plate.
+- **Icing.** The rest of the top is `icing`, a pale buttercream. At least three quarters of the
+  cake stay plain icing: a large calm middle.
+- **Piped blobs.** A row of 6 x 6 blobs follows the outline along about a third of it (32 % of the
+  ring where the blobs fit), starting at a seeded place. Each blob keeps one pixel of icing between
+  itself and the crust, and blob centers are at least 6 pixels apart (the first ring pixel that
+  far along), so the blobs touch or nearly touch and form one scalloped border. A blob is `piping` with an `icing` highlight on its top left and a `cake`
+  shaded side on its bottom right.
+- **Berries.** One cluster of three berries (`danger`, shaded with `cake-shade`, with `success`
+  leaves), placed from the middle of the piped stretch towards the cake's center, with at least four
+  pixels of icing between it and the crust and between it and every blob. No other berry red is on
+  the top. No sprinkles, no texture noise.
+- **The cut face.** After a cut each piece is a copy of its part of the whole cake, so the
+  decorations stay where they were. Its own outline, the cut included, is crust, so a piece's
+  outline is its scored boundary. Inside it, in every row the cut went through, the face is drawn
+  from the cut inwards: crust, sponge, sponge, jam, sponge, sponge, a cap of icing and the line
+  where the face meets the top (`cake-shade`, `cake`, `cake`, `danger`, `cake`, `cake`, `icing`,
+  `cake-shade`). This is cosmetic only: it changes colors inside the piece, never its pixels.
 - The plate is an oval in `plate` with an `outline` rim and a `muted` ring.
-- The shadow lies down and to the right of the cake, on the plate only, as a checkerboard of
-  `outline`. It is never a cake color and never counted.
-- Implementation: `src/half-baked/render.ts` (tested: drawn silhouette = scored set).
+- **The shadow** lies 4 px down and 4 px to the right of the cake, on the plate only, as a
+  checkerboard of `outline`. It keeps one pixel of plate between itself and the cake, so it never
+  touches the outline and cannot be read as cake. It is never a cake color and never counted.
+- Every placement uses integer arithmetic and the seeded RNG, so the same seed gives the same
+  decorations on every device.
+- Implementation: `src/half-baked/render.ts`, tested in `render.test.ts` (drawn silhouette = scored
+  set for the cake and for both pieces at every cut, crust edge, decorations clear of the edge, one
+  berry cluster, calm middle, cut-face layers, shadow clearance).
 
 ### The cut
 

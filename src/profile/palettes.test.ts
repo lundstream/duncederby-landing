@@ -27,6 +27,15 @@ const NEIGHBORS: Array<[ColorName, ColorName, number]> = [
   ['cake', 'cake-shade', 2],
   ['paper', 'paper-shade', 1.5],
   ['frosting', 'cake', 1.25],
+  ['icing', 'cake-shade', 3], // crust around the iced top
+  ['danger', 'icing', 2.5], // the berries on the icing
+]
+
+/** Neighbors in the art that differ in hue more than in lightness: OKLab distance instead. */
+const HUE_NEIGHBORS: Array<[ColorName, ColorName, number]> = [
+  ['piping', 'icing', 0.08], // piped blobs on the icing
+  ['cake', 'icing', 0.15], // shaded side of a blob, sponge under the icing cap
+  ['danger', 'cake', 0.14], // jam between sponge layers
 ]
 
 const MIN_OKLAB_DISTANCE = 0.06
@@ -63,6 +72,10 @@ describe.each(PALETTE_IDS.map((id) => [id, PALETTES[id]] as [string, Palette]))(
 
   it.each(NEIGHBORS)('keeps %s and %s apart (contrast >= %s)', (a, b, min) => {
     expect(contrastRatio(resolveColor(p, a), resolveColor(p, b))).toBeGreaterThanOrEqual(min)
+  })
+
+  it.each(HUE_NEIGHBORS)('keeps %s and %s apart (OKLab distance >= %s)', (a, b, min) => {
+    expect(oklabDistance(resolveColor(p, a), resolveColor(p, b))).toBeGreaterThanOrEqual(min)
   })
 
   it(`keeps every pair of colors at least ${MIN_OKLAB_DISTANCE} apart in OKLab`, () => {

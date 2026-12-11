@@ -13,7 +13,7 @@ import { KNIFE_SEAM_X, KNIFE_TIP_Y } from '../profile/sprites/art/knife.ts'
 import { BASE_ANCHOR, BEAM_HALF_LENGTH, PAN_ANCHOR, PIVOT_IN_BEAM, beamOffset, beamSpriteId } from '../profile/sprites/art/scale.ts'
 import type { PixelGrid } from '../profile/sprites/grid.ts'
 import { splitAt, type Cake } from './cake.ts'
-import { cakeGrid, cutPieces, plateGrid, shadowGrid, wholeMask, type Piece } from './render.ts'
+import { cakeGrid, cutPieces, plateGrid, shadowGrid, type Piece } from './render.ts'
 import { judgeCut, type CutResult } from './scoring.ts'
 
 export interface Point {
@@ -62,7 +62,7 @@ export function prepareCake(cake: Cake, layout: StageLayout): PreparedCake {
   return {
     cake,
     seed: cake.seed,
-    cakeGrid: cakeGrid(wholeMask(cake), cake.seed),
+    cakeGrid: cakeGrid(cake),
     plate: plate.grid,
     shadow: shadowGrid(cake, plate),
     origin,
@@ -81,7 +81,7 @@ export interface PreparedCut {
 /** Everything about one cut: the counts, the verdict (from judgeCut) and the two pieces. */
 export function prepareCut(p: PreparedCake, cut: number): PreparedCut {
   const counts = splitAt(p.cake, cut)
-  const { left, right } = cutPieces(p.cake, cut, p.seed)
+  const { left, right } = cutPieces(p.cake, cut, p.cakeGrid)
   return { cut, result: judgeCut(counts.left, counts.right), left, right }
 }
 

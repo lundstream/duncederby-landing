@@ -11,6 +11,8 @@ coverage/
 *.local
 *.log
 .verify/
+# Reference photos and sounds to draw from: not ours to publish, never shipped
+docs/reference/
 
 # OS and editor noise
 .DS_Store

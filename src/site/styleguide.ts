@@ -2,7 +2,7 @@ import '../profile/style.ts'
 import './site.css'
 import './styleguide.css'
 import { bestCut, generateCake, splitAt } from '../half-baked/cake.ts'
-import { cakeGrid, plateGrid, shadowGrid, wholeMask } from '../half-baked/render.ts'
+import { cakeGrid, cutPieces, plateGrid, shadowGrid } from '../half-baked/render.ts'
 import { judgeCut } from '../half-baked/scoring.ts'
 import { FONT_IDS, FONTS, TYPE_STEPS, formatPx, stepSize, type FontDef } from '../profile/fonts.ts'
 import { prefersReducedMotion } from '../profile/motion.ts'
@@ -190,17 +190,26 @@ function buildAvatars(): void {
 }
 
 const CAKE_SEEDS = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233]
+/** Space between the plate and the cut pieces, and between the two pieces, in the cake sheet. */
+const SHEET_GAP = 10
 
 function buildCakes(): void {
   const box = $('cakes')
   for (const seed of CAKE_SEEDS) {
     const cake = generateCake(seed)
     const plate = plateGrid(cake)
-    const g = emptyGrid(plate.grid.width, plate.grid.height)
+    const whole = cakeGrid(cake)
+    const best = bestCut(cake)
+    // Left: the cake on its plate, as before the cut. Right: its two pieces at the best cut, pulled
+    // apart so the cut faces show, each piece at its own place in the cake.
+    const piecesX = plate.grid.width + SHEET_GAP
+    const g = emptyGrid(piecesX + cake.width + SHEET_GAP, plate.grid.height)
     blit(g, plate.grid, 0, 0)
     blit(g, shadowGrid(cake, plate), 0, 0)
-    blit(g, cakeGrid(wholeMask(cake), cake.seed), -plate.offsetX, -plate.offsetY)
-    const best = bestCut(cake)
+    blit(g, whole, -plate.offsetX, -plate.offsetY)
+    const { left, right } = cutPieces(cake, best.cut, whole)
+    if (left) blit(g, left.grid, piecesX + left.dx, -plate.offsetY + left.dy)
+    if (right) blit(g, right.grid, piecesX + SHEET_GAP + right.dx, -plate.offsetY + right.dy)
     const s = splitAt(cake, best.cut)
     const r = judgeCut(s.left, s.right)
     const view = el('div', { className: 'stage-frame' })
@@ -209,10 +218,14 @@ function buildCakes(): void {
         'figure',
         { className: 'cake-card' },
         view,
-        el('figcaption', { className: 'cake-card__label' }, `Seed ${seed}: ${cake.width} x ${cake.height}, ${cake.area} px. Best cut ${r.headline} at column ${best.cut} of ${cake.width}.`),
+        el(
+          'figcaption',
+          { className: 'cake-card__label' },
+          `Seed ${seed}: ${cake.width} x ${cake.height}, ${cake.area} px. Best cut ${r.headline} at column ${best.cut} of ${cake.width}, pieces ${s.left} and ${s.right} px.`,
+        ),
       ),
     )
-    mountGrid(view, g, { mode: { kind: 'fit', maxCssScale: 2 }, label: `Cake from seed ${seed}` })
+    mountGrid(view, g, { mode: { kind: 'fit', maxCssScale: 2 }, label: `Cake from seed ${seed} on its plate, and its two pieces at the best cut` })
   }
 }
 

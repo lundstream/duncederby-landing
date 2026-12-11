@@ -165,6 +165,16 @@ for (const f of files.filter((f) => f.endsWith('.ico'))) {
   }
 }
 
+/* ---------- 4. Only the site's own files ---------- */
+
+// Reference material (photos, sound sketches under docs/reference/) is for drawing, never shipped.
+const SHIPPED = /\.(html|css|js|png|ico|svg|woff2?|txt|xml|json|webmanifest)$/
+for (const f of files) {
+  const r = rel(f)
+  if (!SHIPPED.test(r)) findings.push(`${r}: file type the site does not ship`)
+  if (/reference/i.test(r)) findings.push(`${r}: reference material in the build`)
+}
+
 /* ---------- Report ---------- */
 
 console.log(`Checked ${text.length} text files and ${files.filter((f) => /\.(png|ico)$/.test(f)).length} images in dist/.`)
