@@ -1,5 +1,10 @@
 /* Landing page only. Mobile first. Always Chalkboard (index.html fixes the palette). */
 
+/* Every block of the page shares the opening's width, so their left edges line up. */
+:root {
+  --page-max: 1600px;
+}
+
 /* ---------- Opening: the pitch and the playable cake ---------- */
 
 /*
@@ -173,7 +178,6 @@
  */
 @media (min-width: 960px) {
   .opening {
-    --page-max: 1600px;
     --opening-gap: calc(var(--u) * 32);
     /*
      * The demo column is as wide as the scene can be: at most 1008 px (4x of 252 virtual pixels),
@@ -376,4 +380,83 @@
 
 .result__how-text {
   max-width: 30em;
+}
+
+/* ---------- Sections below the opening ---------- */
+
+.block {
+  padding-block: calc(var(--u) * 16) calc(var(--u) * 4);
+}
+
+.section__heading {
+  margin-bottom: calc(var(--u) * 8);
+}
+
+/* A status that is not a control: muted text in a thin muted ring, no fill, no shadow. */
+.tag {
+  display: inline-block;
+  margin: var(--u);
+  padding: 0 calc(var(--u) * 3);
+  color: var(--c-text-muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  white-space: nowrap;
+  box-shadow:
+    0 calc(var(--u) * -1) 0 0 var(--c-muted),
+    0 var(--u) 0 0 var(--c-muted),
+    calc(var(--u) * -1) 0 0 0 var(--c-muted),
+    var(--u) 0 0 0 var(--c-muted);
+}
+
+/* "Three ways to play": three cards (src/site/content/modes.ts). Stacked on phones. */
+.modes {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 3);
+}
+
+/*
+ * Names in yellow chalk at 2x (the h2 step on phones, h3 from 720 px), so they stand above the text
+ * at every width; the text at the lead step like every paragraph that is read (2x from 720 px).
+ */
+.mode__name {
+  color: var(--c-primary);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+}
+
+@media (min-width: 720px) {
+  .mode__name {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+}
+
+.mode__text {
+  max-width: 24em;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  text-wrap: pretty;
+}
+
+/* The status or the link sits at the bottom of every card, so the three line up. */
+.mode__status,
+.mode__action {
+  margin-top: auto;
+  padding-top: calc(var(--u) * 2);
 }

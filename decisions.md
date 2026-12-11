@@ -174,6 +174,12 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **The landing page is always Chalkboard (`<html data-palette-fixed="chalkboard">`), honored by the boot script and `initTheme`.** The brief fixes the palette and the cast is Chalkboard art; `?palette=` still switches the style guide and the capture view, and `?font=` still works everywhere.
 - **The cap: the demo did nothing with it after a poor cut, and still does nothing.** The brief says to keep the demo's behaviour; the logo is the only cap on the page. "How it works" was removed with its cap illustration (decoration) and its 20-second claim.
 - **The skip link and "Playable here" target `#demo` on the scene, a real box at every width.** The old target dissolved with `display: contents` on phones and could not be scrolled to; `scroll-margin-top` keeps the heading above the stage in view.
+- **The mode cards live in `src/site/content/modes.ts` and are rendered into the HTML at build time** by a landing-only Vite plugin (`src/site/vite/landing-content.ts`) that fills `<!-- landing:<name> -->` markers. The text is in the page without script, the data has one home, and the same pure render function serves the unit tests and the browser check. In dev the content is reloaded on every request.
+- **A destination must be a path on this site or an https URL; anything else stops the build.** Blocks `javascript:` and typos; an empty string counts as no destination. The link text is "Play <name>".
+- **"Coming" is a quiet tag (muted text in a thin ring, no fill, no shadow), not a disabled button.** It must not look like something to press.
+- **Mode names in yellow chalk (`primary`) at 2x, the text at the lead step.** Jersey's steps are coarse: on wide screens name and text are both 2x, so color carries the hierarchy. `primary` on `surface` and `bg` is a landing-only pairing; `src/site/landing-colors.test.ts` holds it to AA in Chalkboard.
+- **Every block of the landing page shares the opening's 1600 px width.** At 1040 px the sections started 160 px right of the opening's left edge at 1366 x 768.
+- **The browser check renders a fixture (one destination, one null, one blank) into the live page** with the build's render function, then tabs to the link. It exercises the real stylesheet and focus ring without shipping a second page.
 
 ## Verification
 

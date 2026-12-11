@@ -446,6 +446,44 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: false }, async (page) 
   check('keyboard: Enter on "One more cake" gives a new cake and returns focus to the stage', again.state === 'aim' && again.seed !== '4242' && again.onStage && again.resultHidden, JSON.stringify(again))
 })
 
+/* ---------- Mode cards: the shipped data, then a fixture with a destination ---------- */
+const { renderModes } = await import('../src/site/content/render.ts')
+const { MODES } = await import('../src/site/content/modes.ts')
+const { MODES_FIXTURE } = await import('../src/site/content/fixtures.ts')
+const MODE_INFO = `[...document.querySelectorAll('.modes .mode')].map((c) => ({
+  name: c.querySelector('.mode__name').textContent,
+  status: c.querySelector('.mode__status')?.textContent ?? null,
+  links: [...c.querySelectorAll('a, button')].map((a) => ({ text: a.textContent, href: a.getAttribute('href') })),
+}))`
+await withPage({ width: 1366, height: 768 }, async (page) => {
+  await page.goto(`${base}/`)
+  await page.evaluate('document.fonts.ready.then(() => true)')
+  const shipped = await page.evaluate(MODE_INFO)
+  check(
+    'modes: Solo, Party and Stream ship as "Coming", with no link or button',
+    shipped.map((m) => m.name).join() === MODES.map((m) => m.name).join() && shipped.every((m) => m.status === 'Coming' && m.links.length === 0),
+    shipped.map((m) => `${m.name}: ${m.status ?? m.links.map((l) => l.text)}`).join(', '),
+  )
+  // The fixture, rendered by the same function the build uses, in the real page and stylesheet.
+  await page.evaluate(`(() => { document.querySelector('.modes').outerHTML = ${JSON.stringify(renderModes(MODES_FIXTURE))}; document.getElementById('modes-title').scrollIntoView(); return true })()`)
+  const fixture = await page.evaluate(MODE_INFO)
+  const open = fixture.find((m) => m.name === 'Party')
+  const closed = fixture.filter((m) => m.name !== 'Party')
+  check(
+    'modes (fixture): a destination becomes a real "Play Party" link, the others stay "Coming" with no empty link',
+    open.status === null && open.links.length === 1 && open.links[0].text === 'Play Party' && open.links[0].href === '/party/' && closed.every((m) => m.status === 'Coming' && m.links.length === 0),
+    fixture.map((m) => `${m.name}: ${m.status ?? m.links.map((l) => `${l.text} -> ${l.href}`)}`).join(', '),
+  )
+  // Keyboard: from the section heading, Tab lands on the link, with a visible focus ring.
+  await page.evaluate(`(() => { const h = document.getElementById('modes-title'); h.tabIndex = -1; h.focus(); return true })()`)
+  await page.key('Tab')
+  const focus = await page.evaluate(`(() => { const a = document.activeElement; const s = getComputedStyle(a); return { text: a.textContent, tag: a.tagName, visible: a.matches(':focus-visible'), outline: s.outlineStyle + ' ' + s.outlineWidth } })()`)
+  await sleep(100)
+  const rect = await page.evaluate(`(() => { const b = document.querySelector('.modes').getBoundingClientRect(); return { x: b.x + scrollX - 8, y: b.y + scrollY - 8, width: b.width + 16, height: b.height + 16 } })()`)
+  await page.screenshot(path.join(outDir, 'modes-fixture-focus.png'), rect)
+  check('modes (fixture): Tab reaches "Play Party" with a visible focus ring', focus.tag === 'A' && focus.text === 'Play Party' && focus.visible && /solid/.test(focus.outline) && parseFloat(focus.outline.split(' ')[1]) >= 2, `${focus.tag} "${focus.text}", outline ${focus.outline}`)
+})
+
 /* ---------- 4. Host loses ---------- */
 const sceneCounts = (id) => `(() => {
   const c = document.querySelector('#host-loses canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data

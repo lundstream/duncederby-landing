@@ -1,0 +1,49 @@
+/**
+ * Renders the landing page's data-driven sections to HTML at build time (see
+ * src/site/vite/landing-content.ts), so the text is in the page without script. Pure functions:
+ * the unit tests and the browser check render fixtures with them.
+ */
+import type { PlayMode } from './modes.ts'
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ESCAPES[c] as string)
+}
+
+/**
+ * A mode's destination, checked: a path on this site or an https URL. Empty or whitespace counts as
+ * no destination. Anything else (another scheme, a protocol-relative URL) is an error.
+ */
+export function modeDestination(mode: PlayMode): string | null {
+  const d = mode.destination?.trim() ?? ''
+  if (d === '') return null
+  if ((d.startsWith('/') && !d.startsWith('//')) || /^https:\/\/[^/\s]+/.test(d)) return d
+  throw new Error(`Mode "${mode.name}": destination must be a path on this site ("/party/") or an https URL, got "${d}"`)
+}
+
+/** The link text for a mode that can be played. */
+export function playLabel(mode: PlayMode): string {
+  return `Play ${mode.name}`
+}
+
+/** The three mode cards: "Coming" as plain text, or a real link when a destination is set. */
+export function renderModes(modes: readonly PlayMode[]): string {
+  const ids = new Set<string>()
+  const cards = modes.map((m) => {
+    if (ids.has(m.id)) throw new Error(`Mode id "${m.id}" is used twice`)
+    ids.add(m.id)
+    const dest = modeDestination(m)
+    const action = dest
+      ? `<p class="mode__action"><a class="btn mode__link" href="${escapeHtml(dest)}">${escapeHtml(playLabel(m))}</a></p>`
+      : `<p class="mode__status"><span class="tag">Coming</span></p>`
+    return [
+      `<li class="mode panel" data-mode="${escapeHtml(m.id)}">`,
+      `<h3 class="mode__name">${escapeHtml(m.name)}</h3>`,
+      `<p class="mode__text">${escapeHtml(m.text)}</p>`,
+      action,
+      '</li>',
+    ].join('')
+  })
+  return `<ul class="modes" role="list">${cards.join('')}</ul>`
+}
