@@ -310,6 +310,8 @@ for (const size of SIZES) {
       await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 8000)
       await sleep(150)
       const r = await page.evaluate(resultInfo)
+      // The recorder logs on its own frames: wait for its entry of the finished state.
+      await page.waitFor(`window.__timeline.length && window.__timeline[window.__timeline.length - 1][1] === 'done'`, 3000)
       const timeline = await page.evaluate('window.__timeline')
       const reveal = rowsOnScreen(r, +r.revealTop, +r.revealBottom)
       const together =
@@ -348,6 +350,8 @@ await withPage({ width: 1366, height: 768, reducedMotion: true }, async (page) =
   await page.evaluate(RECORD)
   await cutAt(page, 'mouse', 31)
   await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 3000)
+  // The recorder logs on its own frames: wait for its entry of the finished state.
+  await page.waitFor(`window.__timeline.length && window.__timeline[window.__timeline.length - 1][1] === 'done'`, 3000)
   const timeline = await page.evaluate('window.__timeline')
   const r = await page.evaluate(resultInfo)
   const firstReveal = timeline.findIndex((e) => e[1] !== 'aim')

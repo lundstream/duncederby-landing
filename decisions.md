@@ -151,6 +151,8 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **Line heights for Jersey 10's running text: small 24, body 25, lead 24 font pixels (were 22).** About 2.4 to 2.5 times the cap height; 28 was tried and lines fell apart at 1x.
 - **Headings balance their lines, short paragraphs avoid one-word last lines (`text-wrap`).** "chat." alone on a line read as a separate thought; browsers without support simply wrap as before.
 - **The description lost "The same challenge for everyone."** Step 2 says it ("Everyone plays the same 20-second challenge"), and the description now reads in three short beats.
+- **The browser checks measure the scale-first order frame by frame with a recorder in the page, and wait for its own last frame before reading it.** Reading as soon as the demo reports "done" raced the recorder's final frame under reduced motion.
+- **The cake is judged by eye on a 360 x 800 screenshot and on the stage sampled at one device pixel per virtual pixel.** That is the cake at its real size (about 100 px across); downscaling pixel art to a smaller non-integer size would judge blur, not the drawing.
 
 ## Verification
 
