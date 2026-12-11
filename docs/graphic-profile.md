@@ -300,9 +300,11 @@ A sprite may add its own characters for aliases (the stage stamp maps `o` to `on
   right). In the dark palettes the outline melts into the background; the fill carries the shape.
 - No isolated single pixels of detail and no 1 px gaps: they do not survive video compression.
 - Do not use `ink`, `surface` or `bg` in sprites. `ink` flips from light to dark between palettes,
-  and the other two are backgrounds.
-- Sizes: icons 16 x 16, characters 32 x 32, viewer avatar parts 16 x 16 (layered), scale parts and
-  the wordmark as needed. Sprites may be drawn at a whole-number scale (2x on the host stage).
+  and the other two are backgrounds. (The imported cast is the exception, see below: it keeps its
+  source colors, and the Judge's white is `ink`.)
+- Sizes: icons 16 x 16, characters 32 x 32, full figures of the cast about 32 x 48, viewer avatar
+  parts 16 x 16 (layered), scale parts and the wordmark as needed. Sprites may be drawn at a
+  whole-number scale (2x on the host stage).
 - Anchors are named constants next to the art: `HOST_CAP_ANCHOR` (top of the host's head) and
   `CAP32_BRIM` (center of the cap's brim) place the cap; `KNIFE_SEAM_X` puts the knife's blade
   seam on the cut; `PIVOT_IN_BEAM`, `PAN_ANCHOR` and `BASE_ANCHOR` assemble the scale.
@@ -316,6 +318,27 @@ color (8) and a hat color (up to 7). The same seed always gives the same viewer.
 heads are filled with `paper` and hats with `secondary`; the composer swaps those two for the chosen
 colors. Faces use `outline`, plus `danger` or `frosting` for mouths and cheeks.
 
+### The cast: imported art
+
+The Host (`host-48`, three-quarter view, pointing to the right) and the Judge (`judge-48`, facing
+front, holding a blank card) are finished art drawn in **Chalkboard**, not code. They are imported
+once and committed as ordinary role grids (`src/profile/sprites/art/cast.ts`), so a build never
+needs the source files:
+
+1. The source PNGs are `docs/reference/sprites/host_48_chalkboard.png` and
+   `judge_48_chalkboard.png`. They are not in Git, the build or the Docker image.
+2. `npm run cast:import` checks every visible pixel against Chalkboard's 16 colors and stops with
+   the file, the color, its count and its first position if one is off; a partly transparent pixel
+   stops it too. If a source is missing it names it and writes nothing (it never draws a
+   replacement).
+3. It writes `cast.ts` with each pixel as the role of its color, at the source size, transparency
+   kept. A unit test compares the committed grids with the sources pixel for pixel whenever the
+   sources are present.
+
+In Chalkboard the cast is exactly the source art. The other palettes recolor it by role like any
+sprite, but it was not drawn for them (the skin is `paper`, the Judge's white is `ink`); use the
+cast where Chalkboard is the palette. The style guide marks these sprites "imported".
+
 ### The sprites
 
 The table lists every manifest id and its size. A replacement PNG must have exactly this size.
@@ -328,6 +351,8 @@ The table lists every manifest id and its size. A replacement PNG must have exac
 | `dunce-cap-32` | 32 x 32 | Dunce cap, large: lands on the host |
 | `host-avatar` | 32 x 32 | The host |
 | `host-avatar-lose` | 32 x 32 | The host in the losing pose (same silhouette) |
+| `host-48` | 33 x 48 | The Host, full figure, pointing (imported Chalkboard art) |
+| `judge-48` | 31 x 47 | The Judge, full figure (imported Chalkboard art) |
 | `brain-cell` | 16 x 16 | Brain cell, whole |
 | `brain-cell-cracked` | 16 x 16 | Brain cell, cracked |
 | `viewer-head-1` | 16 x 16 | Viewer head shape 1 (fill p = head color) |

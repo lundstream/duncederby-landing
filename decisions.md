@@ -154,6 +154,16 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **The browser checks measure the scale-first order frame by frame with a recorder in the page, and wait for its own last frame before reading it.** Reading as soon as the demo reports "done" raced the recorder's final frame under reduced motion.
 - **The cake is judged by eye on a 360 x 800 screenshot and on the stage sampled at one device pixel per virtual pixel.** That is the cake at its real size (about 100 px across); downscaling pixel art to a smaller non-integer size would judge blur, not the drawing.
 
+## Playable pitch (fifth brief)
+
+- **Item 4 (the cast) was built first.** The opening composes the Host and the Judge around the demo, so the sprites had to exist before the layout could be judged; each item still got its own commit.
+- **The cast is imported into role grids written as a TypeScript sprite module (`art/cast.ts`), not copied as PNGs into `assets/sprites/`.** That folder replaces code-drawn placeholders with Party Paper PNGs; the cast is Chalkboard art and has no placeholder. A role grid is the profile's sprite format, diffable as rows of characters, and needs nothing at build time.
+- **Sprite ids `host-48` and `judge-48`.** They follow the source names and the size suffix of `dunce-cap-16`/`-32`; the 32 px `host-avatar` stays for the Host loses scene in the style guide.
+- **The importer reuses the PNG override validation with Chalkboard as the palette.** One code path reports an off-palette color with the file, the color, its count and first position, and rejects partly transparent pixels.
+- **A manifest entry can say `origin: 'imported'`.** The style guide labelled every non-PNG sprite "code-drawn", which is wrong for the cast.
+- **The cast keeps `ink` (the Judge's white) and `paper` (skin), against the sprite conventions.** The brief says to keep the supplied colors; in Chalkboard they are exact, and the cast is only used where Chalkboard is the palette.
+- **`check:dist` checks that every row of both derived sprites is in the bundle.** The minifier joins string arrays into one delimited string, so rows are matched as whole runs of legend characters, not as quoted literals.
+
 ## Verification
 
 - **`scripts/check-dist.ts` checks the build output; `scripts/verify-browser.mjs` checks a running build in headless Edge.** The first proves what is authored, the second what is actually rendered, per palette.

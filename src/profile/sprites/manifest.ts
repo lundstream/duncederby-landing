@@ -7,6 +7,7 @@
  * palette roles and is drawn in whichever palette is active.
  */
 import { brainCell, brainCellCracked } from './art/brain-cell.ts'
+import { host48, judge48 } from './art/cast.ts'
 import { dunceCap16, dunceCap32 } from './art/dunce-cap.ts'
 import { hostAvatar, hostAvatarLose } from './art/host.ts'
 import { knife } from './art/knife.ts'
@@ -22,6 +23,8 @@ export interface SpriteEntry {
   description: string
   /** The code-drawn placeholder. Its size is the size a replacement PNG must have. */
   placeholder: PixelGrid
+  /** 'imported': the placeholder was imported from finished palette art (see import-art.ts). */
+  origin?: 'code' | 'imported'
 }
 
 const entries: SpriteEntry[] = [
@@ -30,6 +33,8 @@ const entries: SpriteEntry[] = [
   { id: 'dunce-cap-32', description: 'Dunce cap, large: lands on the host', placeholder: dunceCap32 },
   { id: 'host-avatar', description: 'The host', placeholder: hostAvatar },
   { id: 'host-avatar-lose', description: 'The host in the losing pose (same silhouette)', placeholder: hostAvatarLose },
+  { id: 'host-48', description: 'The Host, full figure, pointing (imported Chalkboard art)', placeholder: host48, origin: 'imported' },
+  { id: 'judge-48', description: 'The Judge, full figure (imported Chalkboard art)', placeholder: judge48, origin: 'imported' },
   { id: 'brain-cell', description: 'Brain cell, whole', placeholder: brainCell },
   { id: 'brain-cell-cracked', description: 'Brain cell, cracked', placeholder: brainCellCracked },
   ...VIEWER_HEADS.map((g, i) => ({ id: `viewer-head-${i + 1}`, description: `Viewer head shape ${i + 1} (fill p = head color)`, placeholder: g })),

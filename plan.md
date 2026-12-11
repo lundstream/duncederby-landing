@@ -53,6 +53,19 @@ pixel counts get less.
 | D6 | Easier small text (line length, spacing, fewer repeated words) | Done (description, instruction and steps at Jersey's lead step, 2x on wide screens; looser line heights; balanced headings, no one-word last lines; repeated sentence cut) |
 | D7 | Checks at 360 x 800, 1366 x 768 and 1920 x 1080, deploy, play the live site | Done (86 of 86 browser checks against the production image; phone screenshots judged against the reference; pushed; live site played after the deploy) |
 
+## Playable pitch (fifth brief)
+
+A first-time visitor plays one cake within a minute, sees what a room full of people would do
+with it, and thinks of a game to pitch. Item 4 was built first because the opening needs the cast.
+
+| # | Item | Status |
+|---|------|--------|
+| P4 | Import the cast once (Host and Judge from the Chalkboard PNGs into committed role grids; clean builds without `docs/reference/`) | Done (`npm run cast:import`; off-palette and missing sources reported, nothing written; pixel-for-pixel test against the sources; `check:dist` finds both sprites in the bundle) |
+| P1 | The opening as one playable scene (new copy, cast around the demo, no unused space under the stage, wrap fix, no shadow hugging the cake) | Open |
+| P2 | "Three ways to play" (three cards from one data source, "Coming" or a real link) | Open |
+| P3 | "What would you make them play?" (six games from one data source with pixel icons), "Got an idea for one?", metadata and social image | Open |
+| P5 | Verify (tests, build, dist check, Docker, browser pass), docs, sensitive-data check, push, check the public site, report | Open |
+
 ## Notes
 
 - Commit after each completed numbered item. Never stop inside an item.

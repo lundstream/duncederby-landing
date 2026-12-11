@@ -166,7 +166,7 @@ function buildSprites(): void {
     const card = el(
       'figure',
       { className: 'sprite-card' },
-      el('figcaption', { className: 'sprite-card__label' }, el('span', { className: 'sprite-card__name' }, entry.id), ` ${g.width} x ${g.height}, ${spriteSource(entry.id) === 'png' ? 'from a hand-made PNG' : 'code-drawn'}. ${entry.description}.`),
+      el('figcaption', { className: 'sprite-card__label' }, el('span', { className: 'sprite-card__name' }, entry.id), ` ${g.width} x ${g.height}, ${spriteSource(entry.id) === 'png' ? 'from a hand-made PNG' : entry.origin === 'imported' ? 'imported' : 'code-drawn'}. ${entry.description}.`),
       el('div', { className: 'sprite-card__views' }, small, big),
     )
     box.append(card)

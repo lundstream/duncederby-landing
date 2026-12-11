@@ -25,6 +25,7 @@ ROTTED belongs to a lost match only, never to a single cut.
 | `npm run check:dist` | After a build: no third-party references, no color outside the palettes, generated images in the default palette. |
 | `npm run verify:browser -- <url>` | Headless Edge/Chrome checks against a running build (routes, palettes per page, touch/keyboard demo, Host loses, capture view, 320 px). Default URL http://localhost:8080. Output in `.verify/`. |
 | `npm run sprites:sheet -- <out.png> [scale]` | Every sprite in all three palettes on one PNG, for review. |
+| `npm run cast:import` | Re-import the Host and the Judge from `docs/reference/sprites/` (Chalkboard PNGs) into `src/profile/sprites/art/cast.ts`. Only needed when the source art changes. |
 | `npm run palettes:write` | Regenerate `assets/palettes/*.hex` and `*.gpl` after changing a palette. |
 | `node --experimental-strip-types scripts/write-sprite-table.ts` | Regenerate the sprite table in the docs after changing a sprite's size. |
 | `docker compose up -d --build` | Production image (nginx) on http://localhost:8080 (`LANDING_PORT` to change). |

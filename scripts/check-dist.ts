@@ -12,6 +12,8 @@
  *    No inline style attributes in HTML (the CSP would block them anyway).
  * 3. Generated images: every pixel of the favicon, touch icon and social image is in the default
  *    palette, fully opaque or fully transparent.
+ * 4. Only the site's own file types; nothing from docs/reference/.
+ * 5. The imported cast (Host and Judge) is in the bundle, built from the committed role grids.
  * Rendered colors per palette are checked in a real browser by scripts/verify-browser.mjs.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -20,6 +22,8 @@ import { join, relative } from 'node:path'
 import { rgbToHex } from '../src/profile/color.ts'
 import { DEFAULT_PALETTE } from '../src/profile/defaults.ts'
 import { PALETTE_IDS, PALETTES, ROLES } from '../src/profile/palettes.ts'
+import { host48, judge48 } from '../src/profile/sprites/art/cast.ts'
+import { BASE_LEGEND, gridToRows } from '../src/profile/sprites/grid.ts'
 
 const require = createRequire(import.meta.url)
 const { PNG } = require('pngjs') as typeof import('pngjs')
@@ -173,6 +177,21 @@ for (const f of files) {
   const r = rel(f)
   if (!SHIPPED.test(r)) findings.push(`${r}: file type the site does not ship`)
   if (/reference/i.test(r)) findings.push(`${r}: reference material in the build`)
+}
+
+/* ---------- 5. The imported cast is built in ---------- */
+
+// The Host and the Judge come from committed role grids (src/profile/sprites/art/cast.ts), never
+// from the reference PNGs: every row of both grids must be in the bundled JavaScript.
+const bundle = text.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
+for (const [id, grid] of [['host-48', host48], ['judge-48', judge48]] as const) {
+  const rows = gridToRows(grid, BASE_LEGEND)
+  // The minifier may join a string array into one delimited string, so match each row as a whole
+  // run of legend characters rather than as a quoted literal.
+  const whole = (r: string): RegExp => new RegExp(`(?<![.#A-Za-z])${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![.#A-Za-z])`)
+  const missingRows = rows.filter((r) => !whole(r).test(bundle)).length
+  if (missingRows) findings.push(`${id}: ${missingRows} of ${rows.length} rows of the derived sprite are not in the bundle`)
+  else notes.push(`${id}: all ${rows.length} rows of the derived sprite are in the bundle`)
 }
 
 /* ---------- Report ---------- */
