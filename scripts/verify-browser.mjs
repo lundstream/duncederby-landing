@@ -127,9 +127,17 @@ for (const id of PALETTE_IDS) {
       await page.evaluate('scrollTo(0, 0)')
       await sleep(900)
       const probe = await page.evaluate(CANVAS_PROBE)
-      const allowed = PALETTES[id]
+      // The landing page fixes Chalkboard (<html data-palette-fixed>): ?palette= must not change it.
+      const fixed = route === '/' ? 'chalkboard' : null
+      const expected = fixed ?? id
+      const allowed = PALETTES[expected]
+      const label = fixed ? `${route}?palette=${id} (fixed: ${fixed})` : `${route} in ${id}`
+      if (fixed) {
+        const attr = await page.evaluate('document.documentElement.dataset.palette')
+        check(`${label}: stays ${fixed}`, attr === fixed, `data-palette="${attr}"`)
+      }
       const off = Object.entries(probe.off).filter(([h]) => !allowed.has(h))
-      check(`${route} in ${id}: canvas pixels use only the palette`, off.length === 0, `${probe.canvases} canvases, ${probe.pixels} pixels${off.length ? `, off: ${off.slice(0, 5).map(([h, n]) => `${h} x${n}`).join(', ')}` : ''}`)
+      check(`${label}: canvas pixels use only ${expected}`, off.length === 0, `${probe.canvases} canvases, ${probe.pixels} pixels${off.length ? `, off: ${off.slice(0, 5).map(([h, n]) => `${h} x${n}`).join(', ')}` : ''}`)
       // Authored UI colors: hide text so only boxes, borders, shadows and canvases remain. The
       // production CSP blocks the test's own injected <style>, so this page was opened with
       // Page.setBypassCSP (the routes check above runs with the real CSP).
@@ -152,7 +160,7 @@ for (const id of PALETTE_IDS) {
         offPx += r.off
         for (const [h, n] of r.top) top.set(h, (top.get(h) ?? 0) + n)
       }
-      check(`${route} in ${id}: UI colors (text hidden) use only the palette`, offPx === 0, `${total} px checked${offPx ? `, ${offPx} off: ${[...top.entries()].slice(0, 5).map(([h, n]) => `${h} x${n}`).join(', ')}` : ''}`)
+      check(`${label}: UI colors (text hidden) use only ${expected}`, offPx === 0, `${total} px checked${offPx ? `, ${offPx} off: ${[...top.entries()].slice(0, 5).map(([h, n]) => `${h} x${n}`).join(', ')}` : ''}`)
     })
   }
 }

@@ -18,9 +18,8 @@ judges exactly what the eye sees.
 
 - Never score from hidden sub-pixel geometry, smooth curves or anything the player cannot see.
 - The visible cake silhouette and the scored area are the same set of pixels. Decorations may sit
-  on top of the cake (they are cake pixels too). A shadow may sit outside the cake, but it must
-  read clearly as a shadow (dithered, never a cake color, never touching the cake) and it is never
-  counted.
+  on top of the cake (they are cake pixels too). Nothing dark lies next to the silhouette: the cake
+  has no shadow, because a shadow along the crust reads as part of the cake.
 - The displayed numbers, the tilt of the scale and the reaction line all come from the same pixel
   counts, in one function (`judgeCut` in `src/half-baked/scoring.ts`), so they can never disagree.
 
@@ -66,6 +65,8 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 - Code never contains a hex value outside `src/profile/palettes.ts`. It names a **role**
   (`cake`, `outline`) or an **alias** (`on-primary`), and switching the palette is one attribute:
   `<html data-palette="party-paper">`.
+- A page can fix its palette: `<html data-palette-fixed="chalkboard">` is always drawn in that
+  palette, and `?palette=` is ignored there (the landing page is always Chalkboard).
 - Every palette defines the same 16 roles. Aliases map a semantic use to one of the 16 roles per
   palette, so "text on a red stamp" can be light in one palette and dark in another without a 17th
   color.
@@ -232,10 +233,12 @@ body line is 25 CSS px and at 2x a lead line 48 CSS px.
 Running text in Jersey 10:
 
 - Paragraphs that are read, not scanned (the landing page's description, the instruction next to
-  the cake and the three steps), use the lead step: 1x on phones, 2x from 720 px. They stay
+  the cake and the closing invitation), use the lead step: 1x on phones, 2x from 720 px. They stay
   within about 45 characters per line.
 - Short headings balance their lines and short paragraphs avoid one-word last lines
   (`text-wrap: balance` and `pretty`).
+- A heading that is an instruction breaks where the sense breaks, never inside the task: "Try
+  one:" on its own line, then "cut the cake in half." in one piece.
 
 Implementation: `src/profile/fonts.ts` (unit tested), CSS custom properties `--fs-<step>` and
 `--lh-<step>`. Switching the font is one attribute: `<html data-font="silkscreen">`.
@@ -427,7 +430,7 @@ PNGs exist, do not change it or Party Paper's hex values: the PNGs would stop ma
 ### Drawing the cake
 
 One look for every cake: a buttercream cake seen straight from above. The cake colors are
-`cake-shade`, `icing`, `piping`, `cake`, `danger` and `success`; the plate and the shadow use none
+`cake-shade`, `icing`, `piping`, `cake`, `danger` and `success`; the plate uses none
 of them.
 
 - **Before the cut only the top shows.** No front edge, no thickness: height, sponge and jam are
@@ -452,14 +455,14 @@ of them.
   where the face meets the top (`cake-shade`, `cake`, `cake`, `danger`, `cake`, `cake`, `icing`,
   `cake-shade`). This is cosmetic only: it changes colors inside the piece, never its pixels.
 - The plate is an oval in `plate` with an `outline` rim and a `muted` ring.
-- **The shadow** lies 4 px down and 4 px to the right of the cake, on the plate only, as a
-  checkerboard of `outline`. It keeps one pixel of plate between itself and the cake, so it never
-  touches the outline and cannot be read as cake. It is never a cake color and never counted.
+- **No shadow.** The crust on the plain plate is the silhouette. A dithered shadow was tried and
+  removed: even with a pixel of plate between them it hugged the crust and read as a dark edge of
+  the cake. Within 3 px outside the cake the plate is only `plate` or its `muted` ring.
 - Every placement uses integer arithmetic and the seeded RNG, so the same seed gives the same
   decorations on every device.
 - Implementation: `src/half-baked/render.ts`, tested in `render.test.ts` (drawn silhouette = scored
   set for the cake and for both pieces at every cut, crust edge, decorations clear of the edge, one
-  berry cluster, calm middle, cut-face layers, shadow clearance).
+  berry cluster, calm middle, cut-face layers, plain plate around the cake).
 
 ### The cut
 

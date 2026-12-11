@@ -21,7 +21,7 @@
  * from here.
  */
 import { easing, prefersReducedMotion, progress, TIMING, tweenPx } from '../profile/motion.ts'
-import { PixelStage } from '../profile/pixel-stage.ts'
+import { PixelStage, type ScaleChoice } from '../profile/pixel-stage.ts'
 import { currentPalette, onThemeChange } from '../profile/theme.ts'
 import { drawGrid } from '../profile/sprites/bank.ts'
 import { generateCake } from './cake.ts'
@@ -73,6 +73,8 @@ export interface DemoOptions {
   /** Stage layout; DEMO_LAYOUT (plate and scale share one space) by default. */
   layout?: StageLayout
   maxHeight?: () => number
+  /** Called after the stage changes its scale (for page art that must match it). */
+  onFit?: (choice: ScaleChoice) => void
 }
 
 type State = 'aim' | 'reveal' | 'done'
@@ -123,6 +125,7 @@ export class HalfBakedDemo {
       width: this.layout.width,
       height: this.layout.height,
       maxHeight: options.maxHeight,
+      onFit: options.onFit,
       className: 'half-baked__canvas',
     })
     const c = this.stage.canvas
@@ -165,6 +168,11 @@ export class HalfBakedDemo {
     host.dataset.stageHeight = String(this.layout.height)
     this.syncHint()
     this.newCake(options.seed)
+  }
+
+  /** The stage's current scale. */
+  get stageChoice(): ScaleChoice {
+    return this.stage.choice
   }
 
   /** Shows the one instruction that fits the input in use. */
@@ -428,7 +436,7 @@ export class HalfBakedDemo {
     fillStage(ctx, layout, palette)
 
     if (this.state === 'aim' || !this.cutData) {
-      drawPlate(ctx, p, palette, true)
+      drawPlate(ctx, p, palette)
       if (!layout.shared) drawScale(ctx, layout, 0, palette)
       drawGrid(ctx, p.cakeGrid, p.origin.x, p.origin.y, palette)
       // The knife stays parked above the plate, so it never hides a cake pixel.
@@ -451,7 +459,7 @@ export class HalfBakedDemo {
 
     // On a shared layout the plate is there until the pieces leave it; then the scale is.
     const onPlate = tTravel <= 0
-    if (!layout.shared || onPlate) drawPlate(ctx, p, palette, false)
+    if (!layout.shared || onPlate) drawPlate(ctx, p, palette)
     if (!layout.shared || !onPlate) drawScale(ctx, layout, tilt, palette)
     this.el.stageHost.dataset.drawnTilt = String(tilt)
 

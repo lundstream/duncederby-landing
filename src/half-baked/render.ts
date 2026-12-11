@@ -10,8 +10,8 @@
  * - After the cut each piece is a copy of its part of the whole cake, so the decorations stay where
  *   they were, with its cut face drawn inside its own pixels: crust, sponge, jam, sponge, a cap of
  *   icing and the line where the face meets the top. A piece's silhouette is its scored set.
- * - The shadow lies on the plate, offset down and right, as a checkerboard of `outline`. It never
- *   comes closer than one pixel to the cake, so it cannot be read as cake.
+ * - No shadow: the crust edge on the plain plate is the silhouette, and nothing dark lies next to
+ *   it that could be read as part of the cake.
  * Every placement uses integer arithmetic and the seeded RNG: the same seed gives the same cake.
  */
 import type { ColorName } from '../profile/palettes.ts'
@@ -27,7 +27,7 @@ export interface Mask {
   offsetX: number
 }
 
-/** Every color a cake pixel can have. The plate and the shadow use none of them. */
+/** Every color a cake pixel can have. The plate uses none of them. */
 export const CAKE_COLORS: readonly ColorName[] = ['cake-shade', 'icing', 'piping', 'cake', 'danger', 'success']
 
 export function wholeMask(cake: Cake): Mask {
@@ -303,7 +303,7 @@ function piece(cake: Cake, whole: PixelGrid, m: Mask, side: 'left' | 'right'): P
   return { grid, dx: m.offsetX, dy: top }
 }
 
-/* ---------- Plate and shadow ---------- */
+/* ---------- Plate ---------- */
 
 /** The oval plate under a cake: rim in `outline`, `plate` fill, an inner ring in `muted`. */
 export function plateGrid(cake: Cake): { grid: PixelGrid; offsetX: number; offsetY: number } {
@@ -351,37 +351,6 @@ export function plateGrid(cake: Cake): { grid: PixelGrid; offsetX: number; offse
   return { grid: g, offsetX: Math.round(a0 - a), offsetY: Math.round(b0 - b) }
 }
 
-/** How far the shadow is cast (down and right), and the plate it keeps clear around the cake. */
-export const SHADOW = { dx: 4, dy: 4, clearance: 1 } as const
-
-/**
- * The cake's shadow on the plate: plate pixels the cake would cover if moved by (dx, dy), at least
- * `clearance` + 1 pixels from every cake pixel, in a checkerboard of `outline`. Returned as a grid
- * the size of the plate.
- */
-export function shadowGrid(cake: Cake, plate: { grid: PixelGrid; offsetX: number; offsetY: number }): PixelGrid {
-  const p = plate.grid
-  const g = emptyGrid(p.width, p.height)
-  const dark = colorIndex('outline')
-  const plateFill = colorIndex('plate')
-  const ring = colorIndex('muted')
-  const isCake = (xx: number, yy: number): boolean => xx >= 0 && yy >= 0 && xx < cake.width && yy < cake.height && cake.mask[yy * cake.width + xx] === 1
-  const c = SHADOW.clearance
-  for (let y = 0; y < p.height; y++) {
-    for (let x = 0; x < p.width; x++) {
-      const v = p.data[y * p.width + x]
-      if (v !== plateFill && v !== ring) continue
-      if ((x + y) % 2 !== 0) continue
-      const cx = x + plate.offsetX
-      const cy = y + plate.offsetY
-      if (!isCake(cx - SHADOW.dx, cy - SHADOW.dy)) continue
-      let near = false
-      for (let dy = -c; dy <= c && !near; dy++) for (let dx = -c; dx <= c && !near; dx++) if (isCake(cx + dx, cy + dy)) near = true
-      if (!near) g.data[y * p.width + x] = dark
-    }
-  }
-  return g
-}
 
 /** Number of pixels drawn in a cake color in a grid (used to prove silhouette = scored area). */
 export function cakeColoredPixels(g: PixelGrid): number {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette-fixed="chalkboard">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,18 +33,31 @@
     <main id="main">
       <div class="opening page">
         <div class="opening__text">
-          <div class="hero__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
-          <h1 class="hero__title">Can you beat your own chat?</h1>
-          <p class="hero__status"><span class="badge badge--accent">Coming soon.</span></p>
+          <!-- On phones the Host and the Judge flank the logo; from 720 px they flank the cake. -->
+          <div class="hero__brand">
+            <div class="hero__cast" data-cast="host-48"></div>
+            <div class="hero__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
+            <div class="hero__cast" data-cast="judge-48"></div>
+          </div>
+          <h1 class="hero__title">Somebody has to wear the cap.</h1>
+          <p class="hero__status"><span class="badge badge--accent">In the making.</span></p>
           <p class="hero__lead text-lead">
-            A live party game for streamers and their viewers. Short rounds. Your mistakes, on the big screen.
+            A pack of tiny games. Play solo, put your friends on the spot, or take on your own chat.
           </p>
-          <h2 class="demo__title" id="demo-title">Try one: cut the cake in half.</h2>
+          <h2 class="demo__title" id="demo-title">
+            <span class="demo__title-lead">Try one:</span> <span class="demo__title-task">cut the cake in half.</span>
+          </h2>
         </div>
-        <div class="opening__demo" id="demo">
-          <div class="demo__stage stage-frame bleed" id="demo-stage"></div>
+        <div class="opening__demo">
+          <div class="demo__scene" id="demo">
+            <div class="demo__cast demo__cast--host" data-cast="host-48"></div>
+            <div class="demo__stage stage-frame bleed" id="demo-stage"></div>
+            <div class="demo__cast demo__cast--judge" data-cast="judge-48"></div>
+          </div>
           <!-- One instruction, written by the demo for the input in use (touch, mouse or keyboard). -->
           <p class="demo__hint" id="demo-hint"></p>
+          <!-- Height the result needs, measured to size the stage; it is not reserved in the layout. -->
+          <div class="demo__room" id="demo-room" aria-hidden="true"></div>
           <div class="demo__result" id="demo-result">
             <p class="visually-hidden" id="demo-status" role="status"></p>
             <div class="result" id="demo-outcome" hidden>
@@ -59,24 +72,6 @@
           </div>
         </div>
       </div>
-
-      <section class="how page" aria-labelledby="how-title">
-        <h2 class="how__title" id="how-title">How it works</h2>
-        <ol class="how__steps">
-          <li class="how__step">
-            <div class="how__art" data-art="host"></div>
-            <p>The host opens a room and drops the link in chat.</p>
-          </li>
-          <li class="how__step">
-            <div class="how__art" data-art="viewers"></div>
-            <p>Everyone plays the same 20-second challenge on their phone.</p>
-          </li>
-          <li class="how__step">
-            <div class="how__art" data-art="cap"></div>
-            <p>See the host's answer, then the truth.</p>
-          </li>
-        </ol>
-      </section>
     </main>
 
     <footer class="site-footer">

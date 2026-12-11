@@ -112,8 +112,13 @@ export function profilePlugin(): Plugin {
       // 'post': inject after Vite's own HTML pass, which would otherwise try to bundle the classic script.
       order: 'post',
       handler(html) {
+        // A page may fix its palette (<html lang="en" data-palette-fixed="chalkboard">).
         const withAttrs = html
-          .replace(/<html lang="en">/, `<html lang="en" data-palette="${DEFAULT_PALETTE}" data-font="${DEFAULT_FONT}">`)
+          .replace(/<html lang="en"([^>]*)>/, (_, attrs: string) => {
+            const fixed = /data-palette-fixed="([a-z-]+)"/.exec(attrs)?.[1]
+            const palette = fixed && fixed in PALETTES ? fixed : DEFAULT_PALETTE
+            return `<html lang="en"${attrs} data-palette="${palette}" data-font="${DEFAULT_FONT}">`
+          })
           .replaceAll('%SITE_URL%', siteUrl)
           .replaceAll('%THEME_COLOR%', PALETTES[DEFAULT_PALETTE].colors.bg)
         return {

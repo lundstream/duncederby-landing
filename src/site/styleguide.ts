@@ -2,7 +2,7 @@ import '../profile/style.ts'
 import './site.css'
 import './styleguide.css'
 import { bestCut, generateCake, splitAt } from '../half-baked/cake.ts'
-import { cakeGrid, cutPieces, plateGrid, shadowGrid } from '../half-baked/render.ts'
+import { cakeGrid, cutPieces, plateGrid } from '../half-baked/render.ts'
 import { judgeCut } from '../half-baked/scoring.ts'
 import { FONT_IDS, FONTS, TYPE_STEPS, formatPx, stepSize, type FontDef } from '../profile/fonts.ts'
 import { prefersReducedMotion } from '../profile/motion.ts'
@@ -205,7 +205,6 @@ function buildCakes(): void {
     const piecesX = plate.grid.width + SHEET_GAP
     const g = emptyGrid(piecesX + cake.width + SHEET_GAP, plate.grid.height)
     blit(g, plate.grid, 0, 0)
-    blit(g, shadowGrid(cake, plate), 0, 0)
     blit(g, whole, -plate.offsetX, -plate.offsetY)
     const { left, right } = cutPieces(cake, best.cut, whole)
     if (left) blit(g, left.grid, piecesX + left.dx, -plate.offsetY + left.dy)

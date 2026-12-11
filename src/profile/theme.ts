@@ -81,9 +81,20 @@ export function onThemeChange(listener: (theme: Theme) => void): () => void {
   return () => observer.disconnect()
 }
 
+/**
+ * The palette a page fixes with `<html data-palette-fixed="<id>">`, or null. Such a page is always
+ * drawn in that palette; ?palette= is ignored there (the boot script does the same before paint).
+ */
+export function fixedPalette(): PaletteId | null {
+  const p = root().dataset.paletteFixed
+  return isPaletteId(p) ? p : null
+}
+
 /** Call once at start-up: normalizes the attributes and the theme-color meta. */
 export function initTheme(): Theme {
-  return applyTheme(themeFromSearch(location.search))
+  const fromUrl = themeFromSearch(location.search)
+  const fixed = fixedPalette()
+  return applyTheme(fixed ? { ...fromUrl, palette: fixed } : fromUrl)
 }
 
 /** Resolves once the active font can be drawn on a canvas. */

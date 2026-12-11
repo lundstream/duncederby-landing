@@ -1,131 +1,190 @@
-/* Landing page only. Mobile first. */
+/* Landing page only. Mobile first. Always Chalkboard (index.html fixes the palette). */
 
-/* Opening: the pitch and the playable cake. One column on narrow screens, two on wide ones. */
+/* ---------- Opening: the pitch and the playable cake ---------- */
 
+/*
+ * One column below 960 px, in the order logo, headline, status, "Try one", stage, instruction or
+ * result, description. The text and demo wrappers dissolve (`display: contents`, plain divs only,
+ * so no role is lost) into one grid, so the description can follow the demo. The instruction and
+ * the result share the cell under the stage: the result replaces the instruction where the visitor
+ * is already looking. Nothing is reserved for the result: the page grows below it after the cut.
+ */
 .opening {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 6);
-  padding-top: calc(var(--u) * 16);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'brand'
+    'title'
+    'status'
+    'demo-title'
+    'scene'
+    'below'
+    'lead';
+  justify-items: center;
+  row-gap: calc(var(--u) * 4);
+  padding-top: calc(var(--u) * 6);
   padding-bottom: calc(var(--u) * 12);
   text-align: center;
 }
 
 .opening__text,
 .opening__demo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 6);
-  width: 100%;
+  display: contents;
 }
 
-.hero__logo {
-  display: flex;
-  justify-content: center;
-  width: 100%;
+.hero__brand {
+  grid-area: brand;
 }
 
 .hero__title {
+  grid-area: title;
   max-width: 16em;
 }
 
 .hero__status {
+  grid-area: status;
   margin: 0;
 }
 
+.demo__title {
+  grid-area: demo-title;
+  margin-top: calc(var(--u) * 2);
+}
+
+.demo__scene {
+  grid-area: scene;
+}
+
+.demo__hint,
+.demo__result {
+  grid-area: below;
+  align-self: start;
+}
+
 .hero__lead {
+  grid-area: lead;
   max-width: 34em;
+  margin-top: calc(var(--u) * 8);
   color: var(--c-text-muted);
 }
 
 /* Short texts: no one-word last lines. */
 .hero__title,
-.demo__title,
-.how__title {
+.section__heading {
   text-wrap: balance;
 }
 
 .hero__lead,
 .demo__hint,
-.result__reaction,
-.how__step p {
+.result__reaction {
   text-wrap: pretty;
 }
 
 /*
- * One column (below 960 px): the cake comes first. The text and demo wrappers dissolve into one
- * grid, so the description can follow the demo, and the instruction and the result share the cell
- * under the stage: the result replaces the instruction where the visitor is already looking.
+ * "Try one:" on its own line, then the task in one piece: never "cut" on one line and "the cake
+ * in half." on the next.
  */
-@media (max-width: 959.98px) {
-  .opening {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'logo'
-      'title'
-      'status'
-      'demo-title'
-      'stage'
-      'below'
-      'lead';
-    justify-items: center;
-    row-gap: calc(var(--u) * 4);
-    padding-top: calc(var(--u) * 6);
+.demo__title-lead {
+  display: block;
+}
+
+/*
+ * Phones: the Host and the Judge flank the logo, at the logo's scale, in three equal columns (a
+ * definite width for each canvas to fit into). The Host points at the logo, the Judge looks on.
+ */
+.hero__brand {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  column-gap: calc(var(--u) * 4);
+  width: 100%;
+}
+
+.hero__cast,
+.hero__logo {
+  display: flex;
+  min-width: 0;
+}
+
+.hero__cast:first-child {
+  justify-content: flex-end;
+}
+
+.hero__logo {
+  justify-content: center;
+}
+
+/* The cast beside the stage appears from 720 px; on phones the stage has the full width. */
+.demo__scene {
+  width: 100%;
+}
+
+.demo__cast {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .hero__brand {
+    display: flex;
+    justify-content: center;
   }
 
-  .opening__text,
-  .opening__demo {
-    display: contents;
+  .hero__cast {
+    display: none;
   }
 
   .hero__logo {
-    grid-area: logo;
+    width: 100%;
   }
 
-  .hero__title {
-    grid-area: title;
+  /*
+   * The Host, the stage and the Judge, in columns proportional to their widths in virtual pixels
+   * (33 + 4 of air, 180, 31 + 4), so the stage's whole-number scale always leaves room for both
+   * at the same scale. They stand on the stage's bottom edge; the Host points at the cake.
+   */
+  .demo__scene {
+    display: grid;
+    grid-template-columns: minmax(0, 37fr) minmax(0, 180fr) minmax(0, 35fr);
+    align-items: end;
   }
 
-  .hero__status {
-    grid-area: status;
+  .demo__cast {
+    display: flex;
+    min-width: 0;
   }
 
-  .demo__title {
-    grid-area: demo-title;
-    margin-top: calc(var(--u) * 2);
+  /* --cast-pull (landing.ts): the empty part of the stage column on each side of the stage. */
+  .demo__cast--host {
+    justify-content: flex-end;
+    margin-right: calc(var(--cast-pull, 0px) * -1);
+    padding-right: calc(var(--u) * 4);
   }
 
-  .demo__stage {
-    grid-area: stage;
-  }
-
-  .demo__hint,
-  .demo__result {
-    grid-area: below;
-    align-self: start;
-  }
-
-  .hero__lead {
-    grid-area: lead;
-    margin-top: calc(var(--u) * 8);
+  .demo__cast--judge {
+    justify-content: flex-start;
+    margin-left: calc(var(--cast-pull, 0px) * -1);
+    padding-left: calc(var(--u) * 4);
   }
 }
 
+/*
+ * Two columns from 960 px: the pitch left, the scene (cast and stage) and its result right, both
+ * top-aligned, so nothing moves when the result appears.
+ */
 @media (min-width: 960px) {
   .opening {
-    --page-max: 1360px;
+    --page-max: 1600px;
     --opening-gap: calc(var(--u) * 32);
     /*
-     * The demo column is as wide as the stage can be: at most 720 px (4x), less when the viewport
-     * is short (the stage height is limited so the result stays in view, see landing.ts), and
-     * always leaving room for the text column.
+     * The demo column is as wide as the scene can be: at most 1008 px (4x of 252 virtual pixels),
+     * less when the viewport is short (the stage height is limited so the result stays in view,
+     * see landing.ts), and always leaving room for the text column.
      */
-    --demo-column: min(720px, calc((100svh - 300px) * 180 / 148), calc(100% - 400px - var(--opening-gap)));
+    --demo-column: min(1008px, calc((100svh - 300px) * 252 / 148), calc(100% - 400px - var(--opening-gap)));
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--demo-column);
+    grid-template-areas: none;
+    justify-items: stretch;
     align-items: start;
     column-gap: var(--opening-gap);
     padding-top: calc(var(--u) * 20);
@@ -133,27 +192,24 @@
   }
 
   .opening__text {
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
+    gap: calc(var(--u) * 6);
   }
 
   /* The instruction and the result share the cell under the stage, as on phones. */
   .opening__demo {
     display: grid;
     grid-template-areas:
-      'stage'
+      'scene'
       'below';
     justify-items: center;
     row-gap: calc(var(--u) * 6);
   }
 
-  .demo__stage {
-    grid-area: stage;
-  }
-
-  .demo__hint,
-  .demo__result {
-    grid-area: below;
-    align-self: start;
+  .hero__brand {
+    justify-content: flex-start;
   }
 
   .hero__logo {
@@ -164,19 +220,25 @@
     max-width: 12em;
   }
 
+  .hero__lead {
+    max-width: 30em;
+    margin-top: 0;
+  }
+
   /* Under the description, the call to play: one step below a section heading, set apart. */
   .demo__title {
     margin-top: calc(var(--u) * 4);
     font-size: var(--fs-h3);
     line-height: var(--lh-h3);
   }
-
-  .hero__lead {
-    max-width: 30em;
-  }
 }
 
-/* Demo */
+/* ---------- The demo ---------- */
+
+/* "Playable here" and the skip link land here: leave the heading above the stage in view. */
+.demo__scene {
+  scroll-margin-top: calc(var(--lh-h2) * 2 + var(--u) * 12);
+}
 
 .demo__stage {
   width: calc(100% + var(--page-pad) * 2);
@@ -208,17 +270,27 @@
   color: var(--c-text);
 }
 
+/*
+ * The room the whole result needs (split, a two-line reaction, the button, "How it's scored").
+ * Out of the flow and invisible: landing.ts measures it to size the stage, so the result fits on
+ * the first screen without leaving an empty band under the stage before the cut.
+ */
+.demo__room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: calc(var(--lh-display) + var(--lh-h3) * 2 + var(--lh-small) + var(--u) * 36);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .demo__result {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: calc(var(--u) * 4);
   max-width: 34em;
-  /*
-   * Room for the whole result (split, a two-line reaction, the button, "How it's scored"),
-   * reserved before the cut so nothing moves when it appears.
-   */
-  min-height: calc(var(--lh-display) + var(--lh-h3) * 2 + var(--lh-small) + var(--u) * 36);
   text-align: center;
 }
 
@@ -304,57 +376,4 @@
 
 .result__how-text {
   max-width: 30em;
-}
-
-/* How it works */
-
-.how {
-  padding-block: calc(var(--u) * 12) calc(var(--u) * 8);
-}
-
-.how__title {
-  margin-bottom: calc(var(--u) * 10);
-  text-align: center;
-}
-
-.how__steps {
-  display: grid;
-  gap: calc(var(--u) * 10);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-@media (min-width: 720px) {
-  .how__steps {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.how__step {
-  display: grid;
-  gap: calc(var(--u) * 6);
-  justify-items: center;
-  align-content: start;
-  text-align: center;
-  counter-increment: step;
-}
-
-.how__step p {
-  max-width: 16em;
-  font-size: var(--fs-lead);
-  line-height: var(--lh-lead);
-}
-
-.how__step p::before {
-  content: counter(step) '. ';
-}
-
-.how__art {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  min-width: calc(var(--u) * 30);
-  min-height: calc(var(--u) * 48);
 }

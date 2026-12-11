@@ -58,7 +58,8 @@ export function buildTokensCss(): string {
 /**
  * The tiny blocking script that runs before first paint and applies ?palette= and ?font= from the
  * URL, so a shared link never flashes the default look. It is served as a same-origin file because
- * the Content-Security-Policy forbids inline scripts.
+ * the Content-Security-Policy forbids inline scripts. A page whose <html> has
+ * `data-palette-fixed` keeps that palette and ignores ?palette=.
  */
 export function buildBootScript(): string {
   const palettes = JSON.stringify(PALETTE_IDS)
@@ -68,6 +69,7 @@ export function buildBootScript(): string {
   try {
     var q = new URLSearchParams(location.search), d = document.documentElement;
     var p = q.get('palette'), f = q.get('font');
+    if (d.hasAttribute('data-palette-fixed')) p = null;
     if (p && ${palettes}.indexOf(p) >= 0) d.setAttribute('data-palette', p);
     if (f && ${fonts}.indexOf(f) >= 0) d.setAttribute('data-font', f);
   } catch (e) {}

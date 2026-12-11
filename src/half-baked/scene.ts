@@ -13,7 +13,7 @@ import { KNIFE_SEAM_X, KNIFE_TIP_Y } from '../profile/sprites/art/knife.ts'
 import { BASE_ANCHOR, BEAM_HALF_LENGTH, PAN_ANCHOR, PIVOT_IN_BEAM, beamOffset, beamSpriteId } from '../profile/sprites/art/scale.ts'
 import type { PixelGrid } from '../profile/sprites/grid.ts'
 import { splitAt, type Cake } from './cake.ts'
-import { cakeGrid, cutPieces, plateGrid, shadowGrid, type Piece } from './render.ts'
+import { cakeGrid, cutPieces, plateGrid, type Piece } from './render.ts'
 import { judgeCut, type CutResult } from './scoring.ts'
 
 export interface Point {
@@ -49,7 +49,6 @@ export interface PreparedCake {
   seed: number
   cakeGrid: PixelGrid
   plate: PixelGrid
-  shadow: PixelGrid
   /** Top-left of the cake's bounding box on the stage. */
   origin: Point
   /** Top-left of the plate on the stage. */
@@ -64,7 +63,6 @@ export function prepareCake(cake: Cake, layout: StageLayout): PreparedCake {
     seed: cake.seed,
     cakeGrid: cakeGrid(cake),
     plate: plate.grid,
-    shadow: shadowGrid(cake, plate),
     origin,
     plateAt: { x: origin.x + plate.offsetX, y: origin.y + plate.offsetY },
   }
@@ -132,9 +130,8 @@ export function fillStage(ctx: CanvasRenderingContext2D, layout: StageLayout, pa
   ctx.fillRect(0, 0, layout.width, layout.height)
 }
 
-export function drawPlate(ctx: CanvasRenderingContext2D, p: PreparedCake, palette: Palette, shadow: boolean): void {
+export function drawPlate(ctx: CanvasRenderingContext2D, p: PreparedCake, palette: Palette): void {
   drawGrid(ctx, p.plate, p.plateAt.x, p.plateAt.y, palette)
-  if (shadow) drawGrid(ctx, p.shadow, p.plateAt.x, p.plateAt.y, palette)
 }
 
 export function drawScale(ctx: CanvasRenderingContext2D, layout: StageLayout, tilt: number, palette: Palette): void {

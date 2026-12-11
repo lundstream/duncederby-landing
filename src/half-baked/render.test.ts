@@ -8,7 +8,6 @@ import {
   CUT_FACE,
   DECOR,
   PIPED_BLOB,
-  SHADOW,
   cakeColoredPixels,
   cakeGrid,
   cutPieces,
@@ -16,7 +15,6 @@ import {
   pieceMasks,
   placeDecorations,
   plateGrid,
-  shadowGrid,
   wholeMask,
 } from './render.ts'
 
@@ -62,7 +60,7 @@ describe('cake renderer: what you see is what is scored', () => {
     }
   })
 
-  it('draws cakes and pieces only in cake colors, and the plate and shadow in none of them', () => {
+  it('draws cakes and pieces only in cake colors, and the plate in none of them', () => {
     const cakeColors = new Set(CAKE_COLORS.map(colorIndex))
     for (const seed of SEEDS) {
       const cake = generateCake(seed)
@@ -204,31 +202,29 @@ describe('cake renderer: the look', () => {
     expect(CUT_FACE).toContain('icing')
   })
 
-  it.each(SEEDS)('seed %i: the shadow lies on the plate, offset, and never within reach of the cake', (seed) => {
+  it.each(SEEDS)('seed %i: nothing dark hugs the cake, the plate around it is plain plate', (seed) => {
+    // No shadow: within 3 px outside the cake, every plate pixel is the plate fill or its light
+    // ring, so the crust is the only dark edge and the silhouette reads as exactly the scored set.
     const cake = generateCake(seed)
     const plate = plateGrid(cake)
-    const shadow = shadowGrid(cake, plate)
-    const cakeColors = new Set(CAKE_COLORS.map(colorIndex))
-    let shadowPixels = 0
-    for (let y = 0; y < shadow.height; y++) {
-      for (let x = 0; x < shadow.width; x++) {
-        const v = shadow.data[y * shadow.width + x] as number
-        if (v === TRANSPARENT) continue
-        shadowPixels++
-        expect(v).toBe(colorIndex('outline'))
-        expect(cakeColors.has(v)).toBe(false)
-        expect(plate.grid.data[y * plate.grid.width + x]).not.toBe(colorIndex('outline'))
+    const light = new Set([colorIndex('plate'), colorIndex('muted')])
+    const near = (x: number, y: number): boolean => {
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (inMask(cake, x + dx, y + dy)) return true
+      return false
+    }
+    let checked = 0
+    const dark: string[] = []
+    for (let y = 0; y < plate.grid.height; y++) {
+      for (let x = 0; x < plate.grid.width; x++) {
         const cx = x + plate.offsetX
         const cy = y + plate.offsetY
-        for (let dy = -SHADOW.clearance; dy <= SHADOW.clearance; dy++) {
-          for (let dx = -SHADOW.clearance; dx <= SHADOW.clearance; dx++) expect(inMask(cake, cx + dx, cy + dy)).toBe(false)
-        }
-        expect(inMask(cake, cx - SHADOW.dx, cy - SHADOW.dy)).toBe(true)
-        // Dithered: no two shadow pixels side by side.
-        expect(shadow.data[y * shadow.width + x + 1] ?? TRANSPARENT).toBe(TRANSPARENT)
+        if (inMask(cake, cx, cy) || !near(cx, cy)) continue
+        checked++
+        if (!light.has(plate.grid.data[y * plate.grid.width + x] as number)) dark.push(`${cx},${cy}`)
       }
     }
-    expect(shadowPixels).toBeGreaterThan(20)
+    expect(dark).toEqual([])
+    expect(checked).toBeGreaterThan(100)
   })
 
   it('makes the plate big enough to hold the whole cake', () => {

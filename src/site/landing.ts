@@ -3,11 +3,8 @@ import './site.css'
 import './landing.css'
 import { HalfBakedDemo } from '../half-baked/demo.ts'
 import { DEMO_LAYOUT } from '../half-baked/scene.ts'
-import { smallViewportHeight } from '../profile/pixel-stage.ts'
-import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
-import { sprite } from '../profile/sprites/bank.ts'
-import { blit, emptyGrid } from '../profile/sprites/grid.ts'
-import { avatarParts, composeAvatar } from '../profile/sprites/viewer-avatar.ts'
+import { smallViewportHeight, type PixelStage } from '../profile/pixel-stage.ts'
+import { mountSprite } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -16,6 +13,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
   return el as T
 }
 
+// The landing page is always Chalkboard (<html data-palette-fixed>); ?font= still works.
 initTheme()
 
 // The wordmark. The container carries the accessible name, the canvas is decoration. Smaller on
@@ -28,21 +26,26 @@ const cakeParam = Number.parseInt(new URLSearchParams(location.search).get('cake
 
 const stageHost = $('demo-stage')
 const result = $('demo-result')
+const room = $('demo-room')
 
 /**
  * The stage is as tall as the first screen allows, measured from the top of the page: the stage,
- * then its result (which reserves its full height before the cut) and a small margin must all fit
- * in the viewport, so a visitor never has to scroll to see how their cut went. Never below 2 CSS px
- * per virtual pixel; on a very short screen the cake stays readable and the result scrolls.
+ * then the room its result will need and a small margin must fit in the viewport, so a visitor
+ * never has to scroll to see how their cut went. The room is measured (#demo-room), not reserved,
+ * so nothing empty sits under the stage before the cut. Never below 2 CSS px per virtual pixel; on
+ * a very short screen the cake stays readable and the result scrolls.
  */
 function stageMaxHeight(): number {
-  const top = stageHost.getBoundingClientRect().top + window.scrollY
-  const below = result.getBoundingClientRect().bottom - stageHost.getBoundingClientRect().bottom
-  const fit = smallViewportHeight() - top - below - 16
+  const stage = stageHost.getBoundingClientRect()
+  const gap = result.getBoundingClientRect().top - stage.bottom
+  const fit = smallViewportHeight() - (stage.top + window.scrollY) - gap - room.getBoundingClientRect().height - 16
   return Math.max(fit, DEMO_LAYOUT.height * 2)
 }
 
-new HalfBakedDemo(
+/** The Host and the Judge beside the stage, at exactly the stage's scale (from 720 px). */
+const sceneCast: PixelStage[] = []
+
+const demo = new HalfBakedDemo(
   {
     stageHost,
     status: $('demo-status'),
@@ -57,24 +60,29 @@ new HalfBakedDemo(
   {
     seed: Number.isFinite(cakeParam) && cakeParam >= 0 ? cakeParam : undefined,
     maxHeight: stageMaxHeight,
+    // Runs on resize, after this module has finished (so pullCast exists by then).
+    onFit: () => {
+      for (const s of sceneCast) s.fit()
+      pullCast()
+    },
   },
 )
 
-// Step illustrations.
-for (const el of document.querySelectorAll<HTMLElement>('[data-art]')) {
-  const art = el.dataset.art
-  const mode = { kind: 'fit', maxCssScale: 3 } as const
-  if (art === 'host') mountSprite(el, 'host-avatar', { mode })
-  else if (art === 'cap') mountSprite(el, 'dunce-cap-32', { mode })
-  else if (art === 'viewers') {
-    mountGrid(
-      el,
-      () => {
-        const g = emptyGrid(16 * 3 + 4, 16)
-        for (let i = 0; i < 3; i++) blit(g, composeAvatar(avatarParts(`landing-${i}`), sprite), i * 18, 0)
-        return g
-      },
-      { mode },
-    )
-  }
+// The cast is decoration (hidden from assistive technology); nobody on this page wears the cap.
+// Phones: beside the logo, at the logo's scale. From 720 px: beside the cake, at the stage's scale.
+for (const el of document.querySelectorAll<HTMLElement>('.hero__cast')) {
+  mountSprite(el, el.dataset.cast as string, { mode: { kind: 'fit', maxCssScale: 2 } })
 }
+for (const el of document.querySelectorAll<HTMLElement>('.demo__cast')) {
+  sceneCast.push(mountSprite(el, el.dataset.cast as string, { mode: () => ({ kind: 'fit', maxCssScale: demo.stageChoice.cssScale }) }))
+}
+
+// The stage is centered in its column; when its whole-number scale leaves part of the column
+// empty, the cast steps in by that much, so they stand right beside the stage (--cast-pull).
+const scene = $('demo')
+const pullCast = (): void => {
+  const pull = Math.max(0, Math.floor((stageHost.clientWidth - demo.stageChoice.cssWidth) / 2))
+  scene.style.setProperty('--cast-pull', `${pull}px`)
+}
+new ResizeObserver(pullCast).observe(stageHost)
+pullCast()

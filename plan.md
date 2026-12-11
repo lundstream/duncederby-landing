@@ -61,7 +61,7 @@ with it, and thinks of a game to pitch. Item 4 was built first because the openi
 | # | Item | Status |
 |---|------|--------|
 | P4 | Import the cast once (Host and Judge from the Chalkboard PNGs into committed role grids; clean builds without `docs/reference/`) | Done (`npm run cast:import`; off-palette and missing sources reported, nothing written; pixel-for-pixel test against the sources; `check:dist` finds both sprites in the bundle) |
-| P1 | The opening as one playable scene (new copy, cast around the demo, no unused space under the stage, wrap fix, no shadow hugging the cake) | Open |
+| P1 | The opening as one playable scene (new copy, cast around the demo, no unused space under the stage, wrap fix, no shadow hugging the cake) | Done (cast beside the stage at its scale from 720 px, beside the logo on phones; result room measured, not reserved; "Try one:" on its own line; no shadow; landing fixed to Chalkboard; "How it works" removed; 89/89 browser checks on the preview) |
 | P2 | "Three ways to play" (three cards from one data source, "Coming" or a real link) | Open |
 | P3 | "What would you make them play?" (six games from one data source with pixel icons), "Got an idea for one?", metadata and social image | Open |
 | P5 | Verify (tests, build, dist check, Docker, browser pass), docs, sensitive-data check, push, check the public site, report | Open |

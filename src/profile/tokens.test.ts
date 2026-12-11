@@ -35,4 +35,22 @@ describe('buildBootScript', () => {
     const js = buildBootScript()
     for (const id of [...PALETTE_IDS, ...FONT_IDS]) expect(js).toContain(`"${id}"`)
   })
+
+  // Runs the script against a minimal <html> stand-in.
+  const run = (search: string, attrs: Record<string, string>): Record<string, string> => {
+    const a = { ...attrs }
+    const d = { hasAttribute: (n: string) => n in a, setAttribute: (n: string, v: string) => (a[n] = v) }
+    new Function('location', 'document', buildBootScript())({ search }, { documentElement: d })
+    return a
+  }
+
+  it('applies ?palette= and ?font= before first paint', () => {
+    expect(run('?palette=party-paper&font=silkscreen', {})).toEqual({ 'data-palette': 'party-paper', 'data-font': 'silkscreen' })
+    expect(run('?palette=nope', {})).toEqual({})
+  })
+
+  it('keeps a fixed palette and still applies ?font=', () => {
+    const fixed = { 'data-palette-fixed': 'chalkboard', 'data-palette': 'chalkboard' }
+    expect(run('?palette=party-paper&font=silkscreen', fixed)).toEqual({ ...fixed, 'data-font': 'silkscreen' })
+  })
 })
