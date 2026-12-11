@@ -30,30 +30,31 @@
   <body>
     <a class="skip-link" href="#demo">Skip to the cake</a>
 
-    <header class="hero page">
-      <div class="hero__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
-      <h1 class="hero__title">Can you beat your own chat?</h1>
-      <p class="hero__status"><span class="badge badge--accent">Coming soon.</span></p>
-      <p class="hero__lead text-lead">
-        A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your mistakes,
-        on the big screen.
-      </p>
-    </header>
-
     <main id="main">
-      <section class="demo page" id="demo" aria-labelledby="demo-title">
-        <h2 class="demo__title" id="demo-title">Try one: cut the cake in half.</h2>
-        <div class="demo__stage stage-frame bleed" id="demo-stage"></div>
-        <div class="demo__result">
-          <p class="demo__status" id="demo-status" role="status" aria-live="polite"></p>
-          <p class="demo__reaction" id="demo-reaction"></p>
-          <button class="btn" id="new-cake" type="button" hidden>New cake</button>
+      <div class="opening page">
+        <div class="opening__text">
+          <div class="hero__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
+          <h1 class="hero__title">Can you beat your own chat?</h1>
+          <p class="hero__status"><span class="badge badge--accent">Coming soon.</span></p>
+          <p class="hero__lead text-lead">
+            A live party game for streamers and their viewers. Short rounds. The same challenge for everyone. Your
+            mistakes, on the big screen.
+          </p>
+          <h2 class="demo__title" id="demo-title">Try one: cut the cake in half.</h2>
+          <p class="demo__hint text-muted" id="demo-hint">
+            Drag across the cake and let go to cut. With a mouse, move and click. With a keyboard, use the arrow keys
+            and press Enter.
+          </p>
         </div>
-        <p class="demo__hint text-muted" id="demo-hint">
-          Drag across the cake and let go to cut. With a mouse, move and click. With a keyboard, use the arrow keys and
-          press Enter.
-        </p>
-      </section>
+        <div class="opening__demo" id="demo">
+          <div class="demo__stage stage-frame bleed" id="demo-stage"></div>
+          <div class="demo__result" id="demo-result">
+            <p class="demo__status" id="demo-status" role="status" aria-live="polite"></p>
+            <p class="demo__reaction" id="demo-reaction"></p>
+            <button class="btn" id="new-cake" type="button" hidden>New cake</button>
+          </div>
+        </div>
+      </div>
 
       <section class="how page" aria-labelledby="how-title">
         <h2 class="how__title" id="how-title">How it works</h2>

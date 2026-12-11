@@ -77,6 +77,40 @@ export function cakeGrid(m: Mask, decorationSeed: number): PixelGrid {
   return g
 }
 
+/** One piece of a cut cake, ready to draw. */
+export interface Piece {
+  /** The piece's pixels, trimmed to the rows it covers, so its lowest row rests on a pan. */
+  grid: PixelGrid
+  /** Top-left of the grid relative to the whole cake's top-left. */
+  dx: number
+  dy: number
+}
+
+/** Both pieces of a cut at column boundary `cut`; null for a side the cut leaves empty. */
+export function cutPieces(cake: Cake, cut: number, decorationSeed: number): { left: Piece | null; right: Piece | null } {
+  const { left, right } = pieceMasks(cake, cut)
+  return { left: trimmedPiece(left, decorationSeed), right: trimmedPiece(right, decorationSeed) }
+}
+
+function trimmedPiece(m: Mask, decorationSeed: number): Piece | null {
+  if (m.width === 0) return null
+  let top = m.height
+  let bottom = -1
+  for (let y = 0; y < m.height; y++) {
+    for (let x = 0; x < m.width; x++) {
+      if (!at(m, x, y)) continue
+      top = Math.min(top, y)
+      bottom = y
+      break
+    }
+  }
+  if (bottom < 0) return null
+  const full = cakeGrid(m, decorationSeed)
+  const grid = emptyGrid(m.width, bottom - top + 1)
+  grid.data.set(full.data.subarray(top * m.width, (bottom + 1) * m.width))
+  return { grid, dx: m.offsetX, dy: top }
+}
+
 /** The oval plate under a cake: rim in `outline`, `plate` fill, an inner ring in `muted`. */
 export function plateGrid(cake: Cake): { grid: PixelGrid; offsetX: number; offsetY: number } {
   // Smallest oval with the cake's aspect ratio that contains every cake pixel, plus a margin.

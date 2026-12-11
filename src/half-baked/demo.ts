@@ -1,5 +1,5 @@
 /**
- * The playable Half Baked demo on the phone stage. Client-side only, no networking.
+ * The playable Half Baked demo. Client-side only, no networking.
  *
  * Input
  * - Touch: the cut follows the finger and can be adjusted until the finger is released, which
@@ -11,33 +11,36 @@
  * The cut always sits on a column boundary.
  *
  * Reveal: knife, the halves separate, travel to the pans, the scale tips one fixed step at a time,
- * then the result. Under prefers-reduced-motion the end state is shown directly. Every number,
- * the tilt and the reaction come from judgeCut (scoring.ts).
+ * then the result. On a shared layout (DEMO_LAYOUT) the scale takes the plate's place when the
+ * pieces leave it. Under prefers-reduced-motion the end state is shown directly. Every number, the
+ * tilt and the reaction come from judgeCut (scoring.ts). The page is never scrolled from here.
  */
 import { easing, prefersReducedMotion, progress, TIMING, tweenPx } from '../profile/motion.ts'
 import { PixelStage } from '../profile/pixel-stage.ts'
-import { clearTextCache, redrawWhenFontsLoad } from '../profile/pixel-text.ts'
-import { drawTextBlock, type StageTextLine } from '../profile/stage-ui.ts'
-import { currentFont, currentPalette, fontReady, onThemeChange } from '../profile/theme.ts'
+import { currentPalette, onThemeChange } from '../profile/theme.ts'
 import { drawGrid } from '../profile/sprites/bank.ts'
 import { generateCake } from './cake.ts'
 import { reactionLine } from './lines.ts'
 import { describeCut, type CutResult } from './scoring.ts'
 import {
-  PHONE_LAYOUT,
+  DEMO_LAYOUT,
   drawCutLine,
   drawKnife,
+  drawPieces,
   drawPlate,
   drawScale,
   drawTouchMarker,
   fillStage,
   knifeRestY,
   piecesOnPans,
+  piecesOnPlate,
   prepareCake,
   prepareCut,
+  revealRows,
   type Point,
   type PreparedCake,
   type PreparedCut,
+  type StageLayout,
 } from './scene.ts'
 
 export interface DemoElements {
@@ -54,12 +57,15 @@ export interface DemoElements {
 
 export interface DemoOptions {
   seed?: number
+  /** Stage layout; DEMO_LAYOUT (plate and scale share one space) by default. */
+  layout?: StageLayout
   maxHeight?: () => number
 }
 
 type State = 'aim' | 'reveal' | 'done'
 
-const LAYOUT = PHONE_LAYOUT
+/** How far each piece slides away from the cut before travelling to its pan. */
+const SEPARATION = 5
 
 export function randomSeed(): number {
   const a = new Uint32Array(1)
@@ -69,6 +75,7 @@ export function randomSeed(): number {
 
 export class HalfBakedDemo {
   private readonly el: DemoElements
+  private readonly layout: StageLayout
   private readonly stage: PixelStage
   private prepared!: PreparedCake
   private cut = 0
@@ -84,9 +91,10 @@ export class HalfBakedDemo {
 
   constructor(el: DemoElements, options: DemoOptions = {}) {
     this.el = el
+    this.layout = options.layout ?? DEMO_LAYOUT
     this.stage = new PixelStage(el.stageHost, {
-      width: LAYOUT.width,
-      height: LAYOUT.height,
+      width: this.layout.width,
+      height: this.layout.height,
       maxHeight: options.maxHeight,
       className: 'half-baked__canvas',
     })
@@ -113,28 +121,19 @@ export class HalfBakedDemo {
     el.newCake.addEventListener('click', () => {
       const hadFocus = document.activeElement === el.newCake
       this.newCake()
-      if (hadFocus) this.stage.canvas.focus()
+      if (hadFocus) this.stage.canvas.focus({ preventScroll: true })
     })
-    onThemeChange(() => {
-      clearTextCache()
-      void fontReady().then(() => {
-        clearTextCache()
-        this.draw()
-      })
-      this.draw()
-    })
+    onThemeChange(() => this.draw())
+    const host = el.stageHost
+    host.dataset.stageWidth = String(this.layout.width)
+    host.dataset.stageHeight = String(this.layout.height)
     this.newCake(options.seed)
-    void fontReady().then(() => {
-      clearTextCache()
-      this.draw()
-    })
-    redrawWhenFontsLoad(() => this.draw())
   }
 
   /** Starts a new round with a new (or given) cake. */
   newCake(seed: number = randomSeed()): void {
     cancelAnimationFrame(this.raf)
-    this.prepared = prepareCake(generateCake(seed), LAYOUT)
+    this.prepared = prepareCake(generateCake(seed), this.layout)
     this.cut = Math.floor(this.prepared.cake.width / 2)
     this.state = 'aim'
     this.cutData = null
@@ -145,11 +144,16 @@ export class HalfBakedDemo {
     this.el.reaction.textContent = ''
     this.el.newCake.hidden = true
     const host = this.el.stageHost
+    const p = this.prepared
     host.dataset.seed = String(seed)
-    host.dataset.originX = String(this.prepared.origin.x)
-    host.dataset.originY = String(this.prepared.origin.y)
-    host.dataset.cakeWidth = String(this.prepared.cake.width)
-    host.dataset.cakeHeight = String(this.prepared.cake.height)
+    host.dataset.originX = String(p.origin.x)
+    host.dataset.originY = String(p.origin.y)
+    host.dataset.cakeWidth = String(p.cake.width)
+    host.dataset.cakeHeight = String(p.cake.height)
+    // Rows the aiming scene covers: from the parked knife's tip to the bottom of the plate.
+    host.dataset.aimTop = String(knifeRestY(p))
+    host.dataset.aimBottom = String(p.plateAt.y + p.plate.height)
+    for (const key of ['left', 'right', 'tilt', 'revealTop', 'revealBottom']) delete host.dataset[key]
     this.syncAria()
     this.draw()
   }
@@ -280,11 +284,14 @@ export class HalfBakedDemo {
     this.revealStart = performance.now()
     this.stage.canvas.setAttribute('aria-disabled', 'true')
     const r = this.cutData.result
+    const rows = revealRows(this.layout, this.cutData)
     const host = this.el.stageHost
     host.dataset.state = 'reveal'
     host.dataset.left = String(r.left)
     host.dataset.right = String(r.right)
     host.dataset.tilt = String(r.tilt)
+    host.dataset.revealTop = String(rows.top)
+    host.dataset.revealBottom = String(rows.bottom)
     this.loop()
   }
 
@@ -332,9 +339,8 @@ export class HalfBakedDemo {
     this.stage.canvas.removeAttribute('aria-disabled')
     this.el.newCake.hidden = false
     if (this.focusAfterReveal && document.activeElement === this.stage.canvas) {
-      // Scroll only as far as needed, so the result on the stage stays in view.
+      // Never scroll from here: the layout keeps the result next to the stage.
       this.el.newCake.focus({ preventScroll: true })
-      this.el.newCake.scrollIntoView({ block: 'nearest' })
     }
     this.draw()
   }
@@ -344,26 +350,16 @@ export class HalfBakedDemo {
   private draw(): void {
     const ctx = this.stage.ctx
     const palette = currentPalette()
-    const font = currentFont()
+    const layout = this.layout
     const p = this.prepared
-    fillStage(ctx, LAYOUT, palette)
+    fillStage(ctx, layout, palette)
 
     if (this.state === 'aim' || !this.cutData) {
       drawPlate(ctx, p, palette, true)
-      drawScale(ctx, LAYOUT, 0, palette)
+      if (!layout.shared) drawScale(ctx, layout, 0, palette)
       drawGrid(ctx, p.cakeGrid, p.origin.x, p.origin.y, palette)
       // The knife stays parked above the plate, so it never hides a cake pixel.
       drawKnife(ctx, p.origin.x + this.cut, knifeRestY(p), palette)
-      // A prompt in the empty space between the plate and the scale.
-      const promptTop = p.plateAt.y + p.plate.height + 10
-      drawTextBlock(
-        ctx,
-        [{ text: 'Cut it in half.' }, { text: 'Aim, then cut.', color: 'text-muted' }],
-        LAYOUT.width / 2,
-        promptTop,
-        font,
-        palette,
-      )
       this.stage.present()
       return
     }
@@ -372,7 +368,6 @@ export class HalfBakedDemo {
     const r = c.result
     const ph = this.phases(r)
     const t = this.reduced ? Number.POSITIVE_INFINITY : this.elapsed()
-    const tKnife = t
     const tSep = t - ph.knife
     const tTravel = tSep - ph.separate
     const tTilt = tTravel - ph.travel
@@ -381,49 +376,42 @@ export class HalfBakedDemo {
     const stepsDone = tTilt <= 0 ? 0 : Math.min(Math.abs(r.tilt), Math.floor(tTilt / TIMING.tiltStep) + 1)
     const tilt = Math.sign(r.tilt) * (this.reduced ? Math.abs(r.tilt) : stepsDone)
 
-    drawPlate(ctx, p, palette, false)
-    drawScale(ctx, LAYOUT, tilt, palette)
+    // On a shared layout the plate is there until the pieces leave it; then the scale is.
+    const onPlate = tTravel <= 0
+    if (!layout.shared || onPlate) drawPlate(ctx, p, palette, false)
+    if (!layout.shared || !onPlate) drawScale(ctx, layout, tilt, palette)
 
-    // Piece positions: on the cake, separated, travelling, then riding the pans.
-    const gap = 5
-    const startL: Point = { x: p.origin.x, y: p.origin.y }
-    const startR: Point = { x: p.origin.x + c.cut, y: p.origin.y }
-    const sepL: Point = { x: startL.x - gap, y: startL.y }
-    const sepR: Point = { x: startR.x + gap, y: startR.y }
-    const level = piecesOnPans(LAYOUT, 0, c)
-    const tilted = piecesOnPans(LAYOUT, tilt, c)
-    let left: Point
-    let right: Point
-    if (tTravel <= 0) {
-      const s = progress(tSep, 0, ph.separate)
-      left = { x: tweenPx(startL.x, sepL.x, s, easing.out), y: startL.y }
-      right = { x: tweenPx(startR.x, sepR.x, s, easing.out), y: startR.y }
-    } else if (tTilt <= 0) {
-      const s = progress(tTravel, 0, ph.travel)
-      left = { x: tweenPx(sepL.x, level.left.x, s), y: tweenPx(sepL.y, level.left.y, s) }
-      right = { x: tweenPx(sepR.x, level.right.x, s), y: tweenPx(sepR.y, level.right.y, s) }
-    } else {
-      left = tilted.left
-      right = tilted.right
-    }
-    if (c.leftWidth > 0) drawGrid(ctx, c.left, left.x, left.y, palette)
-    if (c.rightWidth > 0) drawGrid(ctx, c.right, right.x, right.y, palette)
-
-    if (tKnife < ph.knife) {
-      // The knife slashes down through the cake along the cut.
+    if (tSep <= 0) {
+      // The knife slashes down through the whole cake along the cut.
+      drawGrid(ctx, p.cakeGrid, p.origin.x, p.origin.y, palette)
       const from = knifeRestY(p)
       const to = p.plateAt.y + p.plate.height - 2
-      drawKnife(ctx, p.origin.x + c.cut, tweenPx(from, to, progress(tKnife, 0, ph.knife), easing.in), palette)
+      drawKnife(ctx, p.origin.x + c.cut, tweenPx(from, to, progress(t, 0, ph.knife), easing.in), palette)
+      this.stage.present()
+      return
     }
 
-    if (t >= ph.total) {
-      const lines: StageTextLine[] = [
-        { text: r.exact ? 'Perfect' : r.almost ? 'Almost' : 'You cut', color: 'text-muted' },
-        { text: `${r.leftPct}/${r.rightPct}`, scale: 2 },
-        { text: r.heavier === null ? 'Exactly equal' : `${r.heavier === 'left' ? 'Left' : 'Right'} half heavier`, color: 'text-muted' },
-      ]
-      drawTextBlock(ctx, lines, LAYOUT.width / 2, 6, font, palette)
+    // Piece positions: on the plate, separated, travelling, then riding the pans.
+    const start = piecesOnPlate(p, c)
+    const sep = { left: { x: start.left.x - SEPARATION, y: start.left.y }, right: { x: start.right.x + SEPARATION, y: start.right.y } }
+    const level = piecesOnPans(layout, 0, c)
+    let at: { left: Point; right: Point }
+    if (tTravel <= 0) {
+      const s = progress(tSep, 0, ph.separate)
+      at = {
+        left: { x: tweenPx(start.left.x, sep.left.x, s, easing.out), y: start.left.y },
+        right: { x: tweenPx(start.right.x, sep.right.x, s, easing.out), y: start.right.y },
+      }
+    } else if (tTilt <= 0) {
+      const s = progress(tTravel, 0, ph.travel)
+      at = {
+        left: { x: tweenPx(sep.left.x, level.left.x, s), y: tweenPx(sep.left.y, level.left.y, s) },
+        right: { x: tweenPx(sep.right.x, level.right.x, s), y: tweenPx(sep.right.y, level.right.y, s) },
+      }
+    } else {
+      at = piecesOnPans(layout, tilt, c)
     }
+    drawPieces(ctx, c, at, palette)
     this.stage.present()
   }
 }

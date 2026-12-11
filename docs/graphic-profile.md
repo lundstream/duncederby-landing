@@ -32,6 +32,7 @@ thing that exists.
 |-------|--------------|-------------|----------|
 | Phone stage | 180 x 320 | Portrait | What a viewer plays on their phone |
 | Host stage | 320 x 180 | Landscape, 16:9 | The big screen the streamer captures |
+| Demo stage | 180 x 148 | Landscape | A playable round next to page text (the landing page): the plate and the scale share one space |
 
 - Every position, size and sprite placement is a whole number of virtual pixels.
 - The host stage at 4x is exactly 1280 x 720, at 6x exactly 1920 x 1080.
@@ -428,6 +429,14 @@ numbers, the tilt and the reaction line all come from it.
 Knife (240 ms), the halves separate (260 ms), they travel to the pans (560 ms), the scale tips one
 step per 150 ms, the result appears, a 1.1 s hold, then "New cake". With reduced motion the pieces
 are on the pans and the scale at its final step at once.
+
+- Each piece is trimmed to its own rows, so its lowest row rests on its pan; nothing floats.
+- On the demo stage the plate and the scale share one space: the plate is there while aiming and
+  cutting, and the scale takes its place when the pieces leave the plate. The result therefore
+  appears where the player was already looking. The pivot sits 30 px below the cake's center, so
+  the largest plate with the parked knife and the largest pieces on a fully tipped scale fit the
+  same rows. On the phone and host stages the scale stands below the plate the whole time.
+- The page around a stage never scrolls by itself during or after a reveal.
 
 ## 12. Host loses
 

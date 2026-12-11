@@ -1,13 +1,24 @@
 /* Landing page only. Mobile first. */
 
-.hero {
+/* Opening: the pitch and the playable cake. One column on narrow screens, two on wide ones. */
+
+.opening {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: calc(var(--u) * 6);
   padding-top: calc(var(--u) * 16);
-  padding-bottom: calc(var(--u) * 8);
+  padding-bottom: calc(var(--u) * 12);
   text-align: center;
+}
+
+.opening__text,
+.opening__demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  width: 100%;
 }
 
 .hero__logo {
@@ -29,16 +40,42 @@
   color: var(--c-text-muted);
 }
 
-/* Demo */
+@media (min-width: 960px) {
+  .opening {
+    --page-max: 1360px;
+    --opening-gap: calc(var(--u) * 32);
+    /*
+     * The demo column is as wide as the stage can be: at most 720 px (4x), less when the viewport
+     * is short (the stage height is limited so the result stays in view, see landing.ts), and
+     * always leaving room for the text column.
+     */
+    --demo-column: min(720px, calc((100svh - 300px) * 180 / 148), calc(100% - 400px - var(--opening-gap)));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--demo-column);
+    align-items: start;
+    column-gap: var(--opening-gap);
+    padding-top: calc(var(--u) * 20);
+    text-align: left;
+  }
 
-.demo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 6);
-  padding-block: calc(var(--u) * 12);
-  text-align: center;
+  .opening__text {
+    align-items: flex-start;
+  }
+
+  .hero__logo {
+    justify-content: flex-start;
+  }
+
+  .hero__title {
+    max-width: 12em;
+  }
+
+  .hero__lead {
+    max-width: 30em;
+  }
 }
+
+/* Demo */
 
 .demo__stage {
   width: calc(100% + var(--page-pad) * 2);
@@ -74,6 +111,9 @@
   align-items: center;
   gap: calc(var(--u) * 4);
   max-width: 34em;
+  /* Room for the whole result, reserved before the cut so nothing moves when it appears. */
+  min-height: calc(var(--lh-body) * 4 + var(--u) * 42);
+  text-align: center;
 }
 
 .demo__status:empty,

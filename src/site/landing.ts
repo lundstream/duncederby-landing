@@ -2,6 +2,7 @@ import '../profile/style.ts'
 import './site.css'
 import './landing.css'
 import { HalfBakedDemo } from '../half-baked/demo.ts'
+import { DEMO_LAYOUT } from '../half-baked/scene.ts'
 import { smallViewportHeight } from '../profile/pixel-stage.ts'
 import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
 import { sprite } from '../profile/sprites/bank.ts'
@@ -20,14 +21,30 @@ initTheme()
 // The wordmark. The container carries the accessible name, the canvas is decoration. Smaller on
 // phones, so the playable cake starts on the first screen.
 const wide = window.matchMedia('(min-width: 720px)')
-mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 6 : 4 }) })
+mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 4 : 3 }) })
 
 // ?cake=<number> starts with a known cake (handy for sharing and for tests).
 const cakeParam = Number.parseInt(new URLSearchParams(location.search).get('cake') ?? '', 10)
 
+const stageHost = $('demo-stage')
+const result = $('demo-result')
+
+/**
+ * The stage is as tall as the first screen allows, measured from the top of the page: the stage,
+ * then its result (which reserves its full height before the cut) and a small margin must all fit
+ * in the viewport, so a visitor never has to scroll to see how their cut went. Never below 2 CSS px
+ * per virtual pixel; on a very short screen the cake stays readable and the result scrolls.
+ */
+function stageMaxHeight(): number {
+  const top = stageHost.getBoundingClientRect().top + window.scrollY
+  const below = result.getBoundingClientRect().bottom - stageHost.getBoundingClientRect().bottom
+  const fit = smallViewportHeight() - top - below - 16
+  return Math.max(fit, DEMO_LAYOUT.height * 2)
+}
+
 new HalfBakedDemo(
   {
-    stageHost: $('demo-stage'),
+    stageHost,
     status: $('demo-status'),
     reaction: $('demo-reaction'),
     newCake: $<HTMLButtonElement>('new-cake'),
@@ -35,7 +52,7 @@ new HalfBakedDemo(
   },
   {
     seed: Number.isFinite(cakeParam) && cakeParam >= 0 ? cakeParam : undefined,
-    maxHeight: () => Math.floor(smallViewportHeight() * 0.78),
+    maxHeight: stageMaxHeight,
   },
 )
 

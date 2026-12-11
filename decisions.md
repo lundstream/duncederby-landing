@@ -76,8 +76,8 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 
 ## Pages
 
-- **The landing hero is centered; "Coming soon." is an accent badge directly under the headline.** R5 moved it into the headline area so a visitor sees at once that the full game comes later.
-- **The demo's result, reaction and "New cake" button sit directly under the stage; the instructions follow.** After a keyboard cut, focus moves to "New cake" with a minimal scroll, so the result on the stage stays in view.
+- **The landing hero is centered; "Coming soon." is an accent badge directly under the headline.** R5 moved it into the headline area so a visitor sees at once that the full game comes later. (Wide screens: superseded by the two-column opening, see "Design review".)
+- **The demo's result, reaction and "New cake" button sit directly under the stage; the instructions follow.** After a keyboard cut, focus moves to "New cake" with a minimal scroll, so the result on the stage stays in view. (Superseded: no scrolling from code, see "Design review".)
 - **"How it works" has small illustrations (host, three viewers, the cap).** They use the profile's sprites and show the identity without using ROTTED on the landing page.
 - **The style guide keeps 24 generated avatars (R2 allowed 12).** They are one canvas and cost nothing; the Host loses sequence did not need the trade.
 - **Host loses: everything at 2x on the host stage, three viewers on each side as "the chat", the stamp on the host's body below the face.** The dazed face is half the joke; 2x keeps it readable at thumbnail size.
@@ -107,8 +107,19 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 ## Fixes found by the checks
 
 - **Reduced motion turns animations and transitions off (`animation: none`, `transition: none`), instead of the common 0.01 ms reset.** The reset makes every property change a transition (transition-property defaults to `all`), so colors could blend for a frame; found by the browser check.
-- **The wordmark is capped at 4x below 720 px (6x above).** At 6x on a 360 px phone the logo filled the first screen; at 4x the cake starts on it.
+- **The wordmark is capped at 4x below 720 px (6x above).** At 6x on a 360 px phone the logo filled the first screen; at 4x the cake starts on it. (Superseded by 3x and 4x, see "Design review".)
 - **A palette-styled 404 page (`404.html`, served by nginx for unknown paths).** nginx's default error page is white and outside every palette.
+
+## Design review (fourth brief)
+
+- **The landing demo runs on its own 180 x 148 demo stage instead of the 180 x 320 phone stage.** On the phone stage the scale stood below the plate, so the result needed twice the height; on the demo stage the scale takes the plate's place after the cut and the result shows where the visitor was looking. The phone stage stays the game's viewer stage.
+- **Pivot 30 px below the cake's center on the demo stage.** Measured over 3000 seeds, the largest plate reaches 61 px above and below the center and the knife rests 19 px above it; pieces on a fully tipped scale reach 110 px above the pivot and the foot 29 px below. With that offset both scenes cover the same rows, so there is no empty band above the plate.
+- **Pieces are trimmed to their own rows.** A piece kept the whole cake's height, so a piece without pixels in the bottom rows floated above its pan.
+- **No text on the demo stage.** The result moved into the page next to the stage, where it can be large and is plain text for every reader; the stage has no room left above the plate.
+- **Two columns from 960 px: text left, stage and result right, both top-aligned.** Top alignment means nothing moves when the result appears. The demo column is at most 720 px (4x) and shrinks with the viewport height, so a height-limited stage is not boxed in empty space.
+- **The stage height is limited so the stage, the result's reserved space and a 16 px margin fit in the first screen, never below 2 CSS px per virtual pixel.** At 1366 x 768 that gives 3x, at 1920 x 1080 4x; the result block reserves its full height before the cut.
+- **The wordmark is capped at 4x on wide screens and 3x on phones (was 6x and 4x).** The design review found that the logo outweighed the joke; the art is unchanged.
+- **No scrolling from code.** After a keyboard cut, focus moves to the button with `preventScroll`; the layout keeps the result in view instead.
 
 ## Verification
 

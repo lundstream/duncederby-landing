@@ -177,7 +177,7 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: true }, async (page) =
   const s = await page.evaluate(stageInfo)
   const visible = s.rect.y >= 0 && s.rect.y + s.rect.h <= 800 + 1
   check('360x800: the whole demo stage fits on screen below its heading', visible, `stage ${Math.round(s.rect.w)}x${Math.round(s.rect.h)} CSS px at y ${Math.round(s.rect.y)}, scale ${s.scale} device px`)
-  const toClient = (vx, vy) => ({ x: s.rect.x + (vx / 180) * s.rect.w, y: s.rect.y + (vy / 320) * s.rect.h })
+  const toClient = (vx, vy) => ({ x: s.rect.x + (vx / +s.stageWidth) * s.rect.w, y: s.rect.y + (vy / +s.stageHeight) * s.rect.h })
   const ox = +s.originX
   const oy = +s.originY
   const cw = +s.cakeWidth
@@ -249,11 +249,10 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: false }, async (page) 
 await withPage({ width: 1280, height: 900 }, async (page) => {
   await page.goto(`${base}/?cake=77`)
   await page.evaluate('document.fonts.ready.then(() => true)')
-  await page.evaluate(`document.getElementById('demo-title').scrollIntoView({ block: 'start' })`)
   await sleep(400)
   const s = await page.evaluate(stageInfo)
-  const x = s.rect.x + ((+s.originX + +s.cakeWidth * 0.4) / 180) * s.rect.w
-  const y = s.rect.y + ((+s.originY + 10) / 320) * s.rect.h
+  const x = s.rect.x + ((+s.originX + +s.cakeWidth * 0.4) / +s.stageWidth) * s.rect.w
+  const y = s.rect.y + ((+s.originY + 10) / +s.stageHeight) * s.rect.h
   await page.mouse('mouseMoved', x, y)
   const aimed = +(await page.evaluate(`document.getElementById('demo-stage').dataset.cut`))
   await page.mouse('mousePressed', x, y, 'left')

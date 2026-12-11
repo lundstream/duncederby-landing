@@ -38,6 +38,21 @@ The review's requirements are built into the original items as they are made (se
 | T3 | Deploy as a Git-based Portainer stack with automatic updates by polling | Done (stack `duncederby-landing`, polling every 5 minutes, container healthy on the first attempt) |
 | T4 | Verify the deployed site, README section, report | Done (health, landing page with the neutral step 3, style guide and capture view answer from this machine; README "Deployed with Portainer") |
 
+## Design review (fourth brief)
+
+The result of a bad cut, the tipped scale and the reaction line, gets the room; the logo and the
+pixel counts get less.
+
+| # | Item | Status |
+|---|------|--------|
+| D1 | Two-column opening on wide screens; less empty space above the plate | Done (demo stage 180 x 148 where the scale replaces the plate; 3x at 1366 x 768, 4x at 1920 x 1080, result in view) |
+| D2 | Mobile: the cake first, the result where the eye already is (360 x 800, touch) | Open |
+| D3 | Redraw the cake from the reference image (top surface only before the cut, layered cut faces after) | Open |
+| D4 | The scale, the numbers and the joke carry the result ("33 / 67", "One more cake", "How it's scored") | Open |
+| D5 | One instruction, matched to touch, mouse or keyboard | Open |
+| D6 | Easier small text (line length, spacing, fewer repeated words) | Open |
+| D7 | Checks at 360 x 800, 1366 x 768 and 1920 x 1080, deploy, play the live site | Open |
+
 ## Notes
 
 - Commit after each completed numbered item. Never stop inside an item.
