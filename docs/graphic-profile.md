@@ -219,11 +219,23 @@ Multiples of the native size, narrow / wide (from 720 CSS px). Sizes in CSS px.
 |------|----------------|------------|-----------|
 | small | 2x / 2x (16) | 2x / 2x (16) | 1x / 1x (18.667) |
 | body | 2x / 2x (16) | 2x / 2x (16) | 1x / 1x (18.667) |
-| lead | 2x / 3x (16, 24) | 2x / 3x (16, 24) | 1x / 1x (18.667) |
+| lead | 2x / 3x (16, 24) | 2x / 3x (16, 24) | 1x / 2x (18.667, 37.333) |
 | h3 | 2x / 3x (16, 24) | 3x / 3x (24) | 1x / 2x (18.667, 37.333) |
-| h2 | 3x / 4x (24, 32) | 3x / 4x (24, 32) | 2x / 2x (37.333) |
+| h2 | 3x / 4x (24, 32) | 3x / 4x (24, 32) | 2x / 3x (37.333, 56) |
 | h1 | 3x / 5x (24, 40) | 4x / 6x (32, 48) | 2x / 3x (37.333, 56) |
 | display | 4x / 6x (32, 48) | 6x / 8x (48, 64) | 3x / 4x (56, 74.667) |
+
+Line heights are set per step in font pixels. Jersey 10's running text gets room between lines:
+small 24, body 25 and lead 24 font pixels (2.4 to 2.5 times its 10 px cap height), so at 1x a
+body line is 25 CSS px and at 2x a lead line 48 CSS px.
+
+Running text in Jersey 10:
+
+- Paragraphs that are read, not scanned (the landing page's description, the instruction next to
+  the cake and the three steps), use the lead step: 1x on phones, 2x from 720 px. They stay
+  within about 45 characters per line.
+- Short headings balance their lines and short paragraphs avoid one-word last lines
+  (`text-wrap: balance` and `pretty`).
 
 Implementation: `src/profile/fonts.ts` (unit tested), CSS custom properties `--fs-<step>` and
 `--lh-<step>`. Switching the font is one attribute: `<html data-font="silkscreen">`.

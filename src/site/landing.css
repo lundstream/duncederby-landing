@@ -40,6 +40,20 @@
   color: var(--c-text-muted);
 }
 
+/* Short texts: no one-word last lines. */
+.hero__title,
+.demo__title,
+.how__title {
+  text-wrap: balance;
+}
+
+.hero__lead,
+.demo__hint,
+.result__reaction,
+.how__step p {
+  text-wrap: pretty;
+}
+
 /*
  * One column (below 960 px): the cake comes first. The text and demo wrappers dissolve into one
  * grid, so the description can follow the demo, and the instruction and the result share the cell
@@ -150,6 +164,13 @@
     max-width: 12em;
   }
 
+  /* Under the description, the call to play: one step below a section heading, set apart. */
+  .demo__title {
+    margin-top: calc(var(--u) * 4);
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
   .hero__lead {
     max-width: 30em;
   }
@@ -182,6 +203,8 @@
 /* The one instruction, next to the cake (written by the demo for the input in use). */
 .demo__hint {
   max-width: 34em;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
   color: var(--c-text);
 }
 
@@ -319,7 +342,9 @@
 }
 
 .how__step p {
-  max-width: 22em;
+  max-width: 16em;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
 }
 
 .how__step p::before {

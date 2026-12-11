@@ -50,7 +50,7 @@ pixel counts get less.
 | D3 | Redraw the cake from the reference image (top surface only before the cut, layered cut faces after) | Done (crust, icing, piped stretch, one berry cluster, generated from the seed; cut faces on the pieces; shadow clear of the cake; aliases `icing` and `piping`, no new colors; cake sheet shows the pieces; reference kept out of Git, Docker and the build) |
 | D4 | The scale, the numbers and the joke carry the result ("33 / 67", "One more cake", "How it's scored") | Done (scale first, then the split large, the reaction in full color, "One more cake"; counts behind "How it's scored"; one live update for screen readers; browser checks at three sizes for ordinary, near-miss and exact cuts) |
 | D5 | One instruction, matched to touch, mouse or keyboard | Done (under the stage at every width; touch, mouse or keyboard text; keyboard help only with keyboard focus; old three-way text removed; browser checks) |
-| D6 | Easier small text (line length, spacing, fewer repeated words) | Open |
+| D6 | Easier small text (line length, spacing, fewer repeated words) | Done (description, instruction and steps at Jersey's lead step, 2x on wide screens; looser line heights; balanced headings, no one-word last lines; repeated sentence cut) |
 | D7 | Checks at 360 x 800, 1366 x 768 and 1920 x 1080, deploy, play the live site | Open |
 
 ## Notes

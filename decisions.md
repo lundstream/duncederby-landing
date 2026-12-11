@@ -145,7 +145,12 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **Touch or mouse is chosen by the last pointer used; before any input, `(pointer: coarse)` means touch.** A laptop with a touch screen gets the text for what the visitor is actually doing.
 - **The keyboard instruction shows on keyboard focus (`:focus-visible`) or once an arrow key is used, and goes away when the stage loses focus or a pointer presses it.** Clicking the stage also focuses it, and a mouse user should not be told about arrow keys.
 - **The instruction is written by the demo, not the HTML.** The cake itself needs script, and a static text would show the wrong instruction on phones until the script runs.
-- **The instruction is body size in `text`, no longer small and muted.** It is the only instruction and it says how to play.
+- **The instruction is in `text`, no longer small and muted (lead step, see below).** It is the only instruction and it says how to play.
+- **Jersey 10's lead step is 2x from 720 px (was 1x), and the description, the instruction and the three steps use it.** At 1x the cap height is 10 CSS px, which is what made them hard to read on a laptop; 2x is the next size the type scale allows, and Press Start 2P and Silkscreen already step up their lead on wide screens.
+- **Jersey 10's h2 is 3x from 720 px (was 2x).** With the steps at 2x, "How it works" was the same size as its own steps; the demo's "Try one" heading next to the description keeps the h3 step (2x) on wide screens so it does not outweigh the headline.
+- **Line heights for Jersey 10's running text: small 24, body 25, lead 24 font pixels (were 22).** About 2.4 to 2.5 times the cap height; 28 was tried and lines fell apart at 1x.
+- **Headings balance their lines, short paragraphs avoid one-word last lines (`text-wrap`).** "chat." alone on a line read as a separate thought; browsers without support simply wrap as before.
+- **The description lost "The same challenge for everyone."** Step 2 says it ("Everyone plays the same 20-second challenge"), and the description now reads in three short beats.
 
 ## Verification
 
