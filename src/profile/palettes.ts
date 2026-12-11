@@ -40,7 +40,7 @@ export const ROLE_INFO: Record<Role, string> = {
   accent: 'Highlights and party color',
   success: 'Good results, berry leaves',
   danger: 'Bad results, the ROTTED stamp, berries and jam',
-  cake: 'Sponge on a cut face, shaded side of piped blobs',
+  cake: 'Sponge on a cut face',
   'cake-shade': 'Cake crust, the edge of the scored area and of every piece',
   frosting: 'Frosting decorations, the brain cell',
   plate: 'Plate and scale metal',
@@ -64,7 +64,8 @@ export const ALIASES = [
   'on-success',
   'on-danger',
   'icing',
-  'piping',
+  'cream-light',
+  'cream-shade',
 ] as const
 export type Alias = (typeof ALIASES)[number]
 
@@ -80,7 +81,8 @@ export const ALIAS_INFO: Record<Alias, string> = {
   'on-success': 'Text on a success fill',
   'on-danger': 'Text on a danger fill (the ROTTED stamp)',
   icing: "The cake's top: pale buttercream (pink in Party Paper, whose paper is the blue cap)",
-  piping: "Piped blobs along a stretch of the cake's edge",
+  'cream-light': 'Highlights on the cream: the lit side of each rosette and the soft second tone of the top',
+  'cream-shade': 'The shaded side of each cream rosette',
 }
 
 export const PALETTE_IDS = ['chalkboard', 'party-paper', 'arcade-night'] as const
@@ -131,7 +133,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
       'on-success': 'outline',
       'on-danger': 'ink',
       icing: 'paper',
-      piping: 'primary',
+      'cream-light': 'ink',
+      'cream-shade': 'paper-shade',
     },
   },
   'party-paper': {
@@ -169,7 +172,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
       'on-success': 'outline',
       'on-danger': 'surface',
       icing: 'frosting',
-      piping: 'accent',
+      'cream-light': 'surface',
+      'cream-shade': 'cake',
     },
   },
   'arcade-night': {
@@ -207,7 +211,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
       'on-success': 'outline',
       'on-danger': 'outline',
       icing: 'paper',
-      piping: 'primary',
+      'cream-light': 'ink',
+      'cream-shade': 'plate',
     },
   },
 }

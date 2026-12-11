@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ColorName } from '../profile/palettes.ts'
 import { colorIndex, TRANSPARENT, type PixelGrid } from '../profile/sprites/grid.ts'
-import { generateCake, splitAt, type Cake } from './cake.ts'
+import { bestCut, generateCake, splitAt, type Cake } from './cake.ts'
 import {
-  BERRIES,
+  BERRY,
   CAKE_COLORS,
   CUT_FACE,
   DECOR,
-  PIPED_BLOB,
+  ROSETTE,
+  TOP_INSET,
   cakeColoredPixels,
   cakeGrid,
   cutPieces,
@@ -60,6 +61,30 @@ describe('cake renderer: what you see is what is scored', () => {
     }
   })
 
+  it.each(MANY)('seed %i: the decoration changes no score: every cut counts the same with and without it', (seed) => {
+    // Scores come from the cake's mask (splitAt). The drawing, decorations and cut faces included,
+    // must have exactly the mask's pixels in every column, so counting what is drawn on either
+    // side of any cut gives the same pixels, and judgeCut the same verdict, as the mask.
+    const cake = generateCake(seed)
+    const whole = cakeGrid(cake)
+    const drawnPerColumn = new Int32Array(cake.width)
+    for (let y = 0; y < cake.height; y++) for (let x = 0; x < cake.width; x++) if (whole.data[y * cake.width + x] !== TRANSPARENT) drawnPerColumn[x]++
+    expect([...drawnPerColumn]).toEqual([...cake.columns])
+    let left = 0
+    for (let cut = 0; cut <= cake.width; cut++) {
+      const counts = splitAt(cake, cut)
+      expect({ left, right: cake.area - left }).toEqual(counts)
+      if (cut < cake.width) left += drawnPerColumn[cut] as number
+    }
+    // The pieces, cut faces included, count the same as the mask at a few cuts.
+    for (const cut of [bestCut(cake).cut, Math.floor(cake.width / 3), cake.width - 5]) {
+      const pieces = cutPieces(cake, cut, whole)
+      const counts = splitAt(cake, cut)
+      expect(pieces.left ? cakeColoredPixels(pieces.left.grid) : 0).toBe(counts.left)
+      expect(pieces.right ? cakeColoredPixels(pieces.right.grid) : 0).toBe(counts.right)
+    }
+  })
+
   it('draws cakes and pieces only in cake colors, and the plate in none of them', () => {
     const cakeColors = new Set(CAKE_COLORS.map(colorIndex))
     for (const seed of SEEDS) {
@@ -97,52 +122,99 @@ describe('cake renderer: the look', () => {
     }
   })
 
-  it.each(MANY)('seed %i: piped blobs stay inside the edge, one berry cluster sits away from it, the middle stays calm', (seed) => {
+  it.each(MANY)('seed %i: rosettes go all the way round just inside the crust, evenly spaced, each with a highlight', (seed) => {
     const cake = generateCake(seed)
     const g = cakeGrid(cake)
     const dist = insetDistance(wholeMask(cake))
-    const decor = placeDecorations(cake, dist)
+    const { rosettes } = placeDecorations(cake, dist)
     const crust = colorIndex('cake-shade')
     const icing = colorIndex('icing')
-    // Next to the crust there is only crust and icing: decorations never touch the edge.
+    // Next to the crust there is only crust and icing: nothing touches the edge of the scored area.
     for (let i = 0; i < g.data.length; i++) {
       const d = dist[i] as number
-      if (d >= 1 && d <= 1 + DECOR.blobGap) expect([crust, icing]).toContain(g.data[i])
+      if (d >= 1 && d <= 1 + DECOR.rosetteGap) expect([crust, icing]).toContain(g.data[i])
     }
-    // A stretch of blobs, not a full ring of them.
-    expect(decor.blobs.length).toBeGreaterThanOrEqual(4)
-    expect(decor.blobs.length).toBeLessThanOrEqual(20)
-    // Exactly one berry cluster, with icing between it and the crust.
-    expect(decor.berries).not.toBeNull()
-    const b = decor.berries as { x: number; y: number }
-    for (let y = 0; y < BERRIES.height; y++) {
-      for (let x = 0; x < BERRIES.width; x++) {
-        if (BERRIES.data[y * BERRIES.width + x] === TRANSPARENT) continue
-        expect(dist[(b.y + y) * cake.width + b.x + x]).toBeGreaterThan(1 + DECOR.berryClearance)
-      }
-    }
-    // Berry red appears nowhere else on the whole cake.
-    const danger = colorIndex('danger')
+    // All the way round: every pixel of the rosette ring is under or right next to a rosette.
+    const r = Math.floor(ROSETTE.width / 2)
+    const ringLevel = 1 + DECOR.rosetteGap + r + 1
     for (let y = 0; y < cake.height; y++) {
       for (let x = 0; x < cake.width; x++) {
-        if (g.data[y * cake.width + x] !== danger) continue
-        expect(x >= b.x && x < b.x + BERRIES.width && y >= b.y && y < b.y + BERRIES.height).toBe(true)
+        if (dist[y * cake.width + x] !== ringLevel) continue
+        const near = rosettes.some((p) => Math.max(Math.abs(p.x + r - x), Math.abs(p.y + r - y)) <= Math.ceil(DECOR.rosetteSpacing / 2) + 1)
+        expect(near, `ring pixel ${x},${y}`).toBe(true)
       }
     }
-    // Most of the top is plain icing.
-    expect(count(g, 'icing') / cake.area).toBeGreaterThan(0.75)
+    // Evenly spaced: neighbors (the last one included, round to the first) are about the same
+    // straight-line distance apart. They are equal along the ring; across the sharpest turn (a
+    // narrow spout, seed 40) the straight line is up to three pixels shorter than the spacing.
+    const gaps = rosettes.map((p, i) => {
+      const q = rosettes[(i + 1) % rosettes.length] as { x: number; y: number }
+      return Math.hypot(p.x - q.x, p.y - q.y)
+    })
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(DECOR.rosetteSpacing - 3)
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(DECOR.rosetteSpacing + 2)
+    // Each rosette has its highlight on the cake.
+    const light = colorIndex('cream-light')
+    for (const p of rosettes) {
+      let lit = 0
+      for (let y = 0; y < ROSETTE.height; y++) for (let x = 0; x < ROSETTE.width; x++) if (ROSETTE.data[y * ROSETTE.width + x] === light && g.data[(p.y + y) * cake.width + p.x + x] === light) lit++
+      expect(lit).toBeGreaterThan(0)
+    }
   })
 
-  it('keeps blobs at least their own width apart along the stretch', () => {
-    for (const seed of SEEDS) {
-      const { blobs } = placeDecorations(generateCake(seed))
-      for (let i = 1; i < blobs.length; i++) {
-        const a = blobs[i - 1] as { x: number; y: number }
-        const c = blobs[i] as { x: number; y: number }
-        expect((a.x - c.x) ** 2 + (a.y - c.y) ** 2).toBeGreaterThanOrEqual(DECOR.blobSpacing ** 2)
+  it.each(MANY)('seed %i: a few berries on the top, away from the half line and never mirrored about it', (seed) => {
+    const cake = generateCake(seed)
+    const g = cakeGrid(cake)
+    const dist = insetDistance(wholeMask(cake))
+    const { berries, halfLine } = placeDecorations(cake, dist)
+    expect(halfLine).toBe(bestCut(cake).cut)
+    expect(berries.length).toBeGreaterThanOrEqual(DECOR.berries.min)
+    expect(berries.length).toBeLessThanOrEqual(DECOR.berries.max)
+    const inBerry = (x: number, y: number): boolean =>
+      berries.some((b) => x >= b.x && x < b.x + BERRY.width && y >= b.y && y < b.y + BERRY.height && BERRY.data[(y - b.y) * BERRY.width + x - b.x] !== TRANSPARENT)
+    for (const b of berries) {
+      for (let y = 0; y < BERRY.height; y++) {
+        for (let x = 0; x < BERRY.width; x++) {
+          if (BERRY.data[y * BERRY.width + x] === TRANSPARENT) continue
+          // On the middle of the top, clear of the rosettes, and away from the half line.
+          expect(dist[(b.y + y) * cake.width + b.x + x]).toBeGreaterThanOrEqual(TOP_INSET + DECOR.berryClearance)
+          const col = b.x + x
+          expect(col + 1 <= halfLine - DECOR.halfLineClearance || col >= halfLine + DECOR.halfLineClearance, `berry column ${col}, half line ${halfLine}`).toBe(true)
+        }
       }
-      expect(DECOR.blobSpacing).toBeGreaterThanOrEqual(PIPED_BLOB.width)
     }
+    // Not symmetric about the half line: no berry has a mirror twin on the other side, and the gap
+    // they leave around the line is not centered on it.
+    const offset = (b: { x: number }): number => 2 * b.x + BERRY.width - 2 * halfLine
+    const left = berries.filter((b) => offset(b) < 0)
+    const right = berries.filter((b) => offset(b) > 0)
+    for (const a of left) {
+      for (const b of right) {
+        const twin = Math.abs(-offset(a) - offset(b)) < 2 * DECOR.mirrorTolerance && Math.abs(a.y - b.y) < BERRY.height + DECOR.mirrorTolerance
+        expect(twin).toBe(false)
+      }
+    }
+    if (left.length && right.length) {
+      expect(Math.abs(Math.min(...left.map((b) => -offset(b))) - Math.min(...right.map((b) => offset(b))))).toBeGreaterThanOrEqual(2 * DECOR.mirrorTolerance)
+    }
+    // Berry red is on the berries and nowhere else on the top.
+    const danger = colorIndex('danger')
+    for (let y = 0; y < cake.height; y++) for (let x = 0; x < cake.width; x++) if (g.data[y * cake.width + x] === danger) expect(inBerry(x, y)).toBe(true)
+  })
+
+  it.each(SEEDS)('seed %i: the top has a second, lighter tone in its middle, clear of the edge', (seed) => {
+    const cake = generateCake(seed)
+    const g = cakeGrid(cake)
+    const dist = insetDistance(wholeMask(cake))
+    const light = colorIndex('cream-light')
+    let soft = 0
+    for (let i = 0; i < g.data.length; i++) {
+      if (g.data[i] !== light) continue
+      if ((dist[i] as number) >= TOP_INSET) soft++
+      expect(dist[i] as number).toBeGreaterThan(1 + DECOR.rosetteGap)
+    }
+    expect(soft / cake.area).toBeGreaterThan(0.15)
+    expect(count(g, 'icing') / cake.area).toBeGreaterThan(0.25)
   })
 
   it.each(SEEDS)('seed %i: a piece keeps the whole cake\'s pixels away from its cut face', (seed) => {

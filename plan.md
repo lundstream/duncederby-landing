@@ -76,7 +76,7 @@ the cake, the duel, the board and the tally, the poster, the copy, and the check
 | # | Item | Status |
 |---|------|--------|
 | M8 | The Host's sprite re-imported (headset in light chalk), the cap as an overlay with a paper-shade edge | Done (33 headset pixels changed, all Chalkboard; `host-cap` with a paper-shade edge on his hair; poses `host-48-finger-down` and `judge-48-sign-up` as patches on the imported grids; tests) |
-| M2 | A cake worth cutting (rosettes round the rim, a softer second tone, seeded berries away from the half line, layered cut faces) | Open |
+| M2 | A cake worth cutting (rosettes round the rim, a softer second tone, seeded berries away from the half line, layered cut faces) | Done (6 x 6 rosettes evenly spaced along a traced ring; lit middle in `cream-light`; 3 to 5 berries off the half line, no mirror twins; cut face with two sponge layers, jam and cream; aliases `cream-light` and `cream-shade` replace `piping`; per-column test that decoration changes no score; checked on the page at 360 px) |
 | M3 | The duel on the cake (the Host's cut per seed, headline, scoring and dead heats, the sequence, the verdict, the cap, reduced motion, accessibility, the cast at the plate) | Open |
 | M4 | Fill the empty green (content width, chalk doodles in the margins and gaps, the ledge, the tally, chalk dust) | Open |
 | M1 | The cover as a poster at the top (crops, frame, logo and plate, first screen on a phone, budget, fallback) | Open |

@@ -29,12 +29,15 @@ const NEIGHBORS: Array<[ColorName, ColorName, number]> = [
   ['frosting', 'cake', 1.25],
   ['icing', 'cake-shade', 3], // crust around the iced top
   ['danger', 'icing', 2.5], // the berries on the icing
+  ['danger', 'cream-light', 2.5], // the berries on the lighter middle of the top
 ]
 
 /** Neighbors in the art that differ in hue more than in lightness: OKLab distance instead. */
 const HUE_NEIGHBORS: Array<[ColorName, ColorName, number]> = [
-  ['piping', 'icing', 0.08], // piped blobs on the icing
-  ['cake', 'icing', 0.15], // shaded side of a blob, sponge under the icing cap
+  ['cream-light', 'icing', 0.06], // the soft second tone of the top and the rosettes' highlights
+  ['cream-shade', 'icing', 0.15], // the shaded side of a rosette
+  ['frosting', 'danger', 0.2], // the highlight on a berry
+  ['cake', 'icing', 0.15], // sponge next to the cream band on a cut face
   ['danger', 'cake', 0.14], // jam between sponge layers
 ]
 

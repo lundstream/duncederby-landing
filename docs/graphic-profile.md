@@ -92,7 +92,7 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 | `accent` | Highlights and party color |
 | `success` | Good results, berry leaves |
 | `danger` | Bad results, the ROTTED stamp, berries and jam |
-| `cake` | Sponge on a cut face, shaded side of piped blobs |
+| `cake` | Sponge on a cut face |
 | `cake-shade` | Cake crust, the edge of the scored area and of every piece |
 | `frosting` | Frosting decorations, the brain cell |
 | `plate` | Plate and scale metal |
@@ -114,7 +114,8 @@ Implementation: `src/profile/pixel-stage.ts` (`chooseScale` is unit tested).
 | `on-success` | Text on a success fill | `outline` | `outline` | `outline` |
 | `on-danger` | Text on a danger fill (the ROTTED stamp) | `ink` | `surface` | `outline` |
 | `icing` | The cake's top: pale buttercream (pink in Party Paper, whose paper is the blue cap) | `paper` | `frosting` | `paper` |
-| `piping` | Piped blobs along a stretch of the cake's edge | `primary` | `accent` | `primary` |
+| `cream-light` | The lit side of the cream: rosette highlights and the second tone of the top | `ink` | `surface` | `ink` |
+| `cream-shade` | The shaded side of each cream rosette, the fold on a cut face | `paper-shade` | `cake` | `plate` |
 
 ### Chalkboard
 
@@ -448,31 +449,43 @@ PNGs exist, do not change it or Party Paper's hex values: the PNGs would stop ma
 
 ### Drawing the cake
 
-One look for every cake: a buttercream cake seen straight from above. The cake colors are
-`cake-shade`, `icing`, `piping`, `cake`, `danger` and `success`; the plate uses none
-of them.
+One look for every cake: a cream cake seen straight from above. The cake colors are `cake-shade`,
+`icing`, `cream-light`, `cream-shade`, `cake`, `danger`, `success` and `frosting`; the plate uses
+none of them.
 
 - **Before the cut only the top shows.** No front edge, no thickness: height, sponge and jam are
   saved for the reveal. Every cake pixel is drawn in a cake color and no other pixel is.
 - **Crust.** Every pixel of the set with a neighbor outside it (left, right, up or down) is
-  `cake-shade`. It is the edge of the scored area, at least 3:1 against the plate.
-- **Icing.** The rest of the top is `icing`, a pale buttercream. At least three quarters of the
-  cake stay plain icing: a large calm middle.
-- **Piped blobs.** A row of 6 x 6 blobs follows the outline along about a third of it (32 % of the
-  ring where the blobs fit), starting at a seeded place. Each blob keeps one pixel of icing between
-  itself and the crust, and blob centers are at least 6 pixels apart (the first ring pixel that
-  far along), so the blobs touch or nearly touch and form one scalloped border. A blob is `piping` with an `icing` highlight on its top left and a `cake`
-  shaded side on its bottom right.
-- **Berries.** One cluster of three berries (`danger`, shaded with `cake-shade`, with `success`
-  leaves), placed from the middle of the piped stretch towards the cake's center, with at least four
-  pixels of icing between it and the crust and between it and every blob. No other berry red is on
-  the top. No sprinkles, no texture noise.
+  `cake-shade`. It is the edge of the scored area, at least 3:1 against the plate, and nothing is
+  ever drawn over it: the pixel inside the crust is always plain `icing`.
+- **Rosettes all the way round.** 6 x 6 cream rosettes are piped round the whole rim, one pixel of
+  icing inside the crust. The ring their centers follow is traced pixel by pixel (so concave sides
+  are walked in order), measured, and divided into equal stretches of about 7 pixels from a seeded
+  starting point: they are evenly spaced, with a pixel of icing between neighbors. Each rosette is
+  `icing` with a `cream-light` highlight on its top left, a `cream-shade` shaded side on its bottom
+  right and a shaded swirl in its middle.
+- **A second, softer tone.** Inside the rosettes the top is `icing`, and its middle is lit in
+  `cream-light`: the middle shrunk and moved three pixels towards the top left, so a crescent of
+  plain cream stays along its lower right and the cream reads as a thick layer. The tone follows
+  the outline, never the half line.
+- **Berries.** Three to five berries (`danger` with a `frosting` highlight, shaded with
+  `cake-shade`, two `success` leaves each), placed from the seed on the middle of the top, a pixel
+  clear of the rosettes and of each other. **No decoration shows where the middle is:** every berry
+  pixel stays at least 8 columns from the true half line (the best cut), no berry has a mirror twin
+  on the other side of that line (distance to the line and height both within 4 pixels), and the
+  gap the berries leave around the line is off-center by at least 4 pixels. No other berry red is
+  on the top.
 - **The cut face.** After a cut each piece is a copy of its part of the whole cake, so the
   decorations stay where they were. Its own outline, the cut included, is crust, so a piece's
   outline is its scored boundary. Inside it, in every row the cut went through, the face is drawn
-  from the cut inwards: crust, sponge, sponge, jam, sponge, sponge, a cap of icing and the line
-  where the face meets the top (`cake-shade`, `cake`, `cake`, `danger`, `cake`, `cake`, `icing`,
-  `cake-shade`). This is cosmetic only: it changes colors inside the piece, never its pixels.
+  from the cut inwards: the crust of the cut, a sponge layer, a band of jam and cream, the second
+  sponge layer, the cream on top and the fold where the face meets the top (`cake-shade`, `cake`,
+  `cake`, `danger`, `icing`, `cake`, `cake`, `icing`, `icing`, `cream-shade`). This is cosmetic
+  only: it changes colors inside the piece, never its pixels.
+- **Decoration never changes a score.** Scores come from the cake's mask, never from a drawing.
+  The drawing, every decoration and cut face included, has exactly the mask's pixels in every
+  column, so counting what is drawn on either side of any cut gives the same counts (tested for 200
+  cakes at every cut).
 - The plate is an oval in `plate` with an `outline` rim and a `muted` ring.
 - **No shadow.** The crust on the plain plate is the silhouette. A dithered shadow was tried and
   removed: even with a pixel of plate between them it hugged the crust and read as a dark edge of
@@ -480,8 +493,10 @@ of them.
 - Every placement uses integer arithmetic and the seeded RNG, so the same seed gives the same
   decorations on every device.
 - Implementation: `src/half-baked/render.ts`, tested in `render.test.ts` (drawn silhouette = scored
-  set for the cake and for both pieces at every cut, crust edge, decorations clear of the edge, one
-  berry cluster, calm middle, cut-face layers, plain plate around the cake).
+  set for the cake and for both pieces at every cut, the same counts with and without decoration,
+  crust edge kept clear, rosettes all round and evenly spaced, berries away from and not mirrored
+  about the half line, the second tone, cut-face layers, plain plate around the cake).
+
 
 ### The cut
 
