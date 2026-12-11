@@ -1,18 +1,54 @@
 # Verification record
 
-What was checked, how, and what is still unverified. Latest run: 2026-12-11 (the moment, sixth
-brief).
+What was checked, how, and what is still unverified. Latest run: 2026-12-11 (second look, seventh
+brief). **Local only: nothing of the sixth or seventh brief has been pushed or deployed**; the
+public site still serves the fifth brief's page.
 
 ## How to repeat it
 
 ```sh
-npm test                                   # 1123 unit tests
+npm test                                   # 1124 unit tests
 npm run build && npm run check:dist        # build output: hosts, colors, file types, images, cast, cover, poster
 docker compose up -d --build               # production image (nginx), healthcheck must turn healthy
-npm run verify:browser -- http://localhost:8080   # 112 checks in headless Edge/Chrome, pictures in .verify/
+npm run verify:browser -- http://localhost:8080   # 134 checks in headless Edge/Chrome, pictures in .verify/
 ```
 
-## Checked in a real browser
+## Second look (seventh brief), local production image
+
+Headless Edge against the production Docker image built from the working tree (`LANDING_PORT=8089`):
+134 of 134 checks passed, plus 1124 unit tests and a clean `check:dist`. Every first-screen
+measurement is taken after `document.fonts.ready` and after the poster has loaded and decoded.
+
+| Area | What was done | Result |
+|------|---------------|--------|
+| First playable view | From the top, never scrolled | 1920 x 1080: poster 34 %, headline 398 to 474, cake 617 to 845, knife and plate 581 to 878, "Move to aim. Click to cut." 934 to 982 (stage 3x). 1366 x 768: poster 35 %, headline 298 to 355, cake 453 to 605, knife and plate 429 to 627, instruction 667 to 715 (2x). 360 x 800 (touch): poster 14 to 263, headline 281 to 319, cake 543 to 695, knife and plate 519 to 717, "Drag to aim. Release to cut." 751 to 775 |
+| Poster and cards | Outer edges measured | The frame matches the row of mode cards to the pixel: 77 to 1285 (1366), 354 to 1562 (1920), 18 to 338 (360). Wide: the logo, tagline and status in the field left of the picture, tops aligned |
+| The bubble | Its box, the stage, the tail's tip and the playing area | Inside the stage at all three sizes, clear of the cake's columns from the knife's tip to the plate's bottom, `pointer-events: none`; the tail's tip 0.0 stage px (wide) and 1.0 stage px (phone) from its anchor on the Host. The first cake says "Mine's dead center." |
+| First outcomes | A first win (cake 4, column 46), a first loss (4242, 40), an opening tie (45, 42), each at 1366 x 768 by mouse and 360 x 800 by touch | Nothing moves between the cut and the verdict (the button, the reaction and "How it's scored" at the same place to the pixel); no tally in the opening view; after the win "You 1, Host 0.", after the loss "You 0, Host 1.", beside the button (under it on phones), not overlapping it, its row not overflowing; the opening tie shows "Dead heat." and no tally; the result panel never overlaps the Host |
+| Keyboard, 1366 x 768 | Skip link, stage, 46 arrows, Enter, normal and reduced motion | Rings at every stop; focus on "One more cake" in view; the panel, the reaction and the tally ("You 1, Host 0.") on screen, also under reduced motion where the final state is there at once |
+| Touch, 360 x 800 | Drag both ways, release, tap "One more cake" | As before; the panel in the band is on the first screen and agrees |
+| The board | Every pixel of both margin canvases at 1920 x 1080 | Only the lighter board green (120,704 px) and chalk dust (5,920 px); no pixel from 40 px above the invitation down to the ledge; no marks between sections; no board mark under any text; on phones no margins at all. "What's the next cake?" is yellow (`primary`) |
+| Everything else | As in the run below | Routes, palettes, the duel fixtures, the Host's cut, per-column cake pixels, the tally over three cakes, the modes (Party's new line), the games, the link preview, Host loses, the capture view, 320 px |
+
+Captures for review, in `.verify/`, at their stated viewport sizes (device pixel ratio 1):
+`landing-1920-full-page.png` (before the cut), `landing-1366-top.png` and `landing-360-top.png`
+(the top before the cut, uncropped), `landing-1366-result.png` (cake 4, column 46: the Host
+loses and wears the cap) and `landing-360-result.png` (cake 4242, column 40: the visitor loses).
+On the phone the result controls start 777 px down on the first screen, so that capture is taken
+scrolled 101 px, as a visitor sees "One more cake" and the tally under the Judge's outcome.
+
+### Not verified in this run
+
+- **What a person sees on a real phone or screen.** Everything above is headless Chromium with
+  emulated touch; how readable the body-size bubble text is at 2x on a real laptop, and how dim the
+  wiping looks on a real display, were judged only from screenshots.
+- **The public site.** Nothing was pushed or deployed.
+- **Firefox and Safari, screen readers, real zoom, tablets, a real stream**, as listed under "Not
+  verified" below.
+
+## The moment (sixth brief), local production image
+
+### Checked in a real browser
 
 Headless Microsoft Edge (Chromium) driven over the DevTools protocol (`scripts/verify-browser.mjs`),
 against the production Docker image (nginx:alpine serving the built files with the real headers and
@@ -48,7 +84,7 @@ margins), `landing-360-top.png` and `landing-1366-top.png` (the top before the c
 (both outcomes), `cut-cake-close-up.png`, `games-section-1366.png`, and the comparison frames
 `duel-<cake>-<column>-compare.png`. All were looked at.
 
-## Checked without a browser
+### Checked without a browser
 
 - Unit tests (1123): the cast import (the new headset pixels) and the poses (only the finger moves,
   the sign is blank and lifted, the cap meets the hair with a paper-shade edge); the cake (drawn

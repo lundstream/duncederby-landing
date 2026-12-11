@@ -117,7 +117,9 @@ export const DUEL_TALL: DuelLayout = {
   shared: true,
   host: { x: 1, y: 16 },
   judge: { x: 142, y: 17 },
-  bubble: { anchor: { x: 23, y: 31 }, side: 'right', box: { x: 36, y: 6, width: 104, height: 52 } },
+  // Beside his face: the tail (six pixels) reaches from column 30 to his cheek at 23; the box
+  // ends above his pointing finger (row 38) and left of the Judge (column 142).
+  bubble: { anchor: { x: 23, y: 27 }, side: 'right', box: { x: 30, y: 6, width: 110, height: 31 } },
   panel: { anchor: { x: 147, y: 30 }, side: 'left', box: { x: 35, y: 1, width: 106, height: 62 } },
 }
 

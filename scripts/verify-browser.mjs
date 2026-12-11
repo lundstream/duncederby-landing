@@ -62,6 +62,8 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`)
 }
 const hex = (r, g, b) => `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`
+/** '#rrggbb' from a computed 'rgb(r, g, b)'. */
+const toHexRgb = (rgb) => hex(...rgb.match(/\d+/g).slice(0, 3).map(Number))
 
 function offPaletteInPng(file, allowed) {
   const img = PNG.sync.read(fs.readFileSync(file))
@@ -201,6 +203,10 @@ const RESULT = `(() => {
     bubbleShown: !q('host-bubble').hidden, brag: q('host-brag').textContent,
     hint: q('demo-hint').textContent, hintShown: vis(q('demo-hint')),
     tally: q('tally').getAttribute('aria-label'),
+    tallyShown: vis(q('tally')),
+    controlsOverflow: q('tally').parentElement.scrollWidth > q('tally').parentElement.clientWidth + 1,
+    tallyBox: box(q('tally')),
+    howBox: box(q('demo-how')),
     scale: q('demo-stage').querySelector('canvas').dataset.scale,
     active: document.activeElement && (document.activeElement.id || document.activeElement.className),
     scrollY, vw: innerWidth, vh: innerHeight,
@@ -208,6 +214,40 @@ const RESULT = `(() => {
   }
 })()`
 const inView = (b, r) => !!b && b.top >= -0.5 && b.bottom <= r.vh + 0.5 && b.left >= -0.5 && b.right <= r.vw + 0.5
+const overlap = (a, b) => !!a && !!b && a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5
+
+/** The poster frame's outer edges and the outer edges of the row of mode cards. */
+const FRAME_AND_CARDS = `(() => {
+  const f = document.querySelector('.poster__frame').getBoundingClientRect()
+  const cards = [...document.querySelectorAll('.modes .mode')].map((c) => c.getBoundingClientRect())
+  return { frame: { left: Math.round(f.left), right: Math.round(f.right) }, cards: { left: Math.round(Math.min(...cards.map((c) => c.left))), right: Math.round(Math.max(...cards.map((c) => c.right))) } }
+})()`
+
+/** The bubble, the stage and where the tail's tip points, in viewport coordinates. */
+const BUBBLE = `(() => {
+  const host = document.getElementById('demo-stage'); const c = host.querySelector('canvas'); const b = document.getElementById('host-bubble')
+  const r = (el) => { const x = el.getBoundingClientRect(); return { left: x.left, right: x.right, top: x.top, bottom: x.bottom } }
+  const s = getComputedStyle(b)
+  return { ...host.dataset, canvas: r(c), bubble: r(b), side: b.dataset.side, tail: parseFloat(b.style.getPropertyValue('--tail')), tp: parseFloat(b.style.getPropertyValue('--tp')), pointer: s.pointerEvents, shown: !b.hidden, brag: document.getElementById('host-brag').textContent, tallyShown: document.getElementById('tally').checkVisibility() }
+})()`
+
+/**
+ * The bubble belongs to the Host: inside the stage, clear of the cake, the aiming line and the
+ * knife (the cake's columns, from the knife's tip to the plate's bottom), taking no pointer, and
+ * the tip of its six-pixel tail on the Host (within two stage pixels of the layout's anchor on him).
+ */
+function bubbleBelongs(b) {
+  const k = (b.canvas.right - b.canvas.left) / +b.stageWidth
+  const vx = (x) => b.canvas.left + x * k
+  const vy = (y) => b.canvas.top + y * k
+  const inside = b.bubble.left >= b.canvas.left - 0.5 && b.bubble.right <= b.canvas.right + 0.5 && b.bubble.top >= b.canvas.top - 0.5 && b.bubble.bottom <= b.canvas.bottom + 0.5
+  const play = { left: vx(+b.originX - 4), right: vx(+b.originX + +b.cakeWidth + 4), top: vy(+b.aimTop - 19), bottom: vy(+b.aimBottom) }
+  const clear = !overlap(b.bubble, play)
+  const tip = b.side === 'above' ? { x: b.bubble.left + b.tail, y: b.bubble.bottom + 6 * b.tp } : { x: b.bubble.left - 6 * b.tp, y: b.bubble.top + b.tail }
+  const anchor = b.layout === 'wide' ? { x: vx(15), y: vy(59) } : { x: vx(23), y: vy(27) }
+  const reach = Math.hypot(tip.x - anchor.x, tip.y - anchor.y) / k
+  return { ok: b.shown && inside && clear && b.pointer === 'none' && reach <= 2.5, detail: `${b.layout}, inside the stage ${inside}, clear of cake, line and knife ${clear}, pointer-events ${b.pointer}, tail tip ${reach.toFixed(1)} stage px from the anchor on the Host` }
+}
 const rowsOnScreen = (r, top, bottom) => {
   const k = r.box.stage ? (r.box.stage.bottom - r.box.stage.top) / +r.stageHeight : 1
   return { ...r.box.stage, top: r.box.stage.top + top * k, bottom: r.box.stage.top + bottom * k }
@@ -326,7 +366,11 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: true }, async (page) =
   fs.writeFileSync(path.join(outDir, 'cold-phone-load.json'), JSON.stringify({ html: nav, files: sizes, total }, null, 2))
   check('360x800: what a cold load fetches, and its weight (recorded)', total > 0, `${sizes.length + 1} files, ${Math.round(total / 1024)} KB: index.html ${Math.round(nav / 1024)} KB, ${sizes.map((s) => `${s.name} ${Math.round(s.bytes / 1024)} KB`).join(', ')}`)
   await page.screenshot(path.join(outDir, 'landing-360-top.png'))
-  check('360x800: the cast stands in the stage, the bubble holds a brag, only the visitor\'s line is drawn', r.bubbleShown && ["Mine's dead center.", 'Perfect. Obviously.', 'Watch and learn.'].includes(r.brag) && r.layout === 'tall' && r.fingerDown === 'false' && r.capY === '' && r.compare === undefined, `layout ${r.layout}, brag "${r.brag}"`)
+  check('360x800: the first cake opens with "Mine\'s dead center."; no tally yet; only the visitor\'s line is drawn', r.bubbleShown && r.brag === "Mine's dead center." && !r.tallyShown && r.layout === 'tall' && r.fingerDown === 'false' && r.capY === '' && r.compare === undefined, `layout ${r.layout}, brag "${r.brag}", tally shown ${r.tallyShown}`)
+  const bub = bubbleBelongs(await page.evaluate(BUBBLE))
+  check('360x800: the bubble belongs to the Host: in the stage, its tail on him, clear of the cake, the line and the knife, no pointer', bub.ok, bub.detail)
+  const align = await page.evaluate(FRAME_AND_CARDS)
+  check('360x800: the poster frame lines up with the mode cards', Math.abs(align.frame.left - align.cards.left) <= 1 && Math.abs(align.frame.right - align.cards.right) <= 1, JSON.stringify(align))
 })
 
 for (const size of [
@@ -337,8 +381,13 @@ for (const size of [
     await open(page, `${base}/?cake=4242`)
     const r = await page.evaluate(RESULT)
     const cake = rowsOnScreen(r, +r.originY, +r.originY + +r.cakeHeight)
+    const aim = rowsOnScreen(r, +r.aimTop, +r.aimBottom)
     const share = r.box.poster ? (r.box.poster.bottom - r.box.poster.top) / r.vh : 1
-    check(`${size.w}x${size.h}: the poster is at most 45 % of the screen's height, and the cake, the knife and the instruction are on the first screen`, share <= 0.45 && inView(r.box.h1, r) && inView(cake, r) && inView(r.box.hint, r), `poster ${Math.round(share * 100)} %, stage ${r.scale} device px per pixel (${r.layout}), hint ${fmt(r.box.hint)}`)
+    check(`${size.w}x${size.h} (after fonts and poster): the headline, the whole cake, the knife and its instruction before any scrolling; the poster under 45 %`, r.scrollY === 0 && share <= 0.45 && inView(r.box.h1, r) && inView(cake, r) && inView(aim, r) && inView(r.box.hint, r) && r.hint === INSTRUCTION.mouse, `poster ${Math.round(share * 100)} %, h1 ${fmt(r.box.h1)}, cake ${fmt(cake)}, knife to plate ${fmt(aim)}, "${r.hint}" ${fmt(r.box.hint)}, stage ${r.scale}x (${r.layout})`)
+    const align = await page.evaluate(FRAME_AND_CARDS)
+    check(`${size.w}x${size.h}: the poster frame lines up with the mode cards, and the wide poster carries the logo, the tagline and the status beside the picture`, Math.abs(align.frame.left - align.cards.left) <= 1 && Math.abs(align.frame.right - align.cards.right) <= 1 && (await page.evaluate(`(() => { const l = document.querySelector('.poster__label').getBoundingClientRect(); const p = document.querySelector('.poster__picture').getBoundingClientRect(); return l.right <= p.left + 1 && Math.abs(l.top - p.top) <= 1 })()`)), JSON.stringify(align))
+    const bub = bubbleBelongs(await page.evaluate(BUBBLE))
+    check(`${size.w}x${size.h}: the first brag is "Mine's dead center."; the bubble belongs to the Host; no tally yet`, r.brag === "Mine's dead center." && bub.ok && !r.tallyShown, bub.detail)
     const posters = page.requests.filter((u) => /\/assets\/poster-/.test(u)).map((u) => u.split('/').pop())
     check(`${size.w}x${size.h}: the desktop poster file, nothing of the phone's`, posters.length === 1 && /poster-wide-\d+-[^/]*\.avif$/.test(posters[0]), posters.join(', '))
     await page.screenshot(path.join(outDir, `landing-${size.w}-top.png`))
@@ -451,6 +500,65 @@ await withPage({ width: 1366, height: 768, dpr: 1 }, async (page) => {
   check('the drawn cake on the page has exactly the scored pixels in every column (decoration changes no score)', same, `${cake.width} columns, ${perColumn.reduce((a, b) => a + b, 0)} drawn cake pixels, ${cake.area} scored`)
 })
 
+/* ---------- 4b. The first outcome of a visit: win, loss, opening tie ---------- */
+// For each, on a phone (touch) and at 1366 x 768 (mouse): nothing above or beside the result moves
+// between the cut and the verdict, the tally shows only after a win or a loss (never for an opening
+// tie), it does not overlap the button or overflow its row, and the overlays keep clear of the cast.
+for (const size of [
+  { w: 1366, h: 768, input: 'mouse' },
+  { w: 360, h: 800, input: 'touch' },
+]) {
+  for (const f of [
+    { name: 'first win', seed: 4, col: 46, winner: 'you' },
+    { name: 'first loss', seed: 4242, col: 40, winner: 'host' },
+    { name: 'opening tie', seed: 45, col: 42, winner: 'tie' },
+  ]) {
+    await withPage({ width: size.w, height: size.h, dpr: size.input === 'touch' ? 2 : 1, mobile: size.input === 'touch' }, async (page) => {
+      await open(page, `${base}/?cake=${f.seed}`)
+      await cutAt(page, size.input, f.col)
+      await page.waitFor(`document.getElementById('demo-stage').dataset.phase === 'compare'`, 3000)
+      const at = await page.evaluate(RESULT)
+      await done(page)
+      await sleep(400)
+      const end = await page.evaluate(RESULT)
+      const same = (a, b) => (!a && !b) || (a && b && Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5)
+      const still = same(at.box.button, end.box.button) && same(at.box.reaction, end.box.reaction) && same(at.howBox, end.howBox) && same(at.box.stage, end.box.stage) && same(at.box.h1, end.box.h1)
+      const tallyOk = f.winner === 'tie' ? !end.tallyShown && end.verdict === 'Dead heat.' : end.tallyShown && end.tally === `Tally for this visit: You ${f.winner === 'you' ? 1 : 0}, Host ${f.winner === 'host' ? 1 : 0}.` && !overlap(end.tallyBox, end.box.button) && !end.controlsOverflow
+      const cast = await page.evaluate(`(() => { const d = document.getElementById('demo-stage').dataset; const c = document.querySelector('#demo-stage canvas').getBoundingClientRect(); const k = c.width / +d.stageWidth; const p = document.getElementById('duel-panel').getBoundingClientRect(); return { host: { left: c.left + +d.hostX * k, right: c.left + (+d.hostX + 33) * k, top: c.top + +d.hostY * k, bottom: c.top + (+d.hostY + 48) * k }, panel: { left: p.left, right: p.right, top: p.top, bottom: p.bottom } } })()`)
+      check(`${size.w}x${size.h} ${f.name}: nothing moves when the verdict shows; ${f.winner === 'tie' ? '"Dead heat." and no tally' : 'the tally appears beside the button, unclipped'}; the panel clear of the Host`, still && tallyOk && !overlap(cast.panel, cast.host) && !end.bubbleShown, `button ${fmt(at.box.button)} -> ${fmt(end.box.button)}, tally ${end.tallyShown ? fmt(end.tallyBox) : 'hidden'} "${end.tally}", "${end.verdict}"`)
+      check(`${size.w}x${size.h} ${f.name}: no requests to other hosts, no errors`, thirdParty(page.requests).length === 0 && page.errors.length === 0, page.errors.join(' | '))
+    })
+  }
+}
+
+/* ---------- Captures for review, at their stated viewport sizes (device pixel ratio 1) ---------- */
+// The phone captures are 360 x 800 pictures with touch emulation; the visitor's phone result is
+// taken where a visitor sees it: scrolled just far enough to show "One more cake" and the tally
+// under the Judge's outcome (on the first screen the result controls lie below the fold).
+await withPage({ width: 360, height: 800, dpr: 1, mobile: true }, async (page) => {
+  await open(page, `${base}/?cake=4242`)
+  await page.screenshot(path.join(outDir, 'landing-360-top.png'))
+  await cutAt(page, 'touch', 40)
+  await done(page)
+  await sleep(500)
+  const r0 = await page.evaluate(RESULT)
+  const scroll = Math.max(0, Math.ceil(r0.tallyBox.bottom + 12 - r0.vh))
+  await page.evaluate(`scrollTo(0, ${scroll})`)
+  await sleep(300)
+  const r = await page.evaluate(RESULT)
+  await page.screenshot(path.join(outDir, 'landing-360-result.png'))
+  check('capture: landing-360-result.png, the visitor losing on a phone: the Judge\'s outcome, the tally and "One more cake" in one view', r.winner === 'host' && r.verdict === VERDICTS.host && inView(r.box.panel, r) && inView(r.tallyBox, r) && inView(r.box.button, r), `scrolled ${scroll} px (the result controls start ${Math.round(r0.box.button.top)} px down at the first screen), panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
+})
+await withPage({ width: 1366, height: 768, dpr: 1 }, async (page) => {
+  await open(page, `${base}/?cake=4`)
+  await cutAt(page, 'mouse', 46)
+  await done(page)
+  await sleep(500)
+  const r = await page.evaluate(RESULT)
+  await page.screenshot(path.join(outDir, 'landing-1366-result.png'))
+  check('capture: landing-1366-result.png, the Host losing and wearing the cap, the panel, the reaction, "One more cake" and the tally on the first screen', r.winner === 'you' && r.capY === r.capRestY && inView(r.box.panel, r) && inView(r.box.reaction, r) && inView(r.box.button, r) && inView(r.tallyBox, r) && r.scrollY === 0, `panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
+})
+
 /* ---------- 5. The tally, and "One more cake" during a reveal ---------- */
 await withPage({ width: 1366, height: 768, reducedMotion: true }, async (page) => {
   await open(page, `${base}/?cake=4,4242,45`)
@@ -518,7 +626,7 @@ for (const reduced of [false, true]) {
     await sleep(200)
     const r = await page.evaluate(RESULT)
     const button = await page.evaluate(FOCUS)
-    check(`${tag}: after the verdict focus is on "One more cake", with a ring, in view`, r.active === 'new-cake' && button.ring && button.inView && duelAgrees(r, e), `active ${r.active}, ring ${button.ring}, in view ${button.inView}`)
+    check(`${tag}: after the verdict focus is on "One more cake", with a ring, in view; the panel, the reaction and the tally readable on screen`, r.active === 'new-cake' && button.ring && button.inView && duelAgrees(r, e) && inView(r.box.panel, r) && inView(r.box.reaction, r) && r.tallyShown && inView(r.tallyBox, r) && r.tally === 'Tally for this visit: You 1, Host 0.', `active ${r.active}, ring ${button.ring}, in view ${button.inView}, tally ${fmt(r.tallyBox)} "${r.tally}"`)
     await page.key('Enter')
     await sleep(200)
     const again = await page.evaluate(`({ state: document.getElementById('demo-stage').dataset.state, seed: document.getElementById('demo-stage').dataset.seed, onStage: document.activeElement.classList.contains('half-baked__canvas'), panel: !document.getElementById('duel-panel').hidden })`)
@@ -643,17 +751,29 @@ for (const size of [
       const rect = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top + scrollY, bottom: b.bottom + scrollY } }
       const content = rect(document.getElementById('demo'))
       const sides = [...document.querySelectorAll('.board__side canvas')].map(rect)
-      const gaps = [...document.querySelectorAll('[data-chalk-gap] canvas')].length
+      const gaps = document.querySelectorAll('[data-chalk-gap], .chalk-gap').length
+      // The margins' colors, every pixel: wiping and a little chalk dust only.
+      const colors = {}
+      for (const c of document.querySelectorAll('.board__side canvas')) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const h = '#' + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join(''); colors[h] = (colors[h] || 0) + 1 } }
+      const askTop = document.getElementById('invite-title').getBoundingClientRect().top + scrollY
+      const askHeading = getComputedStyle(document.getElementById('invite-title')).color
+      let quietPixels = 0
+      for (const c of document.querySelectorAll('.board__side canvas')) { const top = c.getBoundingClientRect().top + scrollY; const k = c.getBoundingClientRect().height / c.height; const from = Math.max(0, Math.floor((askTop - 40 - top) / k)); const d = c.getContext('2d').getImageData(0, from, c.width, Math.max(1, c.height - from)).data; for (let i = 3; i < d.length; i += 4) if (d[i]) quietPixels++ }
       const ledge = document.querySelector('[data-chalk-ledge] canvas')
       const page = document.documentElement.scrollHeight
       const texts = [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, .site-footer p')].filter((e) => e.checkVisibility()).map(rect)
       const overlaps = sides.some((s) => texts.some((t) => t.left < s.right && t.right > s.left && t.top < s.bottom && t.bottom > s.top))
       const ask = document.getElementById('invite-title').closest('section')
-      return { sides: sides.length, sideInside: sides.every((s) => s.right <= content.left + 1 || s.left >= content.right - 1), gaps, ledgeBottom: ledge ? rect(ledge).bottom : null, page, overlaps, ask: { heading: document.getElementById('invite-title').textContent, paras: [...ask.querySelectorAll('p')].map((p) => p.textContent), controls: ask.querySelectorAll('a, button, form, input').length } }
+      return { sides: sides.length, colors, askTop, askHeading, quietPixels, sideInside: sides.every((s) => s.right <= content.left + 1 || s.left >= content.right - 1), gaps, ledgeBottom: ledge ? rect(ledge).bottom : null, page, overlaps, ask: { heading: document.getElementById('invite-title').textContent, paras: [...ask.querySelectorAll('p')].map((p) => p.textContent), controls: ask.querySelectorAll('a, button, form, input').length } }
     })()`)
     const tag = `${size.w}x${size.h}`
-    if (!size.touch) check(`${tag}: chalk doodles in both margins, clear of the content and of every text; marks in the gaps; the ledge at the very bottom`, info.sides === 2 && info.sideInside && !info.overlaps && info.gaps === 3 && Math.abs(info.ledgeBottom - info.page) <= 2, `${info.sides} margins, ${info.gaps} gaps, ledge bottom ${Math.round(info.ledgeBottom)} of ${info.page}`)
-    else check(`${tag}: on a phone only the marks between sections and the ledge`, info.sides === 0 && info.gaps === 3 && Math.abs(info.ledgeBottom - info.page) <= 2, `${info.sides} margins, ${info.gaps} gaps`)
+    const surface = resolveColor(CHALK, 'surface')
+    const dust = resolveColor(CHALK, 'muted')
+    const quiet = Object.keys(info.colors).every((c) => c === surface || c === dust) && (info.colors[dust] ?? 0) < (info.colors[surface] ?? 0) / 3
+    const yellow = toHexRgb(info.askHeading) === resolveColor(CHALK, 'primary')
+    if (!size.touch) check(`${tag}: both margins wiped down the page in the quiet tones (mostly lighter board green, a little chalk dust), clear of the content and every text and of the invitation's area; no marks between sections; the ledge at the very bottom`, info.sides === 2 && quiet && info.sideInside && !info.overlaps && info.gaps === 0 && info.quietPixels === 0 && Math.abs(info.ledgeBottom - info.page) <= 2, `${info.sides} margins, colors ${JSON.stringify(info.colors)}, ${info.quietPixels} px beside the invitation, ledge bottom ${Math.round(info.ledgeBottom)} of ${info.page}`)
+    else check(`${tag}: on a phone no margins and no marks between sections, the ledge at the bottom`, info.sides === 0 && info.gaps === 0 && Math.abs(info.ledgeBottom - info.page) <= 2, `${info.sides} margins, ${info.gaps} gaps`)
+    check(`${tag}: "What's the next cake?" is in the yellow of the other names`, yellow, info.askHeading)
     check(`${tag}: the ask is one heading and one paragraph, with no control`, info.ask.heading === "What's the next cake?" && info.ask.paras.length === 1 && info.ask.paras[0] === 'What could everyone try on their phone that would look ridiculous on the TV? Tell me next time we talk.' && info.ask.controls === 0, info.ask.paras.join(' | '))
     // Text over the painting sits on a solid plate in the palette, with AA contrast.
     await page.evaluate('scrollTo(0, 0)')
