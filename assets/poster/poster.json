@@ -6,61 +6,61 @@
       "file": "assets/poster/poster-wide-1000.avif",
       "crop": "wide",
       "box": [
-        0,
-        0,
-        2720,
-        1340
+        60,
+        300,
+        2680,
+        1390
       ],
       "width": 1000,
-      "height": 493,
+      "height": 416,
       "type": "image/avif",
-      "bytes": 59584,
-      "sha256": "a698be0178b30f8d5cd7b17c9a11cf5335abca6bb9d8911466148d82de6d7b6e"
+      "bytes": 63713,
+      "sha256": "b4d98c2c453ceb99b0959aae0de73f825217b5a57ce54852314fdbd64a6c1b61"
     },
     {
       "file": "assets/poster/poster-wide-1000.jpg",
       "crop": "wide",
       "box": [
-        0,
-        0,
-        2720,
-        1340
+        60,
+        300,
+        2680,
+        1390
       ],
       "width": 1000,
-      "height": 493,
+      "height": 416,
       "type": "image/jpeg",
-      "bytes": 93706,
-      "sha256": "5f2a9a0b078d27a6ecad54941c45613877adee4199c7f8f87dff238cd2fce96e"
+      "bytes": 97099,
+      "sha256": "28e35d975038db40d336f6cc5d0933470a32be436ca7cdfde801eeb3a71040de"
     },
     {
       "file": "assets/poster/poster-wide-1800.avif",
       "crop": "wide",
       "box": [
-        0,
-        0,
-        2720,
-        1340
+        60,
+        300,
+        2680,
+        1390
       ],
       "width": 1800,
-      "height": 887,
+      "height": 749,
       "type": "image/avif",
-      "bytes": 154523,
-      "sha256": "5a9ef8536f79f1845574d0ded3d2741c8dc8c521a16d0086c8f9e9624b621c36"
+      "bytes": 157577,
+      "sha256": "738849be38885be9d46c849d61dc9bf7d601520fc8a62b1f6eeeedfb22099377"
     },
     {
       "file": "assets/poster/poster-wide-1800.jpg",
       "crop": "wide",
       "box": [
-        0,
-        0,
-        2720,
-        1340
+        60,
+        300,
+        2680,
+        1390
       ],
       "width": 1800,
-      "height": 887,
+      "height": 749,
       "type": "image/jpeg",
-      "bytes": 253925,
-      "sha256": "69533fb3376cbd8766acd2bef5be87c81b6c797a62537389da020863cab3c543"
+      "bytes": 256656,
+      "sha256": "6cb737ea7c55520f7b298573acff9d305a771090b548414272dd349c3f728e3c"
     },
     {
       "file": "assets/poster/poster-phone-960.avif",

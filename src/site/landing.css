@@ -88,24 +88,25 @@ main,
 /* ---------- The poster: the painted cover pinned to the board ---------- */
 
 /*
- * A band at the very top: the poster in a pixel frame (a cream paper mat between two outline
- * rings, a hard shadow), held by two pins and a strip of tape. The painting scales like an
- * ordinary image; the frame, the logo, the pins and the tape are pixel art at whole scales.
- * Phones: the phone crop across the width, the logo, the tagline and the status on a plate under
- * it. From 720 px: the desktop crop, at most 40 % of the screen's height (less on short screens,
- * so the cake is on the first screen), the logo on the calm board over the Host's head and the
- * tagline and status on a plate beside it.
+ * One poster in a pixel frame (a cream paper mat between two outline rings, a hard shadow), held
+ * by two pins and a strip of tape. The frame's outer edges line up with the mode cards' (it has
+ * the panel's margins and spans the content), and it is never full bleed. The painting scales like
+ * an ordinary image; the frame, the logo, the pins and the tape are pixel art at whole scales.
+ * - Phones and mid widths: the picture across the frame, the logo, the tagline and the status on
+ *   a board-green plate under it (the phone crop below 720 px, the desktop crop above).
+ * - Wide (the frame at least 900 px): a board-green field holding the logo, the tagline and the
+ *   status, beside the picture. The picture's height is capped so the headline, the whole cake,
+ *   the knife and the instruction stay on the first screen (never more than 40 % of the screen);
+ *   the field takes the rest of the width.
  */
 .poster {
   --poster-aspect: 960 / 457;
-  display: flex;
-  justify-content: center;
   padding-top: calc(var(--u) * 6);
 }
 
 .poster__frame {
   position: relative;
-  width: 100%;
+  margin: var(--u) calc(var(--u) * 3) calc(var(--u) * 3) var(--u);
   padding: calc(var(--u) * 2);
   background: var(--c-paper);
   box-shadow:
@@ -125,7 +126,7 @@ main,
   aspect-ratio: var(--poster-aspect);
 }
 
-/* Phones: the logo, then the tagline and the status, on a plate under the picture. */
+/* The logo, then the tagline and the status, on a board-green plate under the picture. */
 .poster__label {
   display: flex;
   align-items: center;
@@ -185,64 +186,55 @@ main,
 
 @media (min-width: 720px) {
   .poster {
-    --poster-aspect: 1800 / 887;
-    /* At most 40 % of the screen; on short screens less, so the cake and its result fit. */
-    --poster-h: clamp(200px, calc(100svh - 580px), 40svh);
-    padding-top: calc(var(--u) * 6);
-  }
-
-  .poster__frame {
-    width: min(100%, calc(var(--poster-h) * 1800 / 887 + var(--u) * 4));
+    --poster-aspect: 1800 / 749;
+    /*
+     * The picture's height: what the first screen leaves after the headline, the stage, the
+     * instruction and their gaps, at most 40 % of the screen.
+     */
+    --poster-h: clamp(170px, calc(100svh - 510px), 40svh);
     container: poster / inline-size;
-  }
-
-  /* The logo stands on the calm board above the Host's head, left of the falling cap. */
-  .poster__logo {
-    position: absolute;
-    top: calc(var(--u) * 2 + 4%);
-    left: calc(var(--u) * 2 + 3%);
-  }
-
-  /* A small poster: the tagline and the status in one line on a slim plate under the picture. */
-  .poster__label {
-    justify-content: center;
-    padding: var(--u) calc(var(--u) * 3);
-  }
-
-  .poster__plate {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    column-gap: calc(var(--u) * 4);
-  }
-
-  .poster__tagline {
-    text-wrap: nowrap;
   }
 }
 
-/* A large poster: the tagline and the status on a plate beside the logo, on the board. */
-@container poster (min-width: 760px) {
-  /* The label's box dissolves (a plain div, no role is lost): the logo and the plate are placed on the frame. */
+/*
+ * Wide: the field with the logo, the tagline and the status beside the picture, as one poster.
+ * The band is the container (a container cannot style itself); the frame's inside is the band's
+ * width less 16 px (the panel margins and the mat), so 916 px here is a 900 px inside.
+ */
+@container poster (min-width: 916px) {
+  .poster__frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--u);
+  }
+
+  .poster__picture {
+    grid-column: 2;
+    grid-row: 1;
+    width: min(calc(var(--poster-h) * 1800 / 749), calc(100cqi - 16px - 340px));
+  }
+
   .poster__label {
-    display: contents;
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--u) * 4);
+    margin: 0;
+    padding: calc(var(--u) * 4);
+    text-align: center;
   }
 
   .poster__plate {
-    position: absolute;
-    top: calc(var(--u) * 2 + 4%);
-    left: calc(var(--u) * 2 + 3% + var(--logo-w, 123px) + var(--u) * 4);
-    max-width: 26%;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: calc(var(--u) * 2) calc(var(--u) * 3);
-    background: var(--c-bg);
-    box-shadow: var(--pixel-ring);
+    align-items: center;
+    gap: calc(var(--u) * 3);
   }
 
   .poster__tagline {
-    text-wrap: balance;
+    max-width: 14em;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+    text-align: center;
   }
 }
 

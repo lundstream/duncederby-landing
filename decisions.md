@@ -259,3 +259,12 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **The stage records what its comparison drew (`data-compare`: "YOU:46 HOST:78" or "YOU + HOST:57").** Pixel text cannot be read back from a canvas; the record and the dashed line's pixels together show one line or two.
 - **The weight of a cold phone load comes from Resource Timing** (compressed sizes as served), written to `.verify/cold-phone-load.json`.
 - **Found by the suite: at 1366 x 768 a reaction that wrapped, or the explanation line, pushed "One more cake" below the first screen.** The result block now uses the content's width on wide screens (the reaction is one line up to 30em), the explanation moves into the result panel from 1100 px (it belongs to the outcome), and the poster gives way a little more on short screens (`100svh - 580px`).
+
+## Second look (seventh brief)
+
+- **Everything stays local until the owner approves a push.** The deploy of the sixth brief waits too; the captures are shown first.
+- **The poster frame takes the mode cards' margins (the panel's) and spans the content.** Its outer edges then match the cards' at every width (measured: 77 to 1285 px at 1366, 354 to 1562 at 1920, 18 to 338 on a phone); never full bleed.
+- **Wide posters are one poster: a board-green field with the logo, the tagline and the status beside the picture.** The frame is wider than the painting needs; the extra width carries the title instead of stretching the painting. The field takes what the picture leaves (at least 340 px), the logo is 3x there, the tagline one step larger than on the plate. Below a 900 px inside (tablets) the stacked composition of phones is used with the desktop crop.
+- **New desktop crop: columns 60 to 2680, rows 300 to 1390 (2.40 : 1).** The logo no longer needs the board above the Host, so the crop starts at his hair: his grin and presenting hand, the sofa players, the Judge's face and readable sign, and both pans with their unequal pieces; the cap loses only its tip. Ending at 1350 cut the left pan's dish, so it ends 40 px lower.
+- **The picture's height: `clamp(170px, 100svh - 510px, 40svh)`, and never wider than the frame leaves beside the field.** 45 % is a limit, not a target: at 1366 x 768 the poster is 35 % and the instruction ends at 715 px; at 1920 x 1080 it is 34 % with a 3x stage.
+- **The poster band is the container for the container query.** A container cannot style itself, and the frame's grid had to be set from outside it.

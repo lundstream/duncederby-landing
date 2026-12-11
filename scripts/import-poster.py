@@ -10,9 +10,10 @@ no EXIF, no color profile, no other metadata. A file over its size budget stops 
 does a source of another size (the crops are composed for this painting).
 
 The crops (source pixels, left, top, right, bottom):
-- wide: the whole width down to just under the pans. The Host presents his cut, the Judge
-  questions it with his sign, the scale shows why; the falling cap sits at the top, and the calm
-  board above the Judge takes the logo.
+- wide: from the Host's hair to just under the pans, nearly the whole width. The Host's grin and
+  presenting hand, the sofa players, the Judge's face and readable sign, and both unequal pieces
+  on the scale; the falling cap keeps everything but its tip. The logo, the tagline and the status
+  stand beside it on the page, not on the painting.
 - phone: the Host's confident face and the obviously unfair scale, without the falling cap (the
   cap is already in the logo).
 A manifest (assets/poster/poster.json) lists every file with its crop, size, bytes and SHA-256;
@@ -33,7 +34,7 @@ OUT_DIR = 'assets/poster'
 
 # name: crop box in source pixels, output widths, byte budget per file.
 CROPS = {
-    'wide': {'box': (0, 0, 2720, 1340), 'widths': (1000, 1800), 'budget': 350_000},
+    'wide': {'box': (60, 300, 2680, 1390), 'widths': (1000, 1800), 'budget': 350_000},
     'phone': {'box': (100, 600, 1740, 1380), 'widths': (960,), 'budget': 150_000},
 }
 AVIF_QUALITY = {'wide': 68, 'phone': 72}

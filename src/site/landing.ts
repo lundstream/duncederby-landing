@@ -19,19 +19,15 @@ const $ = <T extends HTMLElement>(id: string): T => {
 // The landing page is always Chalkboard (<html data-palette-fixed>); ?font= still works.
 initTheme()
 
-// The poster's wordmark: 2x, or 3x on a large poster. The container carries the accessible name,
+// The poster's wordmark: 3x in the wide poster's field (the frame at least 900 px, as in the CSS
+// container query), 2x on the plate under the picture. The container carries the accessible name,
 // the canvas is decoration. The pins and the tape that hold the poster: 2x on phones, 3x above.
 const wide = window.matchMedia('(min-width: 720px)')
 const posterFrame = document.querySelector<HTMLElement>('.poster__frame')
-const logoScale = (): number => (wide.matches && (posterFrame?.clientWidth ?? 0) >= 820 ? 3 : 2)
+const POSTER_FIELD_FROM = 900
+const logoScale = (): number => (wide.matches && (posterFrame?.clientWidth ?? 0) - 8 >= POSTER_FIELD_FROM ? 3 : 2)
 const logo = mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fixed', cssScale: logoScale() }) })
-// A large poster puts the tagline's plate right of the logo: tell the CSS how wide the logo is.
-const logoWidth = (): void => posterFrame?.style.setProperty('--logo-w', `${logo.choice.cssWidth}px`)
-new ResizeObserver(() => {
-  logo.fit()
-  logoWidth()
-}).observe(posterFrame ?? document.body)
-logoWidth()
+new ResizeObserver(() => logo.fit()).observe(posterFrame ?? document.body)
 for (const el of document.querySelectorAll<HTMLElement>('[data-poster-art]')) {
   mountGrid(el, el.dataset.posterArt === 'tape' ? TAPE : PIN, { mode: () => ({ kind: 'fixed', cssScale: wide.matches ? 3 : 2 }) })
 }

@@ -83,7 +83,18 @@ the cake, the duel, the board and the tally, the poster, the copy, and the check
 | M5 | The modes ("Somebody has to wear the cap.", one line, no "Coming" tags, new copy) | Done (heading and one line once; no status tags; "Play" link kept for a destination (fixture test); new copy; style guide specimens updated) |
 | M6 | The games ("Inside the pack", new order and copy, icons at two body lines, bordered status tags) | Done (new heading, order and copy; icons 3x at every width (phones were 2x; desktop already 3x, not enlarged again); statuses as bordered tags, "Playable here" a tag link to the cake) |
 | M7 | The ask ("What's the next cake?", one paragraph) | Done (heading and one paragraph, asked once, no control; page copy test: the brief's headings, no dashes, no match format) |
-| M9 | Verify, deploy and report | In progress (1123 unit tests, `check:dist` clean, image healthy, 112/112 browser checks against it; deploy and the public site next) |
+| M9 | Verify, deploy and report | Paused before the push: verified locally (1123 unit tests, `check:dist` clean, image healthy, 112/112 browser checks); the push was declined and the seventh brief came first. Deploy and the public site wait for explicit approval |
+
+## Second look (seventh brief)
+
+Kept local: no push and no deploy without explicit approval. The captures are shown first.
+
+| # | Item | Status |
+|---|------|--------|
+| L1 | The poster frame aligned with the mode cards; the first playable view protected | Done (panel margins on the frame; wide: a board-green field with the logo, tagline and status beside a new crop; 1366 x 768: poster 35 %, instruction ends at 715 px; 1920 x 1080: 34 %, 3x stage, instruction ends at 982 px; phone unchanged, instruction ends at 775 px) |
+| L2 | The opening duel as one scene (bubble anchored in the stage, the first brag, the tally with the result controls) | Open |
+| L3 | A used board (wiping in the margins, two or three motifs, no gap marks), Party copy, the invitation's room | Open |
+| L4 | Verify locally and show the captures | Open |
 
 ## Notes
 
