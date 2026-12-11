@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { MODES_FIXTURE } from './fixtures.ts'
 import { GAMES, GAME_STATUS_LABELS, type GameEntry } from './games.ts'
@@ -8,33 +9,37 @@ import { DEMO_ANCHOR, escapeHtml, modeDestination, renderGames, renderModes } fr
 const cards = (html: string): string[] => [...html.matchAll(/<li class="mode panel"[\s\S]*?<\/li>/g)].map((m) => m[0])
 
 describe('mode cards', () => {
-  it('ships Solo, Party and Stream, all "Coming", with no link or button', () => {
+  it('ships Solo, Party and Stream with no status tag, link or button of their own', () => {
     const html = renderModes(MODES)
     const list = cards(html)
     expect(MODES.map((m) => m.name)).toEqual(['Solo', 'Party', 'Stream'])
     expect(list).toHaveLength(3)
     for (const c of list) {
-      expect(c).toContain('<span class="tag">Coming</span>')
+      expect(c).not.toMatch(/Coming|class="tag"/)
       expect(c).not.toMatch(/<a\b|<button\b|href=/)
     }
   })
 
   it('ships the brief copy', () => {
     expect(MODES.map((m) => m.text)).toEqual([
-      'A free daily challenge. Just you and the Judge. No account.',
+      'One daily challenge. Just you and the Judge.',
       'Three to eight friends, one TV, everyone on their phone. Settle it on the big screen.',
-      "You against your own chat. They see your answer when everyone's locked theirs.",
+      'You play against your chat. Everyone sees who beat you.',
     ])
   })
 
-  it('turns a configured destination into a real link and leaves the others "Coming"', () => {
+  it('says once, above the cards, that the cake is playable and the full game is in the making', () => {
+    const page = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')
+    expect(page).toContain('<h2 class="section__heading section__heading--lead" id="modes-title">Somebody has to wear the cap.</h2>')
+    const line = 'The cake is playable now. The full game is in the making.'
+    expect(page.split(line)).toHaveLength(2)
+    expect(page.indexOf(line)).toBeLessThan(page.indexOf('<!-- landing:modes -->'))
+  })
+
+  it('turns a configured destination into a real "Play" link and gives the others none', () => {
     const [solo, party, stream] = cards(renderModes(MODES_FIXTURE))
     expect(party).toContain('<a class="btn mode__link" href="/party/">Play Party</a>')
-    expect(party).not.toContain('Coming')
-    for (const c of [solo, stream]) {
-      expect(c).toContain('Coming')
-      expect(c).not.toMatch(/<a\b|<button\b|href=/)
-    }
+    for (const c of [solo, stream]) expect(c).not.toMatch(/<a\b|<button\b|href=|Coming/)
   })
 
   it('never renders an empty link', () => {

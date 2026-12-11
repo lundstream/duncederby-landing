@@ -32,16 +32,18 @@ export function playLabel(mode: PlayMode): string {
   return `Play ${mode.name}`
 }
 
-/** The three mode cards: "Coming" as plain text, or a real link when a destination is set. */
+/**
+ * The three mode cards: the name and the line, and a real "Play <name>" link when a destination
+ * is set. A mode without one shows no status of its own: the section says once, above the cards,
+ * that the full game is in the making.
+ */
 export function renderModes(modes: readonly PlayMode[]): string {
   const ids = new Set<string>()
   const cards = modes.map((m) => {
     if (ids.has(m.id)) throw new Error(`Mode id "${m.id}" is used twice`)
     ids.add(m.id)
     const dest = modeDestination(m)
-    const action = dest
-      ? `<p class="mode__action"><a class="btn mode__link" href="${escapeHtml(dest)}">${escapeHtml(playLabel(m))}</a></p>`
-      : `<p class="mode__status"><span class="tag">Coming</span></p>`
+    const action = dest ? `<p class="mode__action"><a class="btn mode__link" href="${escapeHtml(dest)}">${escapeHtml(playLabel(m))}</a></p>` : ''
     return [
       `<li class="mode panel" data-mode="${escapeHtml(m.id)}">`,
       `<h3 class="mode__name">${escapeHtml(m.name)}</h3>`,

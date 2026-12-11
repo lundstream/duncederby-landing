@@ -95,11 +95,11 @@ function renderColors(theme: Theme): void {
 
 const SAMPLES: Record<string, string> = {
   display: 'Host vs Chat',
-  h1: 'Somebody has to wear the cap.',
-  h2: 'Try one: cut the cake in half.',
-  h3: 'Three ways to play',
-  lead: 'A pack of tiny games. Play solo, put your friends on the spot, or take on your own chat.',
-  body: 'A free daily challenge. Just you and the Judge. You cut 47/53.',
+  h1: 'Cut the cake in half.',
+  h2: 'Somebody has to wear the cap.',
+  h3: 'Inside the pack',
+  lead: 'The cake is playable now. The full game is in the making.',
+  body: 'One daily challenge. Just you and the Judge. You cut 47/53.',
   small: 'A Lundstream project. 0123456789',
 }
 

@@ -597,6 +597,20 @@ main,
   margin-bottom: calc(var(--u) * 8);
 }
 
+/* A heading with one line under it: the line takes the heading's gap. */
+.section__heading--lead {
+  margin-bottom: calc(var(--u) * 3);
+}
+
+.section__lead {
+  max-width: 30em;
+  margin-bottom: calc(var(--u) * 8);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--c-text-muted);
+  text-wrap: pretty;
+}
+
 /* A status that is not a control: muted text in a thin muted ring, no fill, no shadow. */
 .tag {
   display: inline-block;
@@ -659,8 +673,7 @@ main,
   text-wrap: pretty;
 }
 
-/* The status or the link sits at the bottom of every card, so the three line up. */
-.mode__status,
+/* A "Play" link sits at the bottom of its card, so the cards line up. */
 .mode__action {
   margin-top: auto;
   padding-top: calc(var(--u) * 2);

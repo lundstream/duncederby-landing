@@ -1,9 +1,11 @@
 /**
- * "Three ways to play": the landing page's mode cards. The one place to edit them.
+ * The landing page's mode cards (under "Somebody has to wear the cap."). The one place to edit
+ * them.
  *
- * A mode without a destination shows the status "Coming" (plain text, not a control). To open a
- * mode, set `destination` to where it is played: a path on this site ("/party/") or an https URL.
- * The card then shows a real link, "Play <name>". Anything else stops the build.
+ * A mode without a destination shows no status: the section says once that the full game is in
+ * the making. To open a mode, set `destination` to where it is played: a path on this site
+ * ("/party/") or an https URL. The card then shows a real link, "Play <name>". Anything else stops
+ * the build.
  */
 export interface PlayMode {
   /** Stable id, used in the HTML (data-mode). */
@@ -19,7 +21,7 @@ export const MODES: readonly PlayMode[] = [
   {
     id: 'solo',
     name: 'Solo',
-    text: 'A free daily challenge. Just you and the Judge. No account.',
+    text: 'One daily challenge. Just you and the Judge.',
     destination: null,
   },
   {
@@ -31,7 +33,7 @@ export const MODES: readonly PlayMode[] = [
   {
     id: 'stream',
     name: 'Stream',
-    text: "You against your own chat. They see your answer when everyone's locked theirs.",
+    text: 'You play against your chat. Everyone sees who beat you.',
     destination: null,
   },
 ]
