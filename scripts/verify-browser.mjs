@@ -160,6 +160,13 @@ for (const id of PALETTE_IDS) {
 /* ---------- 3. Landing page: the opening, the demo and its result ---------- */
 const stageInfo = `(() => { const host = document.getElementById('demo-stage'); const c = host.querySelector('canvas'); const r = c.getBoundingClientRect(); return { ...host.dataset, rect: { x: r.x, y: r.y, w: r.width, h: r.height }, scale: c.dataset.scale } })()`
 
+/** The one instruction next to the cake, per input (src/half-baked/demo.ts, INSTRUCTIONS). */
+const INSTRUCTION = {
+  touch: 'Drag to aim. Release to cut.',
+  mouse: 'Move to aim. Click to cut.',
+  keyboard: 'Arrow keys to aim. Enter to cut.',
+}
+
 /** Everything the result checks need: texts, the stage's data and boxes in viewport coordinates. */
 const resultInfo = `(() => {
   const q = (id) => document.getElementById(id)
@@ -177,6 +184,10 @@ const resultInfo = `(() => {
     detailVisible: q('demo-detail').checkVisibility(),
     outcomeShown: !q('demo-outcome').hidden,
     button: btn.textContent.trim(),
+    hint: q('demo-hint').textContent,
+    hintShown: q('demo-hint').checkVisibility(),
+    // Every shown text on the page that tells how to aim or cut.
+    instructions: [...document.querySelectorAll('main *')].filter((el) => el.children.length === 0 && el.checkVisibility() && /to aim|to cut\\b|drag|click|arrow keys|let go/i.test(el.textContent) && !/cut the cake in half/i.test(el.textContent)).length,
     buttonEnabled: !btn.disabled && btn.getAttribute('aria-disabled') !== 'true',
     active: document.activeElement && (document.activeElement.id || document.activeElement.className),
     scrollY: scrollY,
@@ -289,6 +300,9 @@ for (const size of SIZES) {
       if (c.name === 'ordinary') {
         check(`${label}: headline, whole cake and aiming line on the first screen, no scrolling`, firstScreen, `h1 ${fmt(before.box.h1)}, cake ${fmt(cake)}, knife to plate ${fmt(aim)}, viewport ${before.vh}`)
         if (!touch) check(`${label}: two columns, the text left of the cake`, before.box.h1.right <= before.box.stage.left && before.box.stage.top < before.box.h1.bottom, `h1 right ${Math.round(before.box.h1.right)}, stage left ${Math.round(before.box.stage.left)}`)
+        const want = touch ? INSTRUCTION.touch : INSTRUCTION.mouse
+        const nextToCake = before.box.hint && before.box.hint.top >= before.box.stage.bottom && before.box.hint.top - before.box.stage.bottom < 40
+        check(`${label}: exactly one instruction, next to the cake, for ${touch ? 'touch' : 'a mouse'}`, before.hint === want && before.hintShown && before.instructions === 1 && nextToCake, `"${before.hint}" ${fmt(before.box.hint)} under the stage at ${Math.round(before.box.stage.bottom)}, ${before.instructions} instruction(s) shown`)
       }
       if (touch) await page.screenshot(path.join(outDir, `landing-360-${c.name.replace(' ', '-')}-before.png`))
       await page.evaluate(RECORD)
@@ -388,15 +402,19 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: false }, async (page) 
   await page.goto(`${base}/?cake=4242`)
   await page.evaluate('document.fonts.ready.then(() => true)')
   await sleep(400)
+  const hintText = `document.getElementById('demo-hint').textContent`
   // Tab to the skip link, follow it, Tab to the stage.
   await page.key('Tab')
   const first = await page.evaluate('document.activeElement.textContent.trim()')
+  const unfocused = await page.evaluate(hintText)
   await page.key('Enter')
   await sleep(200)
   await page.key('Tab')
   const onStage = await page.evaluate(`document.activeElement && document.activeElement.classList.contains('half-baked__canvas')`)
   const role = await page.evaluate(`document.activeElement.getAttribute('role') + ' / ' + document.activeElement.getAttribute('aria-label')`)
   check('keyboard: Tab, Enter on "Skip to the cake", Tab reaches the stage', onStage, `first stop "${first}", then ${role}`)
+  const focused = await page.evaluate(hintText)
+  check('keyboard: the keyboard instruction shows only while the stage has keyboard focus', unfocused === INSTRUCTION.mouse && focused === INSTRUCTION.keyboard, `before "${unfocused}", on the stage "${focused}"`)
   const before = +(await page.evaluate(`document.getElementById('demo-stage').dataset.cut`))
   for (let i = 0; i < 4; i++) await page.key('ArrowRight')
   await page.key('ArrowLeft')

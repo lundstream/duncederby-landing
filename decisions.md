@@ -141,6 +141,11 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **Exact cuts also get "How it's scored" ("Both halves: 2400 pixels.").** The control stays in the same place for every result; the brief only says what an ordinary and a near-miss cut put there.
 - **Screen readers get one live update when the cut is made: the result in one sentence, then the reaction line.** The visible result waits for the scale, which a screen reader user cannot watch; the reaction is the joke, so it belongs in the same update rather than a second one.
 - **The result reserves the height of a display-size split, a two-line reaction, the button and the disclosure.** At 1366 x 768 the stage stays at 3x and at 1920 x 1080 at 4x with that reservation.
+- **The instruction moved from the text column to right under the stage on wide screens too, in the same cell as the result.** "Next to the cake" means where the eye is when aiming, and sharing the cell keeps the stage at 3x and 4x.
+- **Touch or mouse is chosen by the last pointer used; before any input, `(pointer: coarse)` means touch.** A laptop with a touch screen gets the text for what the visitor is actually doing.
+- **The keyboard instruction shows on keyboard focus (`:focus-visible`) or once an arrow key is used, and goes away when the stage loses focus or a pointer presses it.** Clicking the stage also focuses it, and a mouse user should not be told about arrow keys.
+- **The instruction is written by the demo, not the HTML.** The cake itself needs script, and a static text would show the wrong instruction on phones until the script runs.
+- **The instruction is body size in `text`, no longer small and muted.** It is the only instruction and it says how to play.
 
 ## Verification
 

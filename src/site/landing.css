@@ -122,6 +122,26 @@
     align-items: flex-start;
   }
 
+  /* The instruction and the result share the cell under the stage, as on phones. */
+  .opening__demo {
+    display: grid;
+    grid-template-areas:
+      'stage'
+      'below';
+    justify-items: center;
+    row-gap: calc(var(--u) * 6);
+  }
+
+  .demo__stage {
+    grid-area: stage;
+  }
+
+  .demo__hint,
+  .demo__result {
+    grid-area: below;
+    align-self: start;
+  }
+
   .hero__logo {
     justify-content: flex-start;
   }
@@ -159,10 +179,10 @@
   cursor: default;
 }
 
+/* The one instruction, next to the cake (written by the demo for the input in use). */
 .demo__hint {
   max-width: 34em;
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  color: var(--c-text);
 }
 
 .demo__result {

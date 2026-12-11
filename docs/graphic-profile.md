@@ -433,6 +433,11 @@ of them.
   fingertip the line is drawn wider with light edges, so the finger does not hide it. A vertical
   swipe scrolls the page and cancels the aim. Mouse: move, click. Keyboard: the stage is a slider;
   arrows move one column (Shift: five), Home and End jump to the edges, Enter or Space cuts.
+- Exactly one instruction, right under the stage, for the input in use (`INSTRUCTIONS` in
+  `src/half-baked/demo.ts`): "Drag to aim. Release to cut." for touch, "Move to aim. Click to
+  cut." for a mouse, and "Arrow keys to aim. Enter to cut." only while the stage has keyboard focus.
+  Before any input a coarse pointer means touch; after that the last pointer used decides. The
+  instruction is the stage's accessible description, and the result takes its place after a cut.
 
 ### Judging the cut
 

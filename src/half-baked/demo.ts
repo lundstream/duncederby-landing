@@ -8,7 +8,9 @@
  * - Mouse: move to aim, click to cut.
  * - Keyboard: the stage is a slider. Arrow keys move one column (Shift: five), Home/End jump to the
  *   edges, Enter or Space cuts.
- * The cut always sits on a column boundary.
+ * The cut always sits on a column boundary. One instruction is shown for the input in use
+ * (INSTRUCTIONS): touch or mouse by the last pointer used, the keyboard one only while the stage
+ * has keyboard focus.
  *
  * Reveal: knife, the halves separate, travel to the pans, the scale tips one fixed step at a time,
  * a beat with the tipped scale alone (the scale tells the joke first), then the split, the reaction
@@ -75,6 +77,18 @@ export interface DemoOptions {
 
 type State = 'aim' | 'reveal' | 'done'
 
+/**
+ * The one instruction next to the cake, for the input in use. The keyboard one shows only while
+ * the stage has keyboard focus; otherwise the last pointer used (at first: a coarse pointer means
+ * touch) decides.
+ */
+export const INSTRUCTIONS = {
+  touch: 'Drag to aim. Release to cut.',
+  mouse: 'Move to aim. Click to cut.',
+  keyboard: 'Arrow keys to aim. Enter to cut.',
+} as const
+type InputKind = keyof typeof INSTRUCTIONS
+
 /** How far each piece slides away from the cut before travelling to its pan. */
 const SEPARATION = 5
 
@@ -99,6 +113,8 @@ export class HalfBakedDemo {
   private reduced = false
   private raf = 0
   private focusAfterReveal = false
+  private pointerKind: 'touch' | 'mouse' = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
+  private keyboardFocus = false
 
   constructor(el: DemoElements, options: DemoOptions = {}) {
     this.el = el
@@ -121,6 +137,15 @@ export class HalfBakedDemo {
     c.addEventListener('pointerup', (e) => this.onPointerUp(e))
     c.addEventListener('pointercancel', (e) => this.onPointerCancel(e))
     c.addEventListener('contextmenu', (e) => e.preventDefault())
+    // Keyboard focus (focus-visible) swaps in the keyboard instruction; a pointer focus does not.
+    c.addEventListener('focus', () => {
+      this.keyboardFocus = c.matches(':focus-visible')
+      this.syncHint()
+    })
+    c.addEventListener('blur', () => {
+      this.keyboardFocus = false
+      this.syncHint()
+    })
     this.stage.overlay = (ctx, choice) => {
       if (this.state === 'aim' || (this.state === 'reveal' && this.elapsed() < TIMING.knife && !this.reduced)) {
         drawCutLine(ctx, this.prepared, this.cut, choice.deviceScale, currentPalette())
@@ -138,7 +163,23 @@ export class HalfBakedDemo {
     const host = el.stageHost
     host.dataset.stageWidth = String(this.layout.width)
     host.dataset.stageHeight = String(this.layout.height)
+    this.syncHint()
     this.newCake(options.seed)
+  }
+
+  /** Shows the one instruction that fits the input in use. */
+  private syncHint(): void {
+    const kind: InputKind = this.keyboardFocus ? 'keyboard' : this.pointerKind
+    if (this.el.hint.dataset.input === kind) return
+    this.el.hint.textContent = INSTRUCTIONS[kind]
+    this.el.hint.dataset.input = kind
+  }
+
+  /** The last pointer used decides between touch and mouse; pressing with it ends keyboard help. */
+  private usePointer(e: PointerEvent): void {
+    this.pointerKind = e.pointerType === 'mouse' ? 'mouse' : 'touch'
+    if (e.type === 'pointerdown') this.keyboardFocus = false
+    this.syncHint()
   }
 
   /** Starts a new round with a new (or given) cake. */
@@ -224,10 +265,16 @@ export class HalfBakedDemo {
       default:
         handled = false
     }
-    if (handled) e.preventDefault()
+    if (!handled) return
+    e.preventDefault()
+    if (!this.keyboardFocus) {
+      this.keyboardFocus = true
+      this.syncHint()
+    }
   }
 
   private onPointerDown(e: PointerEvent): void {
+    this.usePointer(e)
     if (this.state !== 'aim') return
     const { cut, y } = this.cutFromClient(e.clientX, e.clientY)
     if (e.pointerType === 'mouse') {
@@ -242,6 +289,7 @@ export class HalfBakedDemo {
   }
 
   private onPointerMove(e: PointerEvent): void {
+    this.usePointer(e)
     if (this.state !== 'aim') return
     const { cut, y } = this.cutFromClient(e.clientX, e.clientY)
     if (e.pointerType === 'mouse') {
