@@ -82,7 +82,7 @@ the cake, the duel, the board and the tally, the poster, the copy, and the check
 | M1 | The cover as a poster at the top (crops, frame, logo and plate, first screen on a phone, budget, fallback) | Done (`npm run poster:import`: desktop and phone crops, AVIF and JPEG, metadata stripped, manifest with hashes; pixel frame, pins and tape; logo on the board, tagline and status on a plate; phone first screen holds the poster, headline, cake, knife and instruction; 1366 x 768 keeps the result on screen, 1920 x 1080 a 3x stage; `check:dist` exempts only the poster's committed bytes) |
 | M5 | The modes ("Somebody has to wear the cap.", one line, no "Coming" tags, new copy) | Done (heading and one line once; no status tags; "Play" link kept for a destination (fixture test); new copy; style guide specimens updated) |
 | M6 | The games ("Inside the pack", new order and copy, icons at two body lines, bordered status tags) | Done (new heading, order and copy; icons 3x at every width (phones were 2x; desktop already 3x, not enlarged again); statuses as bordered tags, "Playable here" a tag link to the cake) |
-| M7 | The ask ("What's the next cake?", one paragraph) | Open |
+| M7 | The ask ("What's the next cake?", one paragraph) | Done (heading and one paragraph, asked once, no control; page copy test: the brief's headings, no dashes, no match format) |
 | M9 | Verify, deploy and report | Open |
 
 ## Notes

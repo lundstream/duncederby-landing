@@ -749,7 +749,7 @@ main,
   }
 }
 
-/* "Got an idea for one?": two lines of ordinary copy, not a button or a link. */
+/* "What's the next cake?": one paragraph of ordinary copy, not a button, a link or a form. */
 .invite {
   padding-bottom: calc(var(--u) * 8);
 }
@@ -760,8 +760,4 @@ main,
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   text-wrap: pretty;
-}
-
-.invite__line + .invite__line {
-  margin-top: calc(var(--u) * 4);
 }
