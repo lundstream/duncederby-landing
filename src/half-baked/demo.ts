@@ -11,9 +11,12 @@
  * The cut always sits on a column boundary.
  *
  * Reveal: knife, the halves separate, travel to the pans, the scale tips one fixed step at a time,
- * then the result. On a shared layout (DEMO_LAYOUT) the scale takes the plate's place when the
- * pieces leave it. Under prefers-reduced-motion the end state is shown directly. Every number, the
- * tilt and the reaction come from judgeCut (scoring.ts). The page is never scrolled from here.
+ * a beat with the tipped scale alone (the scale tells the joke first), then the split, the reaction
+ * and "One more cake" together. On a shared layout (DEMO_LAYOUT) the scale takes the plate's place
+ * when the pieces leave it. Screen readers get the whole result in one live update when the cut is
+ * made. Under prefers-reduced-motion the end state and the result are shown directly. Every
+ * number, the tilt and the reaction come from judgeCut (scoring.ts). The page is never scrolled
+ * from here.
  */
 import { easing, prefersReducedMotion, progress, TIMING, tweenPx } from '../profile/motion.ts'
 import { PixelStage } from '../profile/pixel-stage.ts'
@@ -21,7 +24,7 @@ import { currentPalette, onThemeChange } from '../profile/theme.ts'
 import { drawGrid } from '../profile/sprites/bank.ts'
 import { generateCake } from './cake.ts'
 import { reactionLine } from './lines.ts'
-import { describeCut, type CutResult } from './scoring.ts'
+import { resultSentence, scoringDetail, splitParts, type CutResult } from './scoring.ts'
 import {
   DEMO_LAYOUT,
   drawCutLine,
@@ -46,11 +49,19 @@ import {
 export interface DemoElements {
   /** Element the stage canvas is put in. */
   stageHost: HTMLElement
-  /** Polite live region: the result sentence. */
+  /** Polite live region, visually hidden: the whole result, announced once when the cut is made. */
   status: HTMLElement
-  /** The reaction line. */
+  /** The visible result, hidden until the scale has told the joke. */
+  outcome: HTMLElement
+  /** The split, large: "33 / 67", "Almost 50/50 · right heavier" or "Perfect 50/50". */
+  split: HTMLElement
+  /** The reaction line, directly under the split. */
   reaction: HTMLElement
+  /** "One more cake". */
   newCake: HTMLButtonElement
+  /** The "How it's scored" disclosure and its text. */
+  how: HTMLDetailsElement
+  detail: HTMLElement
   /** Instructions, referenced by aria-describedby. */
   hint: HTMLElement
 }
@@ -141,8 +152,12 @@ export class HalfBakedDemo {
     this.activePointer = null
     this.mousePressed = false
     this.el.status.textContent = ''
+    this.el.outcome.hidden = true
+    this.el.outcome.removeAttribute('data-kind')
+    this.el.split.textContent = ''
     this.el.reaction.textContent = ''
-    this.el.newCake.hidden = true
+    this.el.detail.textContent = ''
+    this.el.how.open = false
     this.el.hint.hidden = false
     const host = this.el.stageHost
     const p = this.prepared
@@ -154,7 +169,7 @@ export class HalfBakedDemo {
     // Rows the aiming scene covers: from the parked knife's tip to the bottom of the plate.
     host.dataset.aimTop = String(knifeRestY(p))
     host.dataset.aimBottom = String(p.plateAt.y + p.plate.height)
-    for (const key of ['left', 'right', 'tilt', 'revealTop', 'revealBottom']) delete host.dataset[key]
+    for (const key of ['left', 'right', 'tilt', 'drawnTilt', 'revealTop', 'revealBottom']) delete host.dataset[key]
     this.syncAria()
     this.draw()
   }
@@ -295,6 +310,8 @@ export class HalfBakedDemo {
     host.dataset.tilt = String(r.tilt)
     host.dataset.revealTop = String(rows.top)
     host.dataset.revealBottom = String(rows.bottom)
+    // Screen readers get the whole result at once, in one update, when the cut is made.
+    this.el.status.textContent = `${resultSentence(r)} ${reactionLine(r, this.prepared.seed)}`
     this.loop()
   }
 
@@ -302,14 +319,18 @@ export class HalfBakedDemo {
     return performance.now() - this.revealStart
   }
 
-  /** Durations of the reveal phases; all zero under reduced motion except the hold. */
-  private phases(result: CutResult): { knife: number; separate: number; travel: number; tilt: number; total: number } {
-    if (this.reduced) return { knife: 0, separate: 0, travel: 0, tilt: 0, total: 0 }
+  /**
+   * Durations of the reveal phases. The beat is the tipped scale alone, before any number
+   * appears. Under reduced motion everything is zero: the end state and the result at once.
+   */
+  private phases(result: CutResult): { knife: number; separate: number; travel: number; tilt: number; beat: number; total: number } {
+    if (this.reduced) return { knife: 0, separate: 0, travel: 0, tilt: 0, beat: 0, total: 0 }
     const knife = TIMING.knife
     const separate = TIMING.separate
     const travel = TIMING.travel
     const tilt = Math.abs(result.tilt) * TIMING.tiltStep
-    return { knife, separate, travel, tilt, total: knife + separate + travel + tilt }
+    const beat = TIMING.beat
+    return { knife, separate, travel, tilt, beat, total: knife + separate + travel + tilt + beat }
   }
 
   private loop(): void {
@@ -317,10 +338,7 @@ export class HalfBakedDemo {
     const tick = (): void => {
       this.draw()
       if (this.state !== 'reveal' || !this.cutData) return
-      const ph = this.phases(this.cutData.result)
-      const t = this.elapsed()
-      if (t >= ph.total && !this.el.status.textContent) this.announce()
-      if (t >= ph.total + TIMING.hold) {
+      if (this.elapsed() >= this.phases(this.cutData.result).total) {
         this.finish()
         return
       }
@@ -329,18 +347,22 @@ export class HalfBakedDemo {
     this.raf = requestAnimationFrame(tick)
   }
 
-  private announce(): void {
+  /** The scale has told the joke: now the numbers, the reaction and "One more cake", together. */
+  private finish(): void {
     if (!this.cutData) return
     const r = this.cutData.result
-    this.el.status.textContent = `${describeCut(r)} Left half: ${r.left} pixels. Right half: ${r.right} pixels.`
-    this.el.reaction.textContent = reactionLine(r, this.prepared.seed)
-  }
-
-  private finish(): void {
     this.state = 'done'
     this.el.stageHost.dataset.state = 'done'
     this.stage.canvas.removeAttribute('aria-disabled')
-    this.el.newCake.hidden = false
+    // "Almost 50/50 · right heavier": the parts are spans, so a narrow layout can stack them.
+    const parts = splitParts(r)
+    const span = (className: string, text: string): HTMLSpanElement => Object.assign(document.createElement('span'), { className, textContent: text })
+    this.el.split.replaceChildren(span('result__split-main', parts.main))
+    if (parts.side) this.el.split.append(span('result__split-sep', ' · '), span('result__split-side', parts.side))
+    this.el.reaction.textContent = reactionLine(r, this.prepared.seed)
+    this.el.detail.textContent = scoringDetail(r)
+    this.el.outcome.dataset.kind = r.exact ? 'exact' : r.almost ? 'almost' : 'split'
+    this.el.outcome.hidden = false
     if (this.focusAfterReveal && document.activeElement === this.stage.canvas) {
       // Never scroll from here: the layout keeps the result next to the stage.
       this.el.newCake.focus({ preventScroll: true })
@@ -383,6 +405,7 @@ export class HalfBakedDemo {
     const onPlate = tTravel <= 0
     if (!layout.shared || onPlate) drawPlate(ctx, p, palette, false)
     if (!layout.shared || !onPlate) drawScale(ctx, layout, tilt, palette)
+    this.el.stageHost.dataset.drawnTilt = String(tilt)
 
     if (tSep <= 0) {
       // The knife slashes down through the whole cake along the cut.

@@ -46,8 +46,12 @@ new HalfBakedDemo(
   {
     stageHost,
     status: $('demo-status'),
+    outcome: $('demo-outcome'),
+    split: $('demo-split'),
     reaction: $('demo-reaction'),
     newCake: $<HTMLButtonElement>('new-cake'),
+    how: $<HTMLDetailsElement>('demo-how'),
+    detail: $('demo-detail'),
     hint: $('demo-hint'),
   },
   {

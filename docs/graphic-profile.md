@@ -437,15 +437,27 @@ of them.
 ### Judging the cut
 
 `judgeCut(left, right)` in `src/half-baked/scoring.ts` is the only place a cut is judged. The
-numbers, the tilt and the reaction line all come from it.
+numbers, the tilt and the reaction line all come from it, and so do the texts below
+(`splitLabel`, `scoringDetail`, `resultSentence`).
 
-| Pixel counts | Shown | Scale | Band |
-|--------------|-------|-------|------|
-| Exactly equal | "Perfect 50/50", "Both halves are exactly equal." | Level | great (perfect lines) |
-| Unequal, rounds to 50/50 | "Almost 50/50", names the heavier half | 1 step toward the heavier half | great |
-| 49/51 to 48/52 | "49/51", names the heavier half | 1 step | great (49/51) or average (48/52) |
-| 47/53 to 40/60 | the numbers, names the heavier half | 2 steps | average |
-| Beyond 40/60 | the numbers, names the heavier half | 3 steps | terrible |
+| Pixel counts | Shown large next to the scale | Behind "How it's scored" | Scale | Band |
+|--------------|-------------------------------|--------------------------|-------|------|
+| Exactly equal | "Perfect 50/50" | "Both halves: 2400 pixels." | Level | great (perfect lines) |
+| Unequal, rounds to 50/50 | "Almost 50/50 · right heavier" | the raw counts | 1 step toward the heavier half | great |
+| 49/51 to 48/52 | "49 / 51" | the heavier half, the raw counts | 1 step | great (49/51) or average (48/52) |
+| 47/53 to 40/60 | the numbers, "47 / 53" | the heavier half, the raw counts | 2 steps | average |
+| Beyond 40/60 | the numbers, "33 / 67" | the heavier half, the raw counts | 3 steps | terrible |
+
+- The split is the largest text of the result; "Almost 50/50 · right heavier" and "Perfect 50/50"
+  are one type step smaller, because they are words. On phones "right heavier" goes on its own
+  line instead of the dot.
+- The reaction line sits directly under the split, in `text`, one step below it: it is the joke,
+  not a footnote.
+- "One more cake" is the primary button. "How it's scored" is a small disclosure under it, closed
+  at first.
+- Screen readers get the whole result in one live update when the cut is made: one sentence
+  ("You cut 33/67, the right half is heavier: 3176 pixels against 1487.") followed by the reaction
+  line.
 
 - Percentages are whole numbers that always sum to 100 (left share rounded half to even, which is
   symmetric).
@@ -457,9 +469,12 @@ numbers, the tilt and the reaction line all come from it.
 ### The reveal
 
 Knife (240 ms), the halves separate (260 ms), they travel to the pans (560 ms), the scale tips one
-step per 150 ms, the result appears, a 1.1 s hold, then "New cake". With reduced motion the pieces
-are on the pans and the scale at its final step at once.
+step per 150 ms, then a beat (500 ms) with the tipped scale alone, then the split, the reaction and
+"One more cake" appear together. With reduced motion the pieces are on the pans, the scale at its
+final step and the result shown at once.
 
+- The scale tells the joke first: the heavier piece sinks and the lighter one rises before any
+  number appears, so the visitor understands the result before reading it.
 - Each piece is trimmed to its own rows, so its lowest row rests on its pan; nothing floats.
 - On the demo stage the plate and the scale share one space: the plate is there while aiming and
   cutting, and the scale takes its place when the pieces leave the plate. The result therefore

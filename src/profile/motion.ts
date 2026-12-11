@@ -42,6 +42,8 @@ export const TIMING = {
   separate: 260,
   travel: 560,
   tiltStep: 150,
+  /** The tipped scale alone, before any number appears: the scale tells the joke first. */
+  beat: 500,
   hold: 1100,
   capDrop: 520,
   stampDelay: 300,

@@ -133,6 +133,14 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **New contrast rules for the cake: `icing` against `cake-shade` 3:1, `danger` against `icing` 2.5:1, and OKLab distances for pairs that differ in hue more than in lightness (`piping`/`icing` 0.08, `cake`/`icing` 0.15, `danger`/`cake` 0.14).** Piping on icing is nearly the same lightness in every palette (contrast 1.01 to 1.30); the blobs are told apart by hue and by their shaded side, so a lightness rule would fail for the wrong reason.
 - **The reference image and the sound sketches in `docs/reference/` are ignored by Git and Docker, and `check:dist` fails on any file type the site does not ship or any path with "reference" in it.** The repository is public and the reference is not ours to publish; the cake is generated in code and nothing traces it.
 - **The style guide's cake sheet shows each cake on its plate and, next to it, its two pieces at the best cut.** The cut face is part of the look, so the sheet has to show it.
+- **A 500 ms beat with the tipped scale alone before any number appears.** Long enough to see which side sank, short enough that the numbers do not feel withheld; under reduced motion the result is shown at once.
+- **The split, the reaction and "One more cake" appear together, with no hold before the button.** The button appears where the instruction was, never under the finger on the stage, and a visitor who has read the joke should not wait to play again.
+- **The split uses the display step, "Almost 50/50 · right heavier" and "Perfect 50/50" the h1 step, the reaction line the h3 step in `text`.** Numbers are short and can be the largest thing; the word labels must still fit one line in a 540 px column at 1366 x 768; the reaction is the joke, so it is full color, not muted.
+- **On phones "right heavier" goes on its own line instead of the dot.** At h1 the label does not fit 328 px, and breaking inside "right heavier" read as two unrelated words; the text is unchanged for screen readers and copy.
+- **"How it's scored" is a native `<details>` disclosure, closed at first, under "One more cake".** No script, keyboard and screen readers handle it, and it does not compete with the button.
+- **Exact cuts also get "How it's scored" ("Both halves: 2400 pixels.").** The control stays in the same place for every result; the brief only says what an ordinary and a near-miss cut put there.
+- **Screen readers get one live update when the cut is made: the result in one sentence, then the reaction line.** The visible result waits for the scale, which a screen reader user cannot watch; the reaction is the joke, so it belongs in the same update rather than a second one.
+- **The result reserves the height of a display-size split, a two-line reaction, the button and the disclosure.** At 1366 x 768 the stage stays at 3x and at 1920 x 1080 at 4x with that reservation.
 
 ## Verification
 

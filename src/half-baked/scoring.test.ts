@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LINES, reactionLine } from './lines.ts'
-import { MAX_TILT, describeCut, judgeCut, leftPercent, tiltStep } from './scoring.ts'
+import { MAX_TILT, describeCut, judgeCut, leftPercent, resultSentence, scoringDetail, splitLabel, tiltStep } from './scoring.ts'
 
 describe('judgeCut', () => {
   it('calls exactly equal halves a perfect 50/50 with a level scale', () => {
@@ -69,6 +69,47 @@ describe('judgeCut', () => {
         if (r.leftPct === 50) expect(r.headline).toBe('Almost 50/50')
       }
       if (r.headline.startsWith('Perfect')) expect(r.left).toBe(r.right)
+    }
+  })
+})
+
+describe('result texts', () => {
+  it('shows an ordinary split as two numbers, with the heavier side and the counts behind "How it\'s scored"', () => {
+    const r = judgeCut(1487, 3176)
+    expect(splitLabel(r)).toBe('32 / 68')
+    expect(scoringDetail(r)).toBe('The right half is heavier. Left half: 1487 pixels. Right half: 3176 pixels.')
+    expect(resultSentence(r)).toBe('You cut 32/68, the right half is heavier: 3176 pixels against 1487.')
+  })
+
+  it('names the heavier side next to "Almost 50/50" and keeps only the counts behind "How it\'s scored"', () => {
+    expect(splitLabel(judgeCut(499, 501))).toBe('Almost 50/50 · right heavier')
+    expect(splitLabel(judgeCut(501, 499))).toBe('Almost 50/50 · left heavier')
+    expect(scoringDetail(judgeCut(499, 501))).toBe('Left half: 499 pixels. Right half: 501 pixels.')
+    expect(resultSentence(judgeCut(501, 499))).toBe('You cut almost 50/50, the left half is heavier: 501 pixels against 499.')
+  })
+
+  it('calls only exactly equal halves "Perfect 50/50"', () => {
+    const r = judgeCut(2400, 2400)
+    expect(splitLabel(r)).toBe('Perfect 50/50')
+    expect(scoringDetail(r)).toBe('Both halves: 2400 pixels.')
+    expect(resultSentence(r)).toBe('You cut a perfect 50/50: both halves have 2400 pixels.')
+    for (let left = 0; left <= 300; left++) {
+      const res = judgeCut(left, 300 - left)
+      expect(splitLabel(res).startsWith('Perfect')).toBe(res.exact)
+      // The split label never contradicts the tilt: it names the heavier side or shows its larger number.
+      if (res.almost) expect(splitLabel(res)).toContain(`${res.heavier} heavier`)
+    }
+  })
+
+  it('reads each result as one sentence', () => {
+    for (const [l, r] of [
+      [1487, 3176],
+      [499, 501],
+      [2400, 2400],
+    ] as const) {
+      const s = resultSentence(judgeCut(l, r))
+      expect(s.match(/[.!?]/g)?.length).toBe(1)
+      expect(s.endsWith('.')).toBe(true)
     }
   })
 })

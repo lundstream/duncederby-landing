@@ -89,6 +89,44 @@ export function judgeCut(left: number, right: number): CutResult {
   return { left, right, total, leftPct, rightPct, exact, almost, heavier, tilt, band, headline, verdict }
 }
 
+/**
+ * What is shown large next to the scale: "33 / 67", "Almost 50/50 · right heavier" or
+ * "Perfect 50/50". An unequal split that rounds to 50/50 always names its heavier side here.
+ */
+export function splitLabel(result: CutResult): string {
+  const { main, side } = splitParts(result)
+  return side ? `${main} · ${side}` : main
+}
+
+/** The split label in its two parts, so a narrow layout can put the heavier side on its own line. */
+export function splitParts(result: CutResult): { main: string; side: string | null } {
+  if (result.exact) return { main: 'Perfect 50/50', side: null }
+  if (result.almost) return { main: 'Almost 50/50', side: `${result.heavier} heavier` }
+  return { main: `${result.leftPct} / ${result.rightPct}`, side: null }
+}
+
+/**
+ * The text behind "How it's scored": the raw pixel counts, and the heavier side when the split
+ * label does not already name it.
+ */
+export function scoringDetail(result: CutResult): string {
+  if (result.exact) return `Both halves: ${result.left} pixels.`
+  const counts = `Left half: ${result.left} pixels. Right half: ${result.right} pixels.`
+  return result.almost ? counts : `${result.verdict} ${counts}`
+}
+
+/**
+ * The whole result as one sentence, for screen readers, e.g. "You cut 33/67, the right half is
+ * heavier: 3176 pixels against 1487."
+ */
+export function resultSentence(result: CutResult, who = 'You'): string {
+  if (result.exact) return `${who} cut a perfect 50/50: both halves have ${result.left} pixels.`
+  const heavy = Math.max(result.left, result.right)
+  const light = Math.min(result.left, result.right)
+  const split = result.almost ? 'almost 50/50' : `${result.leftPct}/${result.rightPct}`
+  return `${who} cut ${split}, the ${result.heavier} half is heavier: ${heavy} pixels against ${light}.`
+}
+
 /** The sentence a player reads about their own cut, e.g. "You cut 47/53. The right half is heavier." */
 export function describeCut(result: CutResult, who = 'You'): string {
   if (result.exact) return `${who} cut a perfect 50/50. Both halves are exactly equal.`

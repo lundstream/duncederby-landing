@@ -11,9 +11,13 @@
  * 2. Palettes: for each of the three palettes, every pixel of every canvas is a color of that
  *    palette, and a screenshot with all text made transparent (so the browser's text
  *    anti-aliasing is excluded) contains only that palette's colors.
- * 3. Landing page at 360 x 800 with touch: the cake is on screen, the cut follows the finger and
- *    can be adjusted before release, release cuts, and the result names the heavier side in
- *    agreement with the scale. Then the same with the keyboard only.
+ * 3. Landing page at 360 x 800 (touch), 1366 x 768 and 1920 x 1080 (mouse), each with an
+ *    ordinary cut, an unequal cut that rounds to 50/50 and an exact one: from the top of the page
+ *    and without scrolling, the headline, the whole cake and the aiming line are on screen before
+ *    the cut, and the scale, the split, the reaction and an enabled "One more cake" after it; the
+ *    split, the tilt and the counts agree; the scale reaches its final step before any number
+ *    appears. Reduced motion shows the result at once. Touch follows the finger until release;
+ *    the keyboard reaches, aims, cuts and starts one more cake.
  * 4. Host loses: normal motion (cap above the head, then on it, then the stamp) and reduced motion
  *    (end state at once).
  * 5. Capture view: exactly 1280 x 720 CSS px at 4x, palette-only pixels.
@@ -153,30 +157,197 @@ for (const id of PALETTE_IDS) {
   }
 }
 
-/* ---------- 3. Landing page at 360 x 800: touch, then keyboard ---------- */
+/* ---------- 3. Landing page: the opening, the demo and its result ---------- */
 const stageInfo = `(() => { const host = document.getElementById('demo-stage'); const c = host.querySelector('canvas'); const r = c.getBoundingClientRect(); return { ...host.dataset, rect: { x: r.x, y: r.y, w: r.width, h: r.height }, scale: c.dataset.scale } })()`
-const resultInfo = `(() => ({ ...document.getElementById('demo-stage').dataset, status: document.getElementById('demo-status').textContent, reaction: document.getElementById('demo-reaction').textContent, newCake: !document.getElementById('new-cake').hidden, active: document.activeElement && (document.activeElement.id || document.activeElement.className) }))()`
 
+/** Everything the result checks need: texts, the stage's data and boxes in viewport coordinates. */
+const resultInfo = `(() => {
+  const q = (id) => document.getElementById(id)
+  const box = (el) => { const b = el.getBoundingClientRect(); return b.width || b.height ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right } : null }
+  const host = q('demo-stage')
+  const btn = q('new-cake')
+  return {
+    ...host.dataset,
+    status: q('demo-status').textContent,
+    split: q('demo-split').textContent,
+    kind: q('demo-outcome').dataset.kind,
+    reaction: q('demo-reaction').textContent,
+    detail: q('demo-detail').textContent,
+    howOpen: q('demo-how').open,
+    detailVisible: q('demo-detail').checkVisibility(),
+    outcomeShown: !q('demo-outcome').hidden,
+    button: btn.textContent.trim(),
+    buttonEnabled: !btn.disabled && btn.getAttribute('aria-disabled') !== 'true',
+    active: document.activeElement && (document.activeElement.id || document.activeElement.className),
+    scrollY: scrollY,
+    vw: innerWidth,
+    vh: innerHeight,
+    box: {
+      stage: box(host.querySelector('canvas')),
+      h1: box(document.querySelector('h1')),
+      hint: box(q('demo-hint')),
+      split: box(q('demo-split')),
+      reaction: box(q('demo-reaction')),
+      button: box(btn),
+      how: box(q('demo-how')),
+      detail: box(q('demo-detail')),
+    },
+  }
+})()`
+
+/** Rows of the stage (virtual pixels) in viewport coordinates. */
+const rowsOnScreen = (r, top, bottom) => {
+  const k = (r.box.stage.bottom - r.box.stage.top) / +r.stageHeight
+  return { top: r.box.stage.top + top * k, bottom: r.box.stage.top + bottom * k }
+}
+const inView = (b, r) => !!b && b.top >= -0.5 && b.bottom <= r.vh + 0.5 && b.left >= -0.5 && b.right <= r.vw + 0.5
+const fmt = (b) => (b ? `${Math.round(b.top)}-${Math.round(b.bottom)}` : 'hidden')
+
+/** The split, the scale, the reaction and "How it's scored" all tell the same story. */
 function agrees(r) {
   const left = +r.left
   const right = +r.right
   const tilt = +r.tilt
-  if (left === right) return tilt === 0 && /perfect 50\/50/i.test(r.status)
+  if (left === right) return r.kind === 'exact' && tilt === 0 && r.split === 'Perfect 50/50' && /perfect 50\/50/i.test(r.status) && r.detail === `Both halves: ${left} pixels.`
   const heavier = left > right ? 'left' : 'right'
-  return Math.sign(tilt) === (heavier === 'left' ? -1 : 1) && r.status.includes(`The ${heavier} half is heavier`)
+  if (Math.sign(tilt) !== (heavier === 'left' ? -1 : 1) || !r.status.includes(`the ${heavier} half is heavier`)) return false
+  const counts = `Left half: ${left} pixels. Right half: ${right} pixels.`
+  if (r.kind === 'almost') return Math.abs(tilt) === 1 && r.split === `Almost 50/50 · ${heavier} heavier` && r.detail === counts
+  const [l, rr] = r.split.split(' / ').map(Number)
+  return r.kind === 'split' && l + rr === 100 && (heavier === 'left' ? l > rr : rr > l) && r.detail === `The ${heavier} half is heavier. ${counts}`
 }
 
+/** Records, every frame from now until the reveal is done: time, state, drawn tilt, result shown. */
+const RECORD = `(() => {
+  const t = []
+  window.__timeline = t
+  const h = document.getElementById('demo-stage')
+  const o = document.getElementById('demo-outcome')
+  const f = () => { t.push([performance.now(), h.dataset.state, h.dataset.drawnTilt ?? null, !o.hidden]); if (h.dataset.state !== 'done') requestAnimationFrame(f) }
+  requestAnimationFrame(f)
+  return true
+})()`
+
+/** The result appears only after the scale has reached its final step and stayed there a beat. */
+function scaleFirst(timeline, tilt, minBeat) {
+  const shown = timeline.find((e) => e[3])
+  const settled = timeline.find((e) => e[1] !== 'aim' && e[2] !== null && +e[2] === tilt)
+  if (!shown || !settled) return { ok: false, detail: 'no result or no final tilt recorded' }
+  const beat = Math.round(shown[0] - settled[0])
+  return { ok: +shown[2] === tilt && beat >= minBeat, detail: `final tilt ${tilt} drawn ${beat} ms before the numbers` }
+}
+
+/** Cuts at a cake column with touch (a short drag that ends on the column) or a mouse click. */
+async function cutAt(page, input, col) {
+  const s = await page.evaluate(stageInfo)
+  const k = s.rect.w / +s.stageWidth
+  const x = s.rect.x + (+s.originX + col) * k
+  const y = s.rect.y + (+s.originY + +s.cakeHeight * 0.6) * k
+  if (input === 'touch') {
+    await page.touch('touchStart', x - 24, y)
+    for (let i = 1; i <= 6; i++) {
+      await page.touch('touchMove', x - 24 + (24 * i) / 6, y)
+      await sleep(20)
+    }
+    await page.touch('touchEnd', x, y)
+  } else {
+    await page.mouse('mouseMoved', x, y)
+    await sleep(50)
+    await page.mouse('mousePressed', x, y, 'left')
+    await page.mouse('mouseReleased', x, y, 'left')
+  }
+}
+
+const SIZES = [
+  { w: 360, h: 800, input: 'touch' },
+  { w: 1366, h: 768, input: 'mouse' },
+  { w: 1920, h: 1080, input: 'mouse' },
+]
+// Fixed cakes and columns: an ordinary bad cut, an unequal cut that rounds to 50/50, an exact one.
+const CASES = [
+  { name: 'ordinary', cake: 4242, col: 31 },
+  { name: 'near miss', cake: 1, col: 55 },
+  { name: 'exact', cake: 402, col: 57 },
+]
+
+for (const size of SIZES) {
+  const label = `${size.w}x${size.h}`
+  const touch = size.input === 'touch'
+  for (const c of CASES) {
+    await withPage({ width: size.w, height: size.h, dpr: touch ? 2 : 1, mobile: touch }, async (page) => {
+      await page.goto(`${base}/?cake=${c.cake}`)
+      await page.evaluate('document.fonts.ready.then(() => true)')
+      await sleep(500)
+      const before = await page.evaluate(resultInfo)
+      const cake = rowsOnScreen(before, +before.originY, +before.originY + +before.cakeHeight)
+      const aim = rowsOnScreen(before, +before.aimTop, +before.aimBottom)
+      const firstScreen =
+        before.scrollY === 0 &&
+        inView(before.box.h1, before) &&
+        inView(before.box.stage && { ...before.box.stage, ...cake }, before) &&
+        inView(before.box.stage && { ...before.box.stage, ...aim }, before)
+      if (c.name === 'ordinary') {
+        check(`${label}: headline, whole cake and aiming line on the first screen, no scrolling`, firstScreen, `h1 ${fmt(before.box.h1)}, cake ${fmt(cake)}, knife to plate ${fmt(aim)}, viewport ${before.vh}`)
+        if (!touch) check(`${label}: two columns, the text left of the cake`, before.box.h1.right <= before.box.stage.left && before.box.stage.top < before.box.h1.bottom, `h1 right ${Math.round(before.box.h1.right)}, stage left ${Math.round(before.box.stage.left)}`)
+      }
+      if (touch) await page.screenshot(path.join(outDir, `landing-360-${c.name.replace(' ', '-')}-before.png`))
+      await page.evaluate(RECORD)
+      await cutAt(page, size.input, c.col)
+      await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 8000)
+      await sleep(150)
+      const r = await page.evaluate(resultInfo)
+      const timeline = await page.evaluate('window.__timeline')
+      const reveal = rowsOnScreen(r, +r.revealTop, +r.revealBottom)
+      const together =
+        r.scrollY === 0 &&
+        inView(r.box.stage && { ...r.box.stage, ...reveal }, r) &&
+        inView(r.box.split, r) &&
+        inView(r.box.reaction, r) &&
+        inView(r.box.button, r) &&
+        r.button === 'One more cake' &&
+        r.buttonEnabled
+      check(`${label} ${c.name}: scale, split, reaction and "One more cake" on screen together, no scrolling`, together, `scale ${fmt(reveal)}, split ${fmt(r.box.split)}, reaction ${fmt(r.box.reaction)}, button ${fmt(r.box.button)}, scrollY ${r.scrollY}`)
+      check(`${label} ${c.name}: the split, the scale and the counts agree`, +r.cut === c.col && agrees(r), `column ${r.cut}: "${r.split}", tilt ${r.tilt}, "${r.detail}"`)
+      const sf = scaleFirst(timeline, +r.tilt, 400)
+      check(`${label} ${c.name}: the scale tips before any number appears`, sf.ok, sf.detail)
+      if (touch) await page.screenshot(path.join(outDir, `landing-360-${c.name.replace(' ', '-')}-after.png`))
+      if (size.w === 1366 && c.name === 'ordinary') {
+        // "How it's scored" starts closed; opening it shows the counts without moving anything above.
+        const closed = !r.howOpen && !r.detailVisible
+        const sum = await page.evaluate(`(() => { const b = document.querySelector('#demo-how summary').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 } })()`)
+        await page.mouse('mousePressed', sum.x, sum.y, 'left')
+        await page.mouse('mouseReleased', sum.x, sum.y, 'left')
+        await sleep(100)
+        const open = await page.evaluate(resultInfo)
+        check(`${label}: "How it's scored" is closed at first and opens to the counts`, closed && open.howOpen && open.detailVisible && inView(open.box.detail, open) && open.box.split.top === r.box.split.top, `"${open.detail}"`)
+      }
+      check(`${label} ${c.name}: no requests to other hosts, no errors`, thirdParty(page.requests).length === 0 && page.errors.length === 0, page.errors.join(' | '))
+    })
+  }
+}
+
+// Reduced motion: the end state and the result at once.
+await withPage({ width: 1366, height: 768, reducedMotion: true }, async (page) => {
+  await page.goto(`${base}/?cake=4242`)
+  await page.evaluate('document.fonts.ready.then(() => true)')
+  await sleep(400)
+  await page.evaluate(RECORD)
+  await cutAt(page, 'mouse', 31)
+  await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 3000)
+  const timeline = await page.evaluate('window.__timeline')
+  const r = await page.evaluate(resultInfo)
+  const firstReveal = timeline.findIndex((e) => e[1] !== 'aim')
+  const shown = timeline.findIndex((e) => e[3])
+  check('reduced motion: the final tilt and the result appear at once', shown >= 0 && shown - firstReveal <= 1 && +timeline[shown][2] === +r.tilt && agrees(r), `result ${shown - firstReveal} frame(s) after the cut, tilt ${timeline[shown]?.[2]}`)
+})
+
+// Touch at 360 x 800 from the top of the page: the cut follows the finger and waits for release.
 await withPage({ width: 360, height: 800, dpr: 2, mobile: true }, async (page) => {
   await page.goto(`${base}/?cake=4242`)
   await page.evaluate('document.fonts.ready.then(() => true)')
   await sleep(500)
   await page.screenshot(path.join(outDir, 'landing-360-first-screen.png'))
-  // A first-time visitor scrolls to the demo.
-  await page.evaluate(`document.getElementById('demo-title').scrollIntoView({ block: 'start' })`)
-  await sleep(400)
   const s = await page.evaluate(stageInfo)
-  const visible = s.rect.y >= 0 && s.rect.y + s.rect.h <= 800 + 1
-  check('360x800: the whole demo stage fits on screen below its heading', visible, `stage ${Math.round(s.rect.w)}x${Math.round(s.rect.h)} CSS px at y ${Math.round(s.rect.y)}, scale ${s.scale} device px`)
   const toClient = (vx, vy) => ({ x: s.rect.x + (vx / +s.stageWidth) * s.rect.w, y: s.rect.y + (vy / +s.stageHeight) * s.rect.h })
   const ox = +s.originX
   const oy = +s.originY
@@ -208,19 +379,16 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: true }, async (page) =
   await page.touch('touchEnd', c.x, c.y)
   await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 8000)
   const r = await page.evaluate(resultInfo)
-  await sleep(100)
-  await page.screenshot(path.join(outDir, 'touch-result.png'), await page.evaluate(`(() => { const b = document.querySelector('#demo-stage canvas').getBoundingClientRect(); return { x: b.x + scrollX, y: b.y + scrollY, width: b.width, height: b.height } })()`))
   check('touch: releasing cuts at the last finger position', +r.cut === cuts[cuts.length - 1], `cut at column ${r.cut}`)
-  check('touch: the result names the heavier side and agrees with the scale', agrees(r), `"${r.status}" tilt ${r.tilt}; "${r.reaction}"`)
-  check('touch: "New cake" is offered afterwards', r.newCake)
-  check('touch: no requests to other hosts, no errors', thirdParty(page.requests).length === 0 && page.errors.length === 0, page.errors.join(' | '))
+  check('touch: the page did not scroll by itself', r.scrollY === 0, `scrollY ${r.scrollY}`)
 })
 
+// Keyboard only.
 await withPage({ width: 360, height: 800, dpr: 2, mobile: false }, async (page) => {
   await page.goto(`${base}/?cake=4242`)
   await page.evaluate('document.fonts.ready.then(() => true)')
   await sleep(400)
-  // Keyboard only: Tab to the skip link, follow it, Tab to the stage.
+  // Tab to the skip link, follow it, Tab to the stage.
   await page.key('Tab')
   const first = await page.evaluate('document.activeElement.textContent.trim()')
   await page.key('Enter')
@@ -236,30 +404,16 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: false }, async (page) 
   const after = +(await page.evaluate(`document.getElementById('demo-stage').dataset.cut`))
   check('keyboard: arrow keys move the cut one column, Shift+arrow five', after === before + 8, `${before} -> ${after}`)
   await page.key('Enter')
+  const announced = await page.evaluate(`document.getElementById('demo-status').textContent`)
+  check('keyboard: screen readers get the whole result in one sentence when the cut is made', /^You cut [^.]+\.\s/.test(announced) && (await page.evaluate(`document.getElementById('demo-stage').dataset.state`)) === 'reveal', `"${announced}"`)
   await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 8000)
   const r = await page.evaluate(resultInfo)
-  check('keyboard: Enter cuts and the result agrees with the scale', agrees(r), `"${r.status}" tilt ${r.tilt}`)
-  check('keyboard: focus moves to "New cake"', r.active === 'new-cake', `active: ${r.active}`)
+  check('keyboard: Enter cuts and the result agrees with the scale', agrees(r), `"${r.split}" tilt ${r.tilt}`)
+  check('keyboard: focus moves to "One more cake"', r.active === 'new-cake', `active: ${r.active}`)
   await page.key('Enter')
   await sleep(200)
-  const again = await page.evaluate(`({ state: document.getElementById('demo-stage').dataset.state, seed: document.getElementById('demo-stage').dataset.seed, onStage: document.activeElement.classList.contains('half-baked__canvas') })`)
-  check('keyboard: Enter on "New cake" gives a new cake and returns focus to the stage', again.state === 'aim' && again.seed !== '4242' && again.onStage, JSON.stringify(again))
-})
-
-await withPage({ width: 1280, height: 900 }, async (page) => {
-  await page.goto(`${base}/?cake=77`)
-  await page.evaluate('document.fonts.ready.then(() => true)')
-  await sleep(400)
-  const s = await page.evaluate(stageInfo)
-  const x = s.rect.x + ((+s.originX + +s.cakeWidth * 0.4) / +s.stageWidth) * s.rect.w
-  const y = s.rect.y + ((+s.originY + 10) / +s.stageHeight) * s.rect.h
-  await page.mouse('mouseMoved', x, y)
-  const aimed = +(await page.evaluate(`document.getElementById('demo-stage').dataset.cut`))
-  await page.mouse('mousePressed', x, y, 'left')
-  await page.mouse('mouseReleased', x, y, 'left')
-  await page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, 8000)
-  const r = await page.evaluate(resultInfo)
-  check('mouse: move aims, click cuts, the result agrees with the scale', +r.cut === aimed && agrees(r), `column ${r.cut}: "${r.status}"`)
+  const again = await page.evaluate(`({ state: document.getElementById('demo-stage').dataset.state, seed: document.getElementById('demo-stage').dataset.seed, onStage: document.activeElement.classList.contains('half-baked__canvas'), resultHidden: document.getElementById('demo-outcome').hidden })`)
+  check('keyboard: Enter on "One more cake" gives a new cake and returns focus to the stage', again.state === 'aim' && again.seed !== '4242' && again.onStage && again.resultHidden, JSON.stringify(again))
 })
 
 /* ---------- 4. Host loses ---------- */

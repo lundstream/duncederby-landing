@@ -171,18 +171,96 @@
   align-items: center;
   gap: calc(var(--u) * 4);
   max-width: 34em;
-  /* Room for the whole result, reserved before the cut so nothing moves when it appears. */
-  min-height: calc(var(--lh-body) * 4 + var(--u) * 42);
+  /*
+   * Room for the whole result (split, a two-line reaction, the button, "How it's scored"),
+   * reserved before the cut so nothing moves when it appears.
+   */
+  min-height: calc(var(--lh-display) + var(--lh-h3) * 2 + var(--lh-small) + var(--u) * 36);
   text-align: center;
 }
 
-.demo__status:empty,
-.demo__reaction:empty {
+/*
+ * The result, after the scale has told the joke: the split large, the reaction line directly under
+ * it at full emphasis, "One more cake", and the counts behind a small "How it's scored".
+ */
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+
+.result__split {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  color: var(--c-text);
+}
+
+/*
+ * "Almost 50/50 · right heavier" and "Perfect 50/50" are words, not two numbers: one step down,
+ * still a step above the reaction line.
+ */
+.result[data-kind='almost'] .result__split,
+.result[data-kind='exact'] .result__split {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+}
+
+.result__split-main,
+.result__split-side {
+  white-space: nowrap;
+}
+
+/* Phones: "Almost 50/50" over "right heavier", instead of breaking inside either part. */
+@media (max-width: 719.98px) {
+  .result__split-sep {
+    display: none;
+  }
+
+  .result__split-side {
+    display: block;
+  }
+}
+
+.result__reaction {
+  max-width: 22em;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  color: var(--c-text);
+}
+
+.result__again {
+  margin-top: var(--u);
+}
+
+.result__how {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--c-text-muted);
+}
+
+.result__how-label {
+  display: inline-block;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.result__how-label::-webkit-details-marker {
   display: none;
 }
 
-.demo__reaction {
-  color: var(--c-text-muted);
+.result__how-label::after {
+  content: ' +';
+}
+
+.result__how[open] .result__how-label::after {
+  content: ' \2212';
+}
+
+.result__how-text {
+  max-width: 30em;
 }
 
 /* How it works */
