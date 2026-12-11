@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { colorIndex, colorsUsed, flipX, TRANSPARENT, type PixelGrid } from '../profile/sprites/grid.ts'
-import { CHALK_COLORS, LEDGE_HEIGHT, MOTIFS, MOTIF_MIN_WIDTH, SLOT, WIPE_KINDS, ledgeGrid, marginGrid, motifsFor, slotWipes } from './chalk.ts'
+import { CHALK_COLORS, LEDGE_HEIGHT, MOTIFS, MOTIF_MIN_WIDTH, PATCH_PEAK, SLOT, WIPE_KINDS, ledgeGrid, marginGrid, markGrid, motifsFor, slotWipes, strokeGrid } from './chalk.ts'
 
 const rows = (g: PixelGrid, from: number, to: number): number[] => [...g.data.subarray(from * g.width, to * g.width)]
 const drawnIn = (g: PixelGrid, from: number, to: number): number => rows(g, from, to).filter((v) => v !== TRANSPARENT).length
@@ -95,5 +95,81 @@ describe('the used chalkboard', () => {
     // No dark strip under it: below the wood the board shows to the bottom of the page.
     for (let y = 18; y < LEDGE_HEIGHT; y++) for (let x = 0; x < g.width; x++) expect(g.data[y * g.width + x]).toBe(TRANSPARENT)
     for (let x = 0; x < g.width; x++) expect(g.data[17 * g.width + x]).toBe(colorIndex('cake-shade'))
+  })
+})
+
+describe('wiped, not painted', () => {
+  const at = (g: PixelGrid, x: number, y: number): number => g.data[y * g.width + x] as number
+  const cover = (g: PixelGrid, x0: number, x1: number, y0 = 0, y1 = g.height): number => {
+    let n = 0
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (at(g, x, y) !== TRANSPARENT) n++
+    return n / Math.max(1, (x1 - x0) * (y1 - y0))
+  }
+
+  it('makes eraser patches of dust: never solid, sparse at the edges, at most PATCH_PEAK at their densest', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = markGrid('patch', 44, 26, seed)
+      expect(colorsUsed(g)).toEqual(new Set(['surface']))
+      // No 3 x 3 block filled anywhere: the eye reads dust, not a shape.
+      for (let y = 0; y + 3 <= g.height; y++) {
+        for (let x = 0; x + 3 <= g.width; x++) {
+          let full = true
+          for (let j = 0; j < 3 && full; j++) for (let i = 0; i < 3 && full; i++) full = at(g, x + i, y + j) !== TRANSPARENT
+          expect(full, `seed ${seed} at ${x},${y}`).toBe(false)
+        }
+      }
+      expect(cover(g, 0, g.width)).toBeLessThan(PATCH_PEAK / 2)
+      // The top and bottom rows (the edges across the wipe) are sparser than the middle rows.
+      expect(cover(g, 0, g.width, 0, 6) + cover(g, 0, g.width, g.height - 6, g.height)).toBeLessThan(2 * cover(g, 0, g.width, 9, g.height - 9) + 0.001)
+    }
+  })
+
+  it('trails a patch off in the direction of the wipe: one end clearly denser than the other', () => {
+    let trailing = 0
+    for (let seed = 1; seed <= 40; seed++) {
+      const g = markGrid('patch', 44, 26, seed)
+      const left = cover(g, 0, 15)
+      const right = cover(g, 29, 44)
+      if (Math.max(left, right) > 1.5 * Math.min(left, right)) trailing++
+    }
+    expect(trailing).toBeGreaterThanOrEqual(34)
+  })
+
+  it('draws a chalk line by hand: dry gaps at irregular places (never regular dashes), thicker where it pressed', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const g = strokeGrid([[2, 10], [238, 10]], 240, 20, seed)
+      // Along the line: the lengths of the drawn stretches and of the gaps between them.
+      const runs: number[] = []
+      const gaps: number[] = []
+      let run = 0
+      let gap = 0
+      let thick = 0
+      for (let x = 2; x <= 238; x++) {
+        const on = at(g, x, 10) !== TRANSPARENT
+        if (at(g, x, 11) !== TRANSPARENT || at(g, x, 9) !== TRANSPARENT) thick++
+        if (on) {
+          if (gap) gaps.push(gap)
+          gap = 0
+          run++
+        } else {
+          if (run) runs.push(run)
+          run = 0
+          gap++
+        }
+      }
+      expect(gaps.length, `seed ${seed}`).toBeGreaterThan(2)
+      // Irregular: many different stretch lengths, not one dash repeated.
+      expect(new Set(runs).size, `seed ${seed}`).toBeGreaterThanOrEqual(4)
+      // Uneven pressure: thicker in places, never all along.
+      expect(thick, `seed ${seed}`).toBeGreaterThan(5)
+      expect(thick, `seed ${seed}`).toBeLessThan(200)
+    }
+  })
+
+  it('draws the spiral as one chalk line partly rubbed out, with the eraser\'s dust', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const g = markGrid('spiral', 84, 67, seed)
+      expect(colorsUsed(g)).toEqual(new Set(['muted', 'surface']))
+    }
   })
 })

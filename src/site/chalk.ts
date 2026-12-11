@@ -3,11 +3,12 @@
  * wiping in the side margins, a few large drawn motifs on wide screens, and the chalk ledge along
  * the bottom. Pure functions from a size and a seed to pixel grids, so they are tested in Node.
  *
- * - What makes a board look used is the wiping, so that carries the margins: eraser patches, long
- *   wipe streaks, faint swirls where a cloth has passed and drifts of chalk dust, in the lighter
- *   board green (`surface`), with a rare speck of chalk dust (`muted`). Uneven, never tiled.
- * - On wide screens two or three drawn motifs, larger and partly wiped away (a crooked cake with a
- *   wrong cut through it, overlapping chalk arcs), in chalk dust broken by the wiping, so they stay
+ * - What makes a board look used is the wiping, so that carries the margins: eraser patches (dust
+ *   smeared along the wipe, thinning at the edges and trailing off), long wipe streaks, faint swirls
+ *   where a cloth has passed and drifts of chalk dust, in the lighter board green (`surface`), with
+ *   a rare speck of chalk dust (`muted`). Uneven, never tiled.
+ * - On wide screens two or three drawn motifs, larger and partly wiped away (a loose spiral in one
+ *   uneven line, overlapping chalk arcs), in chalk dust broken by the wiping, so they stay
  *   clearly dimmer than the text. No readable text, no digits, nothing that looks like an icon or
  *   points at a control.
  * - Lines are rasterized pixel by pixel (Bresenham), never rotated or scaled sprites.
@@ -25,7 +26,7 @@ export const CHALK_COLORS: readonly ColorName[] = ['surface', 'muted']
 
 export const WIPE_KINDS = ['patch', 'streak', 'swirl', 'dust'] as const
 export type WipeKind = (typeof WIPE_KINDS)[number]
-export const MOTIF_KINDS = ['cake', 'arcs'] as const
+export const MOTIF_KINDS = ['spiral', 'arcs'] as const
 export type MotifKind = (typeof MOTIF_KINDS)[number]
 
 type P = [number, number]
@@ -46,6 +47,15 @@ class Canvas {
     if (px < b.x || py < b.y || px >= b.x + b.w || py >= b.y + b.h) return
     if (px < 0 || py < 0 || px >= this.grid.width || py >= this.grid.height) return
     this.grid.data[py * this.grid.width + px] = colorIndex(color)
+  }
+
+  /** Rubs out a pixel of chalk (`muted`), inside the mark's box; the wiping under it stays. */
+  rubOut(x: number, y: number): void {
+    const b = this.box
+    if (x < b.x || y < b.y || x >= b.x + b.w || y >= b.y + b.h) return
+    if (x < 0 || y < 0 || x >= this.grid.width || y >= this.grid.height) return
+    const i = y * this.grid.width + x
+    if (this.grid.data[i] === colorIndex('muted')) this.grid.data[i] = TRANSPARENT
   }
 
   /**
@@ -96,18 +106,6 @@ class Canvas {
       for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil((xs[k] as number) - 0.5); x <= Math.floor((xs[k + 1] as number) - 0.5); x++) this.dot(x, y, color)
     }
   }
-}
-
-/** A closed wobbly loop around (cx, cy). */
-function wobble(rng: Rng, cx: number, cy: number, rx: number, ry: number, points: number, jitter: number): P[] {
-  const out: P[] = []
-  const phase = rng.next() * Math.PI * 2
-  for (let i = 0; i < points; i++) {
-    const t = phase + (i / points) * Math.PI * 2
-    const k = 1 + (rng.next() - 0.5) * jitter
-    out.push([cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k])
-  }
-  return out
 }
 
 /** A slanted band with ragged ends: the shape an eraser leaves when it is swept across. */
@@ -164,6 +162,133 @@ export function slotWipes(side: 'left' | 'right', slot: number, width: number): 
   return out
 }
 
+/** A smooth random curve over [0, 1] (cosine between `knots` random values), values in [0, 1]. */
+function smoothNoise(rng: Rng, knots: number): (t: number) => number {
+  const v = Array.from({ length: knots + 1 }, () => rng.next())
+  return (t) => {
+    const f = Math.min(Math.max(t, 0), 1) * knots
+    const i = Math.min(Math.floor(f), knots - 1)
+    const k = (1 - Math.cos((f - i) * Math.PI)) / 2
+    return (v[i] as number) * (1 - k) + (v[i + 1] as number) * k
+  }
+}
+
+/** The most an eraser patch ever covers, at its densest: it stays quieter than a streak. */
+export const PATCH_PEAK = 0.55
+
+type Box = { x: number; y: number; w: number; h: number }
+
+/** Where an eraser pass leaves its dust: the direction of the wipe and a density per pixel. */
+interface Wipe {
+  dir: 1 | -1
+  /** How likely a pixel is dusted, from 0 to PATCH_PEAK. */
+  density: (px: number, py: number) => number
+}
+
+/**
+ * An eraser pass over `box`: densest where the eraser pressed (the head, a little way in from
+ * where the wipe began), thinning out at the uneven edges, in bands of more and less dust along
+ * the stroke, and trailing off, narrower and fainter, in the direction of the wipe.
+ */
+function eraserPass(box: Box, rng: Rng): Wipe {
+  const { x, y, w, h } = box
+  const dir = rng.int(0, 1) === 0 ? 1 : -1
+  const slope = (rng.next() - 0.5) * 0.4
+  const a = Math.max(2, w * (0.2 + rng.next() * 0.1))
+  const b = Math.max(2, h * (0.3 + rng.next() * 0.12))
+  const length = Math.max(1, w - a - 2)
+  const hx = dir > 0 ? x + a + 1 : x + w - a - 1
+  const hy = y + h / 2 - (slope * (length - a)) / 2
+  const outline = smoothNoise(rng, 6)
+  const along = smoothNoise(rng, 5)
+  const bands = Array.from({ length: Math.ceil(2 * b) + 6 }, () => 0.4 + rng.next() * 0.6)
+  const density = (px: number, py: number): number => {
+    const u = (px + 0.5 - hx) * dir
+    if (u < -a || u > length) return 0
+    const v = py + 0.5 - (hy + slope * u)
+    // Half the height across: an oval at the head, narrowing along the trail; uneven all round.
+    const half = (u <= 0 ? b * Math.sqrt(Math.max(0, 1 - (u / a) ** 2)) : b * (1 - 0.55 * (u / length))) * (0.8 + 0.4 * outline((u + a) / (a + length)))
+    if (half <= 0 || Math.abs(v) >= half) return 0
+    const edge = (1 - (Math.abs(v) / half) ** 2) ** 0.8
+    const trail = u <= 0 ? 1 : (1 - u / length) ** 1.3
+    const band = bands[Math.min(bands.length - 1, Math.max(0, Math.floor(v + b + 3)))] as number
+    return PATCH_PEAK * edge * trail * band * (0.75 + 0.25 * along((u + a) / (a + length)))
+  }
+  return { dir, density }
+}
+
+/**
+ * Lays the dust of a wipe: row by row in the wipe's direction, in short runs (one to three
+ * pixels) like the dust drifts. A run starts with the density over the mean run length, so the
+ * cover stays near the density. Never solid.
+ */
+function dust(c: Canvas, box: Box, wipe: Wipe, rng: Rng): void {
+  const { x, y, w, h } = box
+  const filled = (px: number, py: number): boolean => c.grid.data[py * c.grid.width + px] !== TRANSPARENT
+  for (let py = y; py < y + h; py++) {
+    let run = 0
+    for (let i = 0; i < w; i++) {
+      const px = wipe.dir > 0 ? x + i : x + w - 1 - i
+      const d = wipe.density(px, py)
+      // Never three deep: dust lies in streaks along the wipe, it does not pile up into a chip.
+      if (py >= 2 && px >= 0 && px < c.grid.width && py < c.grid.height && filled(px, py - 1) && filled(px, py - 2)) {
+        run = 0
+        continue
+      }
+      if (run > 0 && d > 0) {
+        c.dot(px, py, 'surface')
+        run--
+      } else if (rng.next() < d / 2) {
+        c.dot(px, py, 'surface')
+        run = rng.int(0, 2)
+      } else run = 0
+    }
+  }
+}
+
+/**
+ * An eraser patch, wiped rather than painted: chalk dust smeared in short runs along the eraser's
+ * way, densest where it pressed, thinning out to single pixels at the edges and trailing off.
+ */
+function drawPatch(c: Canvas, box: Box, rng: Rng): void {
+  dust(c, box, eraserPass(box, rng), rng)
+}
+
+/**
+ * A line drawn by hand in chalk along `points`: uneven pressure (a second pixel beside the line
+ * where it pressed), and dry stretches where pixels are missing, at irregular places, never as
+ * regular dashes.
+ */
+function chalkStroke(c: Canvas, points: readonly P[], color: ColorName, rng: Rng): void {
+  const lengths = [0]
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1] as P
+    const [bx, by] = points[i] as P
+    lengths.push((lengths[i - 1] as number) + Math.hypot(bx - ax, by - ay))
+  }
+  const total = lengths[lengths.length - 1] as number
+  const pressure = smoothNoise(rng, Math.max(3, Math.round(total / 18)))
+  const dryness = smoothNoise(rng, Math.max(3, Math.round(total / 11)))
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1] as P
+    const [bx, by] = points[i] as P
+    const len = Math.hypot(bx - ax, by - ay)
+    const steps = Math.max(1, Math.ceil(len * 2))
+    const nx = len ? -(by - ay) / len : 0
+    const ny = len ? (bx - ax) / len : 0
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps
+      const at = ((lengths[i - 1] as number) + t * len) / (total || 1)
+      // Dry chalk: from almost nothing missing to about half, changing slowly along the line.
+      if (rng.next() < 0.04 + 0.5 * Math.max(0, dryness(at) - 0.35)) continue
+      const px = ax + (bx - ax) * t
+      const py = ay + (by - ay) * t
+      c.dot(px, py, color)
+      if (pressure(at) > 0.62) c.dot(px + Math.round(nx), py + Math.round(ny), color)
+    }
+  }
+}
+
 /** Draws one wipe mark. */
 function drawWipe(g: PixelGrid, m: Mark, rng: Rng): void {
   const c = new Canvas(g, m.box)
@@ -172,8 +297,7 @@ function drawWipe(g: PixelGrid, m: Mark, rng: Rng): void {
   const cy = y + h / 2
   switch (m.kind) {
     case 'patch': {
-      // An eraser patch: a soft blob of wiped chalk with a lighter edge on one side.
-      c.fill(wobble(rng, cx, cy, w / 2 - 1, h / 2 - 1, 10, 0.45), 'surface')
+      drawPatch(c, m.box, rng)
       break
     }
     case 'streak': {
@@ -226,7 +350,7 @@ function drawWipe(g: PixelGrid, m: Mark, rng: Rng): void {
 
 /** Where the motifs stand on the page (CSS px from the top), on which side, and what they are. */
 export const MOTIFS: ReadonlyArray<{ side: 'left' | 'right'; top: number; kind: MotifKind }> = [
-  { side: 'right', top: 560, kind: 'cake' },
+  { side: 'right', top: 560, kind: 'spiral' },
   { side: 'left', top: 1380, kind: 'arcs' },
   { side: 'right', top: 2140, kind: 'arcs' },
 ]
@@ -242,12 +366,36 @@ function drawMotif(g: PixelGrid, kind: MotifKind, box: { x: number; y: number; w
   const cy = y + h / 2
   // Dry chalk: a few pixels of every line are missing, so the drawing reads dimmer than text.
   const dry = (i: number, px: number, py: number): boolean => (i + px * 7 + py * 13) % 5 !== 0
-  if (kind === 'cake') {
-    // A crooked cake outline with a cut through it, well off its middle.
-    const outline = wobble(rng, cx, cy, w / 2 - 2, h / 2 - 2, 12, 0.32)
-    c.path([...outline, outline[0] as P], 'muted', dry)
-    const off = cx + (rng.int(0, 1) === 0 ? -1 : 1) * w * (0.2 + rng.next() * 0.08)
-    c.line([off - 2, y + 1], [off + 3, y + h - 2], 'muted', (i) => i % 5 < 3)
+  if (kind === 'spiral') {
+    // A loose spiral, drawn in one go while thinking: about two and a half turns, its middle
+    // drifting as the hand goes round, so no turn sits inside another like a ring; one uneven line
+    // (no straight edges, no regular dashes).
+    const turns = 2.4 + rng.next() * 0.4
+    const start = rng.next() * Math.PI * 2
+    const wob = smoothNoise(rng, 9)
+    const dx = (rng.next() < 0.5 ? -1 : 1) * w * (0.07 + rng.next() * 0.05)
+    const dy = (rng.next() < 0.5 ? -1 : 1) * h * (0.05 + rng.next() * 0.04)
+    const rx = w / 2 - 3 - Math.abs(dx)
+    const ry = h / 2 - 3 - Math.abs(dy)
+    const pts: P[] = []
+    const n = 200
+    for (let i = 0; i <= n; i++) {
+      const f = i / n
+      const t = start + f * turns * Math.PI * 2
+      const r = (0.1 + 0.9 * f ** 0.9) * (0.92 + 0.16 * wob(f))
+      pts.push([cx - dx + 2 * dx * f + Math.cos(t) * rx * r, cy - dy + 2 * dy * f + Math.sin(t) * ry * r])
+    }
+    chalkStroke(c, pts, 'muted', rng)
+    // Partly wiped away by one pass of the eraser across it: where it pressed, the chalk is gone
+    // but for a few grains, and its dust lies there; along the trail, more of the line survives.
+    const band = Math.max(8, Math.round(h * 0.42))
+    const pass: Box = { x, y: Math.round(y + h * (0.2 + rng.next() * 0.35)), w, h: band }
+    const wipe = eraserPass(pass, rng)
+    for (let py = pass.y; py < pass.y + pass.h; py++) {
+      for (let px = pass.x; px < pass.x + pass.w; px++) if (rng.next() < Math.min(1, (2.2 * wipe.density(px, py)) / PATCH_PEAK)) c.rubOut(px, py)
+    }
+    dust(c, pass, wipe, rng)
+    return
   } else {
     // Overlapping chalk arcs, as if someone tried a circle three times.
     for (let k = 0; k < 3; k++) {
@@ -278,11 +426,27 @@ export function motifsFor(side: 'left' | 'right', width: number, height: number,
   if (width < MOTIF_MIN_WIDTH) return []
   return MOTIFS.filter((m) => m.side === side).flatMap((m) => {
     const w = Math.min(width - 4, 96)
-    const h = Math.round(w * (m.kind === 'cake' ? 0.62 : 0.8))
+    const h = Math.round(w * 0.8)
     const y = Math.round(m.top / scale)
     if (y + h > Math.min(height, clearFrom)) return []
     return [{ kind: m.kind, box: { x: Math.floor((width - w) / 2), y, w, h } }]
   })
+}
+
+/** One mark alone on an empty grid of its own size, from a seed (for tests and review). */
+export function markGrid(kind: WipeKind | MotifKind, w: number, h: number, seed: number): PixelGrid {
+  const g = emptyGrid(w, h)
+  const box = { x: 0, y: 0, w, h }
+  if ((MOTIF_KINDS as readonly string[]).includes(kind)) drawMotif(g, kind as MotifKind, box, createRng(seed))
+  else drawWipe(g, { kind: kind as WipeKind, box }, createRng(seed))
+  return g
+}
+
+/** One hand-drawn chalk line along `points` on an empty grid (for tests and review). */
+export function strokeGrid(points: ReadonlyArray<readonly [number, number]>, w: number, h: number, seed: number): PixelGrid {
+  const g = emptyGrid(w, h)
+  chalkStroke(new Canvas(g, { x: 0, y: 0, w, h }), points as readonly P[], 'muted', createRng(seed))
+  return g
 }
 
 /**
