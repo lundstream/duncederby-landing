@@ -100,6 +100,8 @@ export interface DemoElements {
 
 export interface DemoOptions {
   seed?: number
+  /** Known cakes: the first one, then the next ones in order for "One more cake"; random after. */
+  seeds?: readonly number[]
   /** The layout for the current viewport; read on every resize. DUEL_TALL by default. */
   layout?: () => DuelLayout
   /** Extra height limit for the stage in CSS px, for the layout in use. */
@@ -193,6 +195,8 @@ export class HalfBakedDemo {
   private pointerKind: 'touch' | 'mouse' = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
   private keyboardFocus = false
   private compareStage: PixelStage | null = null
+  /** Known cakes still to come (?cake=a,b,c). */
+  private queue: number[] = []
 
   constructor(el: DemoElements, options: DemoOptions = {}) {
     this.el = el
@@ -232,7 +236,7 @@ export class HalfBakedDemo {
     this.stage.overlay = (ctx, choice) => this.drawOverlay(ctx, choice)
     el.newCake.addEventListener('click', () => {
       const hadFocus = document.activeElement === el.newCake
-      this.newCake()
+      this.newCake(this.queue.shift())
       if (hadFocus) this.stage.canvas.focus({ preventScroll: true })
     })
     onThemeChange(() => this.draw())
@@ -244,7 +248,8 @@ export class HalfBakedDemo {
     const ro = new ResizeObserver(() => this.placeOverlays())
     for (const node of [el.bubble, el.panel, el.scene]) ro.observe(node)
     this.syncHint()
-    this.newCake(options.seed)
+    this.queue = [...(options.seeds ?? [])]
+    this.newCake(options.seed ?? this.queue.shift())
   }
 
   /** Sizes the stage again (after the page above it has changed, for example when fonts arrive). */
@@ -356,7 +361,7 @@ export class HalfBakedDemo {
     host.dataset.hostY = String(L.host.y)
     host.dataset.capRestY = String(capRestY(L))
     if (this.state === 'aim') {
-      for (const key of ['left', 'right', 'hostLeft', 'hostRight', 'tilt', 'drawnTilt', 'winner', 'phase', 'revealTop', 'revealBottom', 'capY', 'signUp', 'fingerDown']) delete host.dataset[key]
+      for (const key of ['left', 'right', 'hostLeft', 'hostRight', 'tilt', 'drawnTilt', 'winner', 'phase', 'revealTop', 'revealBottom', 'capY', 'signUp', 'fingerDown', 'compare']) delete host.dataset[key]
     } else if (this.cutData) {
       const rows = revealRows(L, this.cutData)
       host.dataset.revealTop = String(rows.top)
@@ -718,6 +723,8 @@ export class HalfBakedDemo {
       if (tCut < 0) {
         // Both cuts on the intact cake, labelled; the lines are drawn on top at device resolution.
         drawCutLabels(ctx, p, this.cut, this.host.cut, currentFont(), palette)
+        // What the comparison shows, for checks: one line or two, and their labels.
+        host.dataset.compare = this.cut === this.host.cut ? `YOU + HOST:${this.cut}` : `YOU:${this.cut} HOST:${this.host.cut}`
       } else {
         // The knife slashes down through the whole cake along the visitor's cut.
         const from = knifeRestY(p)

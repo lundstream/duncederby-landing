@@ -36,8 +36,12 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-poster-art]')) {
   mountGrid(el, el.dataset.posterArt === 'tape' ? TAPE : PIN, { mode: () => ({ kind: 'fixed', cssScale: wide.matches ? 3 : 2 }) })
 }
 
-// ?cake=<number> starts with a known cake (handy for sharing and for tests).
-const cakeParam = Number.parseInt(new URLSearchParams(location.search).get('cake') ?? '', 10)
+// ?cake=<number> starts with a known cake (handy for sharing and for tests); ?cake=4,4242,45 gives
+// the first cake and the next ones in order, then random cakes (repeatable checks of the tally).
+const cakeSeeds = (new URLSearchParams(location.search).get('cake') ?? '')
+  .split(',')
+  .map((s) => Number.parseInt(s, 10))
+  .filter((n) => Number.isFinite(n) && n >= 0)
 
 /**
  * The duel's layout: from 1100 px the Host, the cake and the Judge stand in one row with the
@@ -79,6 +83,17 @@ const placeTally = (): void => {
 sideBySide.addEventListener('change', placeTally)
 window.addEventListener('resize', placeTally)
 
+// The explanation line ("Your cut was closer by 2 pixels of imbalance."): in the result panel
+// beside the stage from 1100 px, where it belongs to the outcome and keeps "One more cake" on the
+// first screen; under the reaction on phones, where the panel in the band has no room for it.
+const explain = $('demo-explain')
+const placeExplain = (): void => {
+  if (sideBySide.matches) $('duel-panel').append(explain)
+  else $('demo-reaction').after(explain)
+}
+sideBySide.addEventListener('change', placeExplain)
+placeExplain()
+
 const demo = new HalfBakedDemo(
   {
     stageHost,
@@ -100,7 +115,7 @@ const demo = new HalfBakedDemo(
     compare: $('demo-compare'),
   },
   {
-    seed: Number.isFinite(cakeParam) && cakeParam >= 0 ? cakeParam : undefined,
+    seeds: cakeSeeds,
     layout,
     maxHeight: stageMaxHeight,
     onVerdict: (duel) => tally.record(duel.winner),

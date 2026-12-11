@@ -8,7 +8,13 @@ import { PALETTES, resolveColor, type ColorName } from '../profile/palettes.ts'
  */
 const LANDING_TEXT_PAIRS: Array<[ColorName, ColorName, string]> = [
   ['primary', 'surface', 'mode names on their cards, game names'],
-  ['primary', 'bg', 'game names in the list'],
+  ['primary', 'bg', 'game names in the list, HOST in the tally'],
+  ['outline', 'paper', "the Host's bubble"],
+  ['outline', 'ink', 'the result panel: the splits, the verdict, the explanation'],
+  ['danger', 'ink', 'HOST in the result panel'],
+  ['ink', 'bg', 'YOU in the tally, the poster plate'],
+  ['ink', 'danger', 'the HOST label on its line (on-danger)'],
+  ['outline', 'ink', 'the YOU and YOU + HOST labels'],
 ]
 
 describe('landing page text colors (Chalkboard)', () => {

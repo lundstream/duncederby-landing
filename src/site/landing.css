@@ -187,7 +187,7 @@ main,
   .poster {
     --poster-aspect: 1800 / 887;
     /* At most 40 % of the screen; on short screens less, so the cake and its result fit. */
-    --poster-h: clamp(200px, calc(100svh - 540px), 40svh);
+    --poster-h: clamp(200px, calc(100svh - 580px), 40svh);
     padding-top: calc(var(--u) * 6);
   }
 
@@ -505,7 +505,7 @@ main,
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 34em;
+  max-width: min(100%, 64em);
 }
 
 /*
@@ -527,7 +527,7 @@ main,
 }
 
 .result__reaction {
-  max-width: 22em;
+  max-width: 30em;
   font-size: var(--fs-h3);
   line-height: var(--lh-h3);
   color: var(--c-text);
@@ -539,6 +539,19 @@ main,
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   color: var(--c-text-muted);
+}
+
+/* In the result panel (from 1100 px): under the verdict, in the card's dark ink. */
+.result-panel .result__explain {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin-top: var(--u);
+  color: var(--c-outline);
+  text-wrap: balance;
+}
+
+.result-panel .result__explain[hidden] {
+  display: none;
 }
 
 .result__again {

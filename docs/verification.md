@@ -1,109 +1,77 @@
 # Verification record
 
-What was checked, how, and what is still unverified. Latest run: 2026-12-11 (playable pitch,
-fifth brief).
+What was checked, how, and what is still unverified. Latest run: 2026-12-11 (the moment, sixth
+brief).
 
 ## How to repeat it
 
 ```sh
-npm test                                   # 660 unit tests
-npm run build && npm run check:dist        # build output: hosts, colors, file types, images, cast, cover
+npm test                                   # 1123 unit tests
+npm run build && npm run check:dist        # build output: hosts, colors, file types, images, cast, cover, poster
 docker compose up -d --build               # production image (nginx), healthcheck must turn healthy
-npm run verify:browser -- http://localhost:8080   # 115 checks in headless Edge/Chrome, pictures in .verify/
+npm run verify:browser -- http://localhost:8080   # 112 checks in headless Edge/Chrome, pictures in .verify/
 ```
 
 ## Checked in a real browser
 
 Headless Microsoft Edge (Chromium) driven over the DevTools protocol (`scripts/verify-browser.mjs`),
 against the production Docker image (nginx:alpine serving the built files with the real headers and
-Content-Security-Policy). 115 of 115 checks passed.
+Content-Security-Policy, `LANDING_PORT=8089` here). 112 of 112 checks passed. Every measurement of
+the first screen is taken after `document.fonts.ready` and after the poster's picture has loaded
+and decoded.
 
 | Area | What was done | Result |
 |------|---------------|--------|
 | Routes | `/`, `/styleguide/` and `/styleguide/capture/` opened directly by URL | All load, no console errors, no CSP violations, no request to any other host |
-| Palettes | The style guide in Chalkboard, Party Paper and Arcade Night; the landing page with `?palette=` set to each of them: every pixel of every canvas read back | The style guide uses only the active palette's 16 colors; the landing page stays Chalkboard whatever `?palette=` says, and every canvas pixel is a Chalkboard color |
-| Authored UI colors | Same pages, all text made transparent (so the browser's text anti-aliasing is excluded), full-page screenshots | Every remaining pixel is a color of the expected palette (Chalkboard on the landing page) |
-| Raster artwork | The Host and the Judge sampled once per virtual pixel on the page at 360, 1366 and 1920 px | Exactly the imported sprites in Chalkboard, so nobody wears the cap; the page has 12 canvases (logo, the cast twice, the stage, six icons) and nothing else |
-| Opening, three sizes | `/` at 360 x 800 (touch emulation, device pixel ratio 2), 1366 x 768 and 1920 x 1080 (mouse), from the top, never scrolled | Headline, whole cake and aiming line on the first screen; text left of the cake on wide screens; one instruction under the stage for the input in use; "Try one:" on its own line and "cut the cake in half." on one line; nothing reserved under the stage before the cut (the result block is 0 px high, the description follows the instruction by 24 px on a phone) |
-| The cast | Same sizes | Phones: the Host and the Judge flank the logo on the first screen. 1366 and 1920: beside the stage at exactly its scale (3x, 4x), standing on its bottom edge, 8 to 9 px from it, the Host on the left pointing at the cake |
-| Result, three sizes x three cuts | At each size a visibly poor cut (31 / 69), an unequal cut that rounds to 50/50 and an exact one, on fixed cakes (`?cake=4242`, `1`, `402`) | The scale, the split, the reaction and an enabled "One more cake" are on screen together without scrolling; split, tilt, counts and the reaction's pool agree (terrible lines for 31 / 69, the perfect pool only for equal counts); the scale reaches its final step at least 400 ms before any number appears |
-| Touch, 360 x 800 | From the top: touch the cake, drag right then left, release, then tap "One more cake" | The cut follows the finger both ways, nothing is cut before release, the result is on screen and agrees, the tap gives a new cake with the touch instruction back; the page never scrolls by itself |
-| Keyboard only, 1366 x 768 | Tab to "Skip to the cake", Enter, Tab to the stage, arrows and Shift+arrow, Enter, then Enter on "One more cake"; once with normal motion, once with `prefers-reduced-motion: reduce` | Every stop (skip link, stage, "One more cake", the stage again) shows the focus ring; the keyboard instruction appears only with keyboard focus; the result is on screen and agrees; under reduced motion the final tilt and the result appear on the first frame after Enter |
-| "How it's scored" | 1366 x 768, after the poor cut | Closed at first; opens to the counts, nothing above it moves |
-| Mode cards | The shipped page; then a fixture (one destination, one null, one blank) rendered by the build's own function into the live page | Shipped: Solo, Party and Stream, all "Coming", no link or button. Fixture: "Play Party" is a real link to `/party/`, reached by Tab with a visible ring; the others stay "Coming", no empty link |
-| Game list | 360 x 800 and 1366 x 768 | Six entries with name, line, status and icon (32 px, 48 px); only "Playable here" is a link; tapping it (phone) or Enter on it (keyboard) returns to the cake with the heading in view |
-| Link preview | `og:image` read from the page and fetched | `/social-cover.png`, 200 `image/png`, 1200 x 630 as declared, byte for byte the committed cover, with an alt text; not shown anywhere on the page; `og:title` says the cake is playable now |
-| Host loses | Style guide, normal and reduced motion | Freezes without cap and stamp, the cap drops, the stamp lands, "Host loses" stays drawn; reduced motion shows the end state at once |
-| Capture view | `/styleguide/capture/` at 1400 x 900, device pixel ratio 1 | Exactly 1280 x 720 CSS px and device px in the top-left corner, pixel-exact, palette colors only |
-| Narrow screens | `/` and `/styleguide/` at 320 CSS px | No horizontal page overflow; the host scene at 1x or more |
-| The built image | File list of the served directory in the running container | Only the site's own files and `social-cover.png` (the committed cover); no reference photo, sound sketch, source sprite or source cover |
+| Palettes | Every canvas pixel read back in each palette; full-page screenshots with all text transparent and the poster's painting hidden | Only the active palette's 16 colors (Chalkboard on the landing page whatever `?palette=` says); the frame, logo, pins, tape, plates, board marks and ledge all pass |
+| First screen, 360 x 800 (touch, DPR 2) | From the top, never scrolled | The poster (12 to 264 px), the headline (276 to 314), the whole cake (538 to 690), the knife and plate (514 to 712) and "Drag to aim. Release to cut." (746 to 770) are all on screen |
+| Cold phone load | Requests and Resource Timing of the first visit | Only one poster file, `poster-phone-960.avif` (70 KB). Eleven files, about 121 KB in all: the HTML (3 KB compressed), the scripts and styles (about 33 KB), the Jersey 10 font (13 KB), the poster and the favicon |
+| 1366 x 768 and 1920 x 1080 | From the top | Poster 35 % and 41 % of the screen's height (at most 45 %); the cake, the knife and the instruction on the first screen; stage 2x and 3x; only the desktop poster file is fetched (`poster-wide-1000.avif`) |
+| The duel, fixed cakes | Cut by mouse at 1366 x 768 (and by touch at 360 x 800 for the win and the loss); the panel, verdict, explanation, status and reaction compared with splits computed in the check from the same pure functions | Visitor win (cake 4, column 46: YOU 48 / 52, HOST 85 / 15): "The Host wears the cap.", the cap's band pixels exactly where the cap rests on his head. Host win (cake 4242, column 40: 42 / 58 against 55 / 45): "The cap is yours.", nothing drawn in the cap's room. Mirrored cuts (cake 45, columns 42 and 50: 45 / 55 against 55 / 45): "Dead heat.", no cap. Identical cuts (cake 1, column 57): one line labelled "YOU + HOST", "Dead heat.". Equal shown splits (cake 1, column 54: 48 / 52 against 52 / 48; cake 2, column 52: 47 / 53 against 53 / 47): the right winner and "Your cut was closer by 52 pixels of imbalance." / "The Host's cut was closer by 38 pixels of imbalance." |
+| The sequence | Same cakes | During the comparison both lines (or the one line) and their labels, the Host's finger one pixel lower, the sign still down; after the verdict the sign up and the panel, the scale and (at 1366) the reaction and "One more cake" on screen together |
+| The Host's cut | Cake 4242 cut by mouse, touch and keyboard, the knife moved around first | 50 before and after the cut under all three inputs, the value computed here (a near-middle cut) |
+| Decoration and score | Cake 4242 on the page, sampled once per virtual pixel | 104 columns, each with exactly the scored number of cake pixels (5899 drawn, 5899 scored) |
+| The tally | One visit, cakes 4, 4242 and 45 in order (`?cake=4,4242,45`): a win, a loss, a dead heat | You 1, Host 0; You 1, Host 1; You 1, Host 1. Its text reads "Tally for this visit: You 1, Host 1." |
+| "One more cake" mid-reveal | Pressed 300 ms after a winning cut | The next cake in 29 ms; the abandoned cake still counted once (You 1, Host 0) |
+| Keyboard only, 1366 x 768 | Tab, Enter on "Skip to the cake", Tab to the stage, Home and 46 arrows, Enter, then Enter on "One more cake"; once with normal motion, once with `prefers-reduced-motion: reduce` | Every stop shows the focus ring; the skip link is the first stop, ahead of the poster, and lands with the headline at the top and the whole stage in view; the keyboard instruction appears only with keyboard focus; the live region gets both splits, the Host's included, and the winner at the moment of the cut; focus moves to "One more cake" in view; under reduced motion the complete final state (the tipped scale, the sign up, the panel, the cap on the Host) is there right after Enter |
+| Touch, 360 x 800 | Drag right then left, release, tap "One more cake" | The cut follows the finger both ways and waits for release; the page never scrolls by itself; the panel in the band over the plate is on the first screen and agrees; a new cake with the touch instruction |
+| "How it's scored" | After the win at 1366 x 768 | Closed at first; opens to a picture of the cake with both cuts (solid and dashed) and both counts |
+| The page | 1366, 1920 and 360 px | "Somebody has to wear the cap." with its one line once, the cards without "Coming", a fixture destination still a real "Play Party" link reached by Tab with a ring; "Inside the pack" in order with bordered small status tags, icons 48 px for 25 px body lines, "Playable here" back to the cake by tap and by keyboard; "What's the next cake?" with one paragraph and no control |
+| The board | 1920 x 1080 and 360 x 800 | Doodles in both margins, clear of the content box and of every text; marks in the three gaps; the ledge ends the page. On a phone no margins, only the gaps and the ledge |
+| Text near chalk and the painting | 1920 and 360 px | The tagline and the status sit inside a solid `bg` plate (over the painting on a large poster, under it on a phone), chalk white on board green, 12.1:1. No board mark overlaps any text. The duel's own pairings (bubble, panel, labels, tally) are held to AA by `src/site/landing-colors.test.ts` |
+| Link preview | `og:image` read and fetched | Still `/social-cover.png`, byte for byte the committed cover, 1200 x 630, with an alt text, not shown on the page |
+| Host loses, capture view, 320 px | As before | Cap and stamp land (end state at once under reduced motion); the capture view is exactly 1280 x 720 and palette-only; no horizontal overflow at 320 px, the duel stage never below 1x |
 
-Pictures for review by eye are written to `.verify/` (not committed); the two the brief asks for are
-`landing-360-first-screen.png` (the phone opening) and `landing-1366-poor-cut-result.png` (the
-desktop result of a visibly poor cut). Both were looked at: the phone opening shows the cast and
-logo, the headline, the status, "Try one:" over "cut the cake in half.", the whole cake with the
-knife, the instruction and the description, and the next section starts at the bottom edge. The
-poor cut reads at a glance: the right pan down, "31 / 69" large, the reaction, "One more cake";
-the Host and the Judge stay beside the scale. The exact cut at 360 x 800 reads "Perfect 50/50" over a
-level scale.
+Pictures for review, in `.verify/`: `landing-1920-full-page.png` (the whole page, for the
+margins), `landing-360-top.png` and `landing-1366-top.png` (the top before the cut),
+`landing-1366-win.png`, `landing-1366-loss.png`, `landing-360-win.png`, `landing-360-loss.png`
+(both outcomes), `cut-cake-close-up.png`, `games-section-1366.png`, and the comparison frames
+`duel-<cake>-<column>-compare.png`. All were looked at.
 
 ## Checked without a browser
 
-- Unit tests (660): everything listed in earlier runs, plus the cast import (an off-palette color
-  or a partly transparent pixel is rejected with the file and the color; a missing source is named
-  and nothing is written; the committed grids equal the source PNGs pixel for pixel when the
-  sources are present), the plain plate around every cake (no shadow), the boot script with a
-  fixed palette, the mode cards (shipped "Coming", a fixture with a destination, no empty link,
-  destination validation), the game list (the six entries, "Playable here" only, a seventh entry
-  with a reused icon), the icons (16 x 16, no text or background colors, no isolated pixel), the
-  landing-only text pairings in Chalkboard, and the cover (1200 x 630, opaque, image chunks only,
-  the source's pixels when present, named only in the metadata).
-- `npm run check:dist`: no third-party references, every CSS and JS color a palette color, the
-  favicon and touch icon in Chalkboard only, every row of both cast sprites in the bundle, the
-  cover exempt only as byte-for-byte the committed file at 1200 x 630 with no metadata chunks, and
-  `og:image` pointing at a file of the build with the declared size and an alt text. Swapping
-  another PNG into the cover's place makes it fail.
-- **Clean checkout.** The committed tree, exported with `git archive` (no `docs/reference/`),
-  installs, passes its tests (the three source comparisons skip), builds, and passes `check:dist`;
-  its `social-cover.png` has the same SHA-256 as the committed cover and no file name contains
-  "reference". The cast, rendered from that build in a browser (style guide sprite cards), has
-  exactly the sources' opaque pixel counts (873 and 1054 at 1x).
-- `npm run cast:import` with the Judge's source moved away: "Missing source for judge-48:
-  docs/reference/sprites/judge_48_chalkboard.png", exit 1, nothing written.
-
-## Checked on the public site
-
-After the push (`90c17b6..f20c355`), the Portainer stack rebuilt and served the new page 151 s later
-(polled every 30 s). Then, in headless Edge against https://duncederby.com:
-
-- The headline "Somebody has to wear the cap.", "In the making." and "Try one: cut the cake in
-  half."; the sections "Three ways to play" (Solo, Party and Stream, all "Coming"), "What would you
-  make them play?" (the six games, "Half Baked: Playable here" first), "Got an idea for one?" with
-  its two lines, and the footer; Chalkboard, the cast shown.
-- One cake played at 360 x 800 by touch and at 1366 x 768 with the mouse (`?cake=4242`, column
-  31): "31 / 69", the scale three steps down on the right, a terrible-band reaction and "One more
-  cake", all on screen without scrolling; no errors, no request to another host.
-- The preview metadata: `og:image` is https://duncederby.com/social-cover.png, served as
-  `image/png`, 1200 x 630 as declared, with the same SHA-256 as the committed cover; `og:title`
-  "Dunce Derby: cut the cake in half. Playable now."; no 20-second claim in the page.
-
-The whole suite above was run again from the start before the push, after another session had
-closed the verification browsers mid-run; the numbers recorded here are from that rerun.
+- Unit tests (1123): the cast import (the new headset pixels) and the poses (only the finger moves,
+  the sign is blank and lifted, the cap meets the hair with a paper-shade edge); the cake (drawn
+  silhouette = scored set, per-column counts identical with and without decoration for 200 cakes,
+  rosettes all round and evenly spaced, berries away from and not mirrored about the half line,
+  the second tone, the cut faces); the Host's cut (fixed per seed, scored like the visitor's, the
+  three kinds); the duel (wins, dead heats, mirrored cuts, explanations, sentences); the board
+  (quiet tones only, not tiled or mirrored, stable as the page grows, the ledge); the tally; the
+  poster files (hashes, budgets, no metadata, the picture markup); the page copy.
+- `npm run check:dist`: as before, plus the six poster files identified by their committed hashes
+  and within budget (no other photo or painting may ship).
+- The Host's cut over seeds 0 to 999: 135 excellent (2 of them exactly 50/50), 702 near the
+  middle, 163 embarrassing misses. No human win rate is claimed.
 
 ## Not verified
 
 - **Real phones.** Touch was emulated in Chromium. iOS Safari and Android Chrome on real devices
-  (touch-action, `100svh`, device pixel ratios such as 2.625, font rendering) were not tried.
-- **Other engines.** Firefox and Safari were not tested. `text-wrap: balance` and `pretty` are
-  ignored where unsupported (lines then wrap as before).
-- **Real browser zoom.** Zoom was approximated by device-scale emulation and narrow viewports.
+  (touch-action, `100svh`, device pixel ratios such as 2.625, AVIF decoding) were not tried.
+- **Other engines.** Firefox and Safari were not tested. Container queries, `text-wrap` and AVIF
+  are supported there in current versions; older ones get the JPEG and the plate under the picture.
+- **Real browser zoom.** Approximated by device-scale emulation and narrow viewports.
 - **Screen readers.** ARIA roles, labels, values and the live region are set and checked by script,
   but no screen reader was used.
-- **Link previews in real apps.** The metadata and the image were checked; how chat apps and social
-  sites render the card (and whether they crop the cover) was not.
-- **Tablets.** 768 x 1024 was looked at by eye during the work (cast beside a 2x stage), but is not
-  part of the automated suite.
+- **Tablets.** 768 x 1024 (the tall layout at 3x) was looked at only during the work.
 - **A real stream.** The capture view is pixel-exact, but no capture through streaming software was
   judged.
-- **The full suite on the public site.** Only the checks listed under "Checked on the public site"
-  ran against it; the rest ran against the same build in the local production image.
