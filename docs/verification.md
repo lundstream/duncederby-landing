@@ -71,6 +71,25 @@ level scale.
 - `npm run cast:import` with the Judge's source moved away: "Missing source for judge-48:
   docs/reference/sprites/judge_48_chalkboard.png", exit 1, nothing written.
 
+## Checked on the public site
+
+After the push (`90c17b6..f20c355`), the Portainer stack rebuilt and served the new page 151 s later
+(polled every 30 s). Then, in headless Edge against https://duncederby.com:
+
+- The headline "Somebody has to wear the cap.", "In the making." and "Try one: cut the cake in
+  half."; the sections "Three ways to play" (Solo, Party and Stream, all "Coming"), "What would you
+  make them play?" (the six games, "Half Baked: Playable here" first), "Got an idea for one?" with
+  its two lines, and the footer; Chalkboard, the cast shown.
+- One cake played at 360 x 800 by touch and at 1366 x 768 with the mouse (`?cake=4242`, column
+  31): "31 / 69", the scale three steps down on the right, a terrible-band reaction and "One more
+  cake", all on screen without scrolling; no errors, no request to another host.
+- The preview metadata: `og:image` is https://duncederby.com/social-cover.png, served as
+  `image/png`, 1200 x 630 as declared, with the same SHA-256 as the committed cover; `og:title`
+  "Dunce Derby: cut the cake in half. Playable now."; no 20-second claim in the page.
+
+The whole suite above was run again from the start before the push, after another session had
+closed the verification browsers mid-run; the numbers recorded here are from that rerun.
+
 ## Not verified
 
 - **Real phones.** Touch was emulated in Chromium. iOS Safari and Android Chrome on real devices
@@ -86,4 +105,5 @@ level scale.
   part of the automated suite.
 - **A real stream.** The capture view is pixel-exact, but no capture through streaming software was
   judged.
-- **The public site**, see below: only the checks listed there ran against it.
+- **The full suite on the public site.** Only the checks listed under "Checked on the public site"
+  ran against it; the rest ran against the same build in the local production image.
