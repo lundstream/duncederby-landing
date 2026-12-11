@@ -92,5 +92,8 @@ describe('the used chalkboard', () => {
     const used = colorsUsed(g)
     for (const c of ['cake-shade', 'paper-shade', 'outline', 'muted', 'cake', 'ink', 'primary', 'secondary'] as const) expect(used.has(c)).toBe(true)
     for (let x = 0; x < g.width; x++) expect(g.data[15 * g.width + x]).not.toBe(TRANSPARENT)
+    // No dark strip under it: below the wood the board shows to the bottom of the page.
+    for (let y = 18; y < LEDGE_HEIGHT; y++) for (let x = 0; x < g.width; x++) expect(g.data[y * g.width + x]).toBe(TRANSPARENT)
+    for (let x = 0; x < g.width; x++) expect(g.data[17 * g.width + x]).toBe(colorIndex('cake-shade'))
   })
 })

@@ -310,7 +310,7 @@ export const LEDGE_HEIGHT = 20
 
 /**
  * The chalk ledge along the bottom of the board, `width` virtual pixels wide: the ledge itself
- * (wood with a lit top edge and a dark underside), an eraser, a few sticks of chalk (one broken in
+ * (wood with a lit top edge, the board showing below it), an eraser, a few sticks of chalk (one broken in
  * two) and a little dust where they lie. The objects are placed from the width, not repeated.
  */
 export function ledgeGrid(width: number): PixelGrid {
@@ -321,10 +321,10 @@ export function ledgeGrid(width: number): PixelGrid {
   const rect = (x: number, y: number, w: number, h: number, color: ColorName): void => {
     for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) put(xx, yy, color)
   }
-  // The ledge: a lit top edge, the wood, and its dark underside.
+  // The ledge: a lit top edge and the wood, standing on the board: no dark underside, so the
+  // board's green runs on below it to the bottom of the page (rows 18 and 19 stay empty).
   rect(0, 13, width, 1, 'paper-shade')
   rect(0, 14, width, 4, 'cake-shade')
-  rect(0, 18, width, 1, 'outline')
   const rng = createRng(0x1ed9e)
   /** A little chalk dust on the ledge around x: a few pixels, some of them a row higher. */
   const dust = (x: number, spread: number): void => {

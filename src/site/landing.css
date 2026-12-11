@@ -10,8 +10,19 @@
 
 /* ---------- The used chalkboard: margins, gaps, ledge (src/site/board.ts) ---------- */
 
+/*
+ * The board runs to the bottom edge at every window height: the page is at least the window's
+ * height, and the footer with the ledge stands at its bottom (on a window taller than the page
+ * too), with the board's green under the ledge's wood.
+ */
 body {
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
 }
 
 /* Behind everything, the whole height of the page; the content stands in front of it. */
