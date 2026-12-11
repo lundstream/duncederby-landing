@@ -69,8 +69,12 @@
             </details>
           </div>
         </div>
+        <!-- The visit's tally (src/site/board.ts): in memory only, empty on every visit. -->
+        <div class="tally" id="tally"></div>
       </section>
 
+      <!-- Chalk marks in the gaps between sections (src/site/board.ts): decoration only. -->
+      <div class="chalk-gap page" data-chalk-gap aria-hidden="true"></div>
 
       <section class="block page" aria-labelledby="modes-title">
         <h2 class="section__heading" id="modes-title">Three ways to play</h2>
@@ -78,11 +82,15 @@
         <!-- landing:modes -->
       </section>
 
+      <div class="chalk-gap page" data-chalk-gap aria-hidden="true"></div>
+
       <section class="block page" aria-labelledby="games-title">
         <h2 class="section__heading" id="games-title">What would you make them play?</h2>
         <!-- Rendered at build time from src/site/content/games.ts; icons from src/site/game-icons.ts. -->
         <!-- landing:games -->
       </section>
+
+      <div class="chalk-gap page" data-chalk-gap aria-hidden="true"></div>
 
       <section class="block invite page" aria-labelledby="invite-title">
         <h2 class="section__heading" id="invite-title">Got an idea for one?</h2>
@@ -93,6 +101,8 @@
 
     <footer class="site-footer">
       <div class="page"><p>A Lundstream project.</p></div>
+      <!-- The chalk ledge along the bottom of the board (src/site/board.ts): decoration only. -->
+      <div class="ledge" data-chalk-ledge aria-hidden="true"></div>
     </footer>
     <script type="module" src="/src/site/landing.ts"></script>
   </body>

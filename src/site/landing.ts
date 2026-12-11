@@ -6,6 +6,7 @@ import { DUEL_TALL, DUEL_WIDE, type DuelLayout } from '../half-baked/scene.ts'
 import { smallViewportHeight } from '../profile/pixel-stage.ts'
 import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
+import { TallyView, mountBoard } from './board.ts'
 import { GAME_ICONS, isGameIconId } from './game-icons.ts'
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -45,6 +46,25 @@ function stageMaxHeight(l: DuelLayout): number {
   return Math.max(smallViewportHeight() - top - below, l.height * 2)
 }
 
+// The visit's tally, next to the cake: under the result on phones, in the column left of the stage
+// from 1100 px (under the Host's bubble).
+const tallyEl = $('tally')
+const tally = new TallyView(tallyEl)
+const placeTally = (): void => {
+  if (!sideBySide.matches) {
+    tallyEl.style.right = ''
+    $('demo-result').after(tallyEl)
+    return
+  }
+  // Beside the stage's bottom-left corner, a little away from it.
+  const scene = $('duel-scene')
+  scene.append(tallyEl)
+  const canvas = stageHost.querySelector('canvas')
+  if (canvas) tallyEl.style.right = `${Math.round(scene.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 24)}px`
+}
+sideBySide.addEventListener('change', placeTally)
+window.addEventListener('resize', placeTally)
+
 new HalfBakedDemo(
   {
     stageHost,
@@ -69,8 +89,14 @@ new HalfBakedDemo(
     seed: Number.isFinite(cakeParam) && cakeParam >= 0 ? cakeParam : undefined,
     layout,
     maxHeight: stageMaxHeight,
+    onVerdict: (duel) => tally.record(duel.winner),
+    onFit: () => placeTally(),
   },
 )
+placeTally()
+
+// The used chalkboard: doodles in the margins and the gaps, the ledge at the bottom.
+mountBoard($('demo'))
 
 // The game list's icons (decoration: the names carry the meaning). 2x on phones, 3x from 720 px.
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {

@@ -1,8 +1,88 @@
 /* Landing page only. Mobile first. Always Chalkboard (index.html fixes the palette). */
 
-/* Every block of the page shares the opening's width, so their left edges line up. */
+/*
+ * Every block of the page shares one comfortable width, centered, so wide screens have clear
+ * margins on both sides: the used chalkboard (board.ts) is drawn there.
+ */
 :root {
-  --page-max: 1600px;
+  --page-max: 1280px;
+}
+
+/* ---------- The used chalkboard: margins, gaps, ledge (src/site/board.ts) ---------- */
+
+body {
+  position: relative;
+}
+
+/* Behind everything, the whole height of the page; the content stands in front of it. */
+.board {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.board__side {
+  position: absolute;
+  top: 0;
+  display: flex;
+}
+
+.board__side--left {
+  left: 0;
+}
+
+.board__side--right {
+  right: 0;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* A few chalk marks in the gap between two sections. */
+.chalk-gap {
+  display: flex;
+  justify-content: center;
+  height: calc(var(--u) * 24);
+  overflow: hidden;
+}
+
+/* The chalk ledge along the very bottom of the board: the footer ends with it. */
+.site-footer {
+  padding-bottom: 0;
+}
+
+.ledge {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: calc(var(--u) * 12);
+  overflow: hidden;
+}
+
+/*
+ * The visit's tally next to the cake: under the result on phones; from 1100 px in the column left
+ * of the stage, at its bottom (landing.ts moves it into the scene).
+ */
+.tally {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--u) * 4);
+}
+
+@media (min-width: 1100px) {
+  .duel__scene > .tally {
+    position: absolute;
+    left: auto;
+    bottom: 0;
+    margin: 0;
+  }
 }
 
 /* ---------- The masthead (the poster replaces it) ---------- */

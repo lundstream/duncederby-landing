@@ -106,7 +106,10 @@ export interface DemoOptions {
   maxHeight?: (layout: DuelLayout) => number
   /** Called after the stage changes its scale or layout. */
   onFit?: (choice: ScaleChoice) => void
-  /** Called once per cake, when the verdict is shown (the visit's tally). */
+  /**
+   * Called exactly once per cake that was cut: when the verdict is shown, or when the next cake is
+   * started before that (the visit's tally).
+   */
   onVerdict?: (duel: DuelResult) => void
 }
 
@@ -284,6 +287,8 @@ export class HalfBakedDemo {
   /** Starts a new round with a new (or given) cake, at once. */
   newCake(seed: number = randomSeed()): void {
     cancelAnimationFrame(this.raf)
+    // A cake cut but left before its verdict was shown still counts, exactly once.
+    if (this.duel && !this.verdictShown) this.options.onVerdict?.(this.duel)
     this.cake = generateCake(seed)
     this.prepared = prepareCake(this.cake, this.layout)
     this.host = hostCut(this.cake)
