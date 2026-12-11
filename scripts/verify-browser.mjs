@@ -204,6 +204,7 @@ const RESULT = `(() => {
     hint: q('demo-hint').textContent, hintShown: vis(q('demo-hint')),
     tally: q('tally').getAttribute('aria-label'),
     tallyShown: vis(q('tally')),
+    collapsed: document.querySelector('.poster').dataset.collapsed === 'true',
     controlsOverflow: q('tally').parentElement.scrollWidth > q('tally').parentElement.clientWidth + 1,
     tallyBox: box(q('tally')),
     howBox: box(q('demo-how')),
@@ -220,8 +221,33 @@ const overlap = (a, b) => !!a && !!b && a.left < b.right - 0.5 && a.right > b.le
 const FRAME_AND_CARDS = `(() => {
   const f = document.querySelector('.poster__frame').getBoundingClientRect()
   const cards = [...document.querySelectorAll('.modes .mode')].map((c) => c.getBoundingClientRect())
-  return { frame: { left: Math.round(f.left), right: Math.round(f.right) }, cards: { left: Math.round(Math.min(...cards.map((c) => c.left))), right: Math.round(Math.max(...cards.map((c) => c.right))) } }
+  const sc = document.getElementById('duel-scene')
+  const s = sc.getBoundingClientRect()
+  const pseudo = getComputedStyle(sc, '::before')
+  const cv = document.querySelector('#demo-stage canvas').getBoundingClientRect()
+  return { frame: { left: Math.round(f.left), right: Math.round(f.right) }, cards: { left: Math.round(Math.min(...cards.map((c) => c.left))), right: Math.round(Math.max(...cards.map((c) => c.right))) },
+    band: { left: Math.round(s.left + parseFloat(pseudo.left)), right: Math.round(s.right - parseFloat(pseudo.right)), top: Math.round(s.top + parseFloat(pseudo.top)), bottom: Math.round(s.bottom - parseFloat(pseudo.bottom)), color: pseudo.backgroundColor },
+    canvas: { left: Math.round(cv.left), right: Math.round(cv.right), top: Math.round(cv.top), bottom: Math.round(cv.bottom) } }
 })()`
+
+/**
+ * The stage's band spans the column to the outer edges of the poster's and the cards' rings (the
+ * frame's box plus the 2 px ring), as tall as the stage, in the stage's color, with the stage
+ * centred in it; on a phone narrower than the stage the stage covers the band.
+ */
+function bandSpansColumn(a) {
+  const ringL = a.frame.left - 2
+  const ringR = a.frame.right + 2
+  const stage = resolveColor(CHALK, 'stage')
+  const color = toHexRgb(a.band.color) === stage
+  const tall = Math.abs(a.band.top - a.canvas.top) <= 1 && Math.abs(a.band.bottom - a.canvas.bottom) <= 1
+  if (a.canvas.right - a.canvas.left > a.band.right - a.band.left) return { ok: color && tall && a.canvas.left <= a.band.left && a.canvas.right >= a.band.right, detail: `stage ${a.canvas.left}-${a.canvas.right} covers the band ${a.band.left}-${a.band.right}` }
+  // Centred in the band; on a phone, where the stage runs edge to edge and is centred on the
+  // screen, the column's centre is 2 px left of the screen's (the cards' shadow is on the right).
+  const off = (a.canvas.left + a.canvas.right) / 2 - (a.band.left + a.band.right) / 2
+  const centred = Math.abs(off) <= (a.phone ? 2 : 1)
+  return { ok: color && tall && Math.abs(a.band.left - ringL) <= 1 && Math.abs(a.band.right - ringR) <= 1 && centred, detail: `band ${a.band.left}-${a.band.right}, the rings ${ringL}-${ringR}, stage ${a.canvas.left}-${a.canvas.right}, ${off} px off the band's centre` }
+}
 
 /** The bubble, the stage and where the tail's tip points, in viewport coordinates. */
 const BUBBLE = `(() => {
@@ -281,6 +307,25 @@ async function cutAt(page, input, col) {
 }
 
 const done = (page, ms = 9000) => page.waitFor(`document.getElementById('demo-stage').dataset.state === 'done'`, ms)
+
+/** Waits until the page has stopped moving (the result coming into view after the verdict). */
+async function settle(page) {
+  let last = null
+  for (let i = 0; i < 30; i++) {
+    await sleep(120)
+    const y = await page.evaluate('scrollY')
+    if (y === last) return y
+    last = y
+  }
+  return last
+}
+
+/**
+ * Logs every frame in the page: the scroll, whether the poster is collapsed, and where the logo
+ * plate and the stage stand on screen. Read it back with FRAME_LOG.
+ */
+const START_FRAME_LOG = `(() => { window.__frames = []; const tick = () => { window.__frames.push({ y: scrollY, c: document.querySelector('.poster').dataset.collapsed === 'true', plate: document.querySelector('.poster__label').getBoundingClientRect().top, stage: document.getElementById('demo-stage').getBoundingClientRect().top, panel: !document.getElementById('duel-panel').hidden }); if (window.__frames.length < 600) requestAnimationFrame(tick) }; requestAnimationFrame(tick); return true })()`
+const FRAME_LOG = 'window.__frames'
 
 /** What the duel on a cake and column must show, computed here from the same pure functions. */
 function expectedDuel(seed, col) {
@@ -371,6 +416,16 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: true }, async (page) =
   check('360x800: the bubble belongs to the Host: in the stage, its tail on him, clear of the cake, the line and the knife, no pointer', bub.ok, bub.detail)
   const align = await page.evaluate(FRAME_AND_CARDS)
   check('360x800: the poster frame lines up with the mode cards', Math.abs(align.frame.left - align.cards.left) <= 1 && Math.abs(align.frame.right - align.cards.right) <= 1, JSON.stringify(align))
+  const band = bandSpansColumn({ ...align, phone: true })
+  check('360x800: the stage is wider than the column, so it covers its band and runs edge to edge', band.ok, band.detail)
+})
+
+/* A phone wider than the stage (412 px): the stage's band takes the column, the stage centred in it. */
+await withPage({ width: 412, height: 915, dpr: 2, mobile: true }, async (page) => {
+  await open(page, `${base}/?cake=4242`)
+  const align = await page.evaluate(FRAME_AND_CARDS)
+  const band = bandSpansColumn({ ...align, phone: true })
+  check('412x915: the stage\'s band spans the column to the cards\' outer edges, the stage centred in it', band.ok && Math.abs(align.frame.left - align.cards.left) <= 1, band.detail)
 })
 
 for (const size of [
@@ -386,6 +441,8 @@ for (const size of [
     check(`${size.w}x${size.h} (after fonts and poster): the headline, the whole cake, the knife and its instruction before any scrolling; the poster under 45 %`, r.scrollY === 0 && share <= 0.45 && inView(r.box.h1, r) && inView(cake, r) && inView(aim, r) && inView(r.box.hint, r) && r.hint === INSTRUCTION.mouse, `poster ${Math.round(share * 100)} %, h1 ${fmt(r.box.h1)}, cake ${fmt(cake)}, knife to plate ${fmt(aim)}, "${r.hint}" ${fmt(r.box.hint)}, stage ${r.scale}x (${r.layout})`)
     const align = await page.evaluate(FRAME_AND_CARDS)
     check(`${size.w}x${size.h}: the poster frame lines up with the mode cards, and the wide poster carries the logo, the tagline and the status beside the picture`, Math.abs(align.frame.left - align.cards.left) <= 1 && Math.abs(align.frame.right - align.cards.right) <= 1 && (await page.evaluate(`(() => { const l = document.querySelector('.poster__label').getBoundingClientRect(); const p = document.querySelector('.poster__picture').getBoundingClientRect(); return l.right <= p.left + 1 && Math.abs(l.top - p.top) <= 1 })()`)), JSON.stringify(align))
+    const band = bandSpansColumn(align)
+    check(`${size.w}x${size.h}: the stage's band spans the column to the poster's and the cards' outer edges; the stage keeps its scale, centred in it`, band.ok, band.detail)
     const bub = bubbleBelongs(await page.evaluate(BUBBLE))
     check(`${size.w}x${size.h}: the first brag is "Mine's dead center."; the bubble belongs to the Host; no tally yet`, r.brag === "Mine's dead center." && bub.ok && !r.tallyShown, bub.detail)
     const posters = page.requests.filter((u) => /\/assets\/poster-/.test(u)).map((u) => u.split('/').pop())
@@ -429,7 +486,7 @@ for (const f of FIXTURES) {
         check(`${label}: the comparison shows ${f.col === e.host.cut ? 'one line, "YOU + HOST"' : 'both lines, YOU and HOST'}; the Host lowers his finger`, cmp.compare === wantCompare && cmp.fingerDown === 'true' && cmp.signUp === 'false', `"${cmp.compare}", finger down ${cmp.fingerDown}`)
       }
       await done(page)
-      await sleep(150)
+      await settle(page)
       const r = await page.evaluate(RESULT)
       const agree = duelAgrees(r, e) && r.winner === f.winner && +before.hostCut === e.host.cut
       check(`${label}: panel, verdict, explanation, status and reaction agree with the splits computed here`, agree, `YOU "${r.panelYou}" HOST "${r.panelHost}", "${r.verdict}", explanation "${r.explain}", winner ${r.winner}`)
@@ -442,8 +499,8 @@ for (const f of FIXTURES) {
         check(`${label}: nobody wears the cap`, r.capY === '' && capRoomEmpty(px, r) && r.verdict === (f.winner === 'host' ? VERDICTS.host : VERDICTS.tie), `"${r.verdict}", the cap's room above him empty`)
       }
       const onScreen = inView(r.box.stage, r) && inView(r.box.panel, r) && r.signUp === 'true' && r.panelShown
-      check(`${label}: the scale, the Judge's raised sign and the result panel are on screen together`, onScreen && (size.w === 360 || (inView(r.box.reaction, r) && inView(r.box.button, r))), `panel ${fmt(r.box.panel)}, reaction ${fmt(r.box.reaction)}, button ${fmt(r.box.button)}, scrollY ${r.scrollY}`)
-      if (['visitor win', 'Host win'].includes(f.name)) await page.screenshot(path.join(outDir, `landing-${size.w}-${f.winner === 'you' ? 'win' : 'loss'}.png`))
+      check(`${label}: the scale, the Judge's raised sign, the result panel, the reaction and "One more cake" are on screen together, without scrolling by hand`, onScreen && inView(r.box.reaction, r) && inView(r.box.button, r), `panel ${fmt(r.box.panel)}, reaction ${fmt(r.box.reaction)}, button ${fmt(r.box.button)}, scrollY ${r.scrollY}, poster ${r.collapsed ? 'collapsed' : 'whole'}`)
+      if (['visitor win', 'Host win'].includes(f.name)) await page.screenshot(path.join(outDir, `duel-${size.w}-${f.winner === 'you' ? 'win' : 'loss'}.png`))
       if (size.w === 1366 && f.name === 'visitor win') {
         // A cut cake close up: the stage at its device pixels.
         await page.screenshot(path.join(outDir, 'cut-cake-close-up.png'), { x: r.box.stage.left, y: r.box.stage.top + r.scrollY, width: r.box.stage.right - r.box.stage.left, height: r.box.stage.bottom - r.box.stage.top })
@@ -501,9 +558,14 @@ await withPage({ width: 1366, height: 768, dpr: 1 }, async (page) => {
 })
 
 /* ---------- 4b. The first outcome of a visit: win, loss, opening tie ---------- */
-// For each, on a phone (touch) and at 1366 x 768 (mouse): nothing above or beside the result moves
-// between the cut and the verdict, the tally shows only after a win or a loss (never for an opening
-// tie), it does not overlap the button or overflow its row, and the overlays keep clear of the cast.
+// For each, on a phone (touch) and at 1366 x 768 (mouse): nothing moves between the cut and the
+// verdict (measured as the comparison starts, as the weighing starts and just before the verdict).
+// After it, at 1366 nothing moves at all; on the phone the stage, the Judge's panel, the reaction
+// and "One more cake" (and the tally after a win or a loss) are on screen without scrolling by
+// hand, the poster down to its logo plate. The tally shows only after a win or a loss, never for an
+// opening tie, it does not overlap the button or overflow its row, and the panel keeps clear of
+// the cast.
+const WAIT_PHASE = (p) => `document.getElementById('demo-stage').dataset.phase === '${p}'`
 for (const size of [
   { w: 1366, h: 768, input: 'mouse' },
   { w: 360, h: 800, input: 'touch' },
@@ -516,47 +578,94 @@ for (const size of [
     await withPage({ width: size.w, height: size.h, dpr: size.input === 'touch' ? 2 : 1, mobile: size.input === 'touch' }, async (page) => {
       await open(page, `${base}/?cake=${f.seed}`)
       await cutAt(page, size.input, f.col)
-      await page.waitFor(`document.getElementById('demo-stage').dataset.phase === 'compare'`, 3000)
-      const at = await page.evaluate(RESULT)
+      await page.waitFor(WAIT_PHASE('compare'), 3000)
+      const snaps = [await page.evaluate(RESULT)]
+      await page.waitFor(WAIT_PHASE('weigh'), 4000)
+      snaps.push(await page.evaluate(RESULT))
+      await sleep(900)
+      const late = await page.evaluate(RESULT)
+      if (!late.panelShown) snaps.push(late)
       await done(page)
-      await sleep(400)
+      await settle(page)
       const end = await page.evaluate(RESULT)
       const same = (a, b) => (!a && !b) || (a && b && Math.abs(a.top - b.top) < 0.5 && Math.abs(a.left - b.left) < 0.5)
-      const still = same(at.box.button, end.box.button) && same(at.box.reaction, end.box.reaction) && same(at.howBox, end.howBox) && same(at.box.stage, end.box.stage) && same(at.box.h1, end.box.h1)
+      const keys = (r) => [r.box.button, r.box.reaction, r.howBox, r.box.stage, r.box.h1, r.tallyBox]
+      const untilVerdict = snaps.every((s) => s.scrollY === snaps[0].scrollY && !s.collapsed && keys(s).every((b, i) => same(b, keys(snaps[0])[i])))
       const tallyOk = f.winner === 'tie' ? !end.tallyShown && end.verdict === 'Dead heat.' : end.tallyShown && end.tally === `Tally for this visit: You ${f.winner === 'you' ? 1 : 0}, Host ${f.winner === 'host' ? 1 : 0}.` && !overlap(end.tallyBox, end.box.button) && !end.controlsOverflow
       const cast = await page.evaluate(`(() => { const d = document.getElementById('demo-stage').dataset; const c = document.querySelector('#demo-stage canvas').getBoundingClientRect(); const k = c.width / +d.stageWidth; const p = document.getElementById('duel-panel').getBoundingClientRect(); return { host: { left: c.left + +d.hostX * k, right: c.left + (+d.hostX + 33) * k, top: c.top + +d.hostY * k, bottom: c.top + (+d.hostY + 48) * k }, panel: { left: p.left, right: p.right, top: p.top, bottom: p.bottom } } })()`)
-      check(`${size.w}x${size.h} ${f.name}: nothing moves when the verdict shows; ${f.winner === 'tie' ? '"Dead heat." and no tally' : 'the tally appears beside the button, unclipped'}; the panel clear of the Host`, still && tallyOk && !overlap(cast.panel, cast.host) && !end.bubbleShown, `button ${fmt(at.box.button)} -> ${fmt(end.box.button)}, tally ${end.tallyShown ? fmt(end.tallyBox) : 'hidden'} "${end.tally}", "${end.verdict}"`)
+      const allInView = inView(end.box.stage, end) && inView(end.box.panel, end) && inView(end.box.reaction, end) && inView(end.box.button, end) && (f.winner === 'tie' || inView(end.tallyBox, end))
+      const after = size.w === 360 ? end.collapsed && allInView : !end.collapsed && end.scrollY === 0 && keys(end).slice(0, 5).every((b, i) => same(b, keys(snaps[0])[i]))
+      check(`${size.w}x${size.h} ${f.name}: nothing moves between the cut and the verdict (${snaps.length} looks)`, untilVerdict, `button ${snaps.map((s) => fmt(s.box.button)).join(', ')}, scroll ${snaps.map((s) => s.scrollY).join(', ')}`)
+      check(`${size.w}x${size.h} ${f.name}: ${size.w === 360 ? 'after the verdict the stage, the panel, the reaction, "One more cake"' + (f.winner === 'tie' ? '' : ' and the tally') + ' on screen with no scrolling by hand, the poster down to its plate' : 'nothing moves after the verdict either'}; ${f.winner === 'tie' ? '"Dead heat." and no tally' : 'the tally beside the button, unclipped'}; the panel clear of the Host`, after && tallyOk && !overlap(cast.panel, cast.host) && !end.bubbleShown, `scroll ${end.scrollY}, poster ${end.collapsed ? 'collapsed' : 'whole'}, stage ${fmt(end.box.stage)}, panel ${fmt(end.box.panel)}, reaction ${fmt(end.box.reaction)}, button ${fmt(end.box.button)}, tally ${end.tallyShown ? fmt(end.tallyBox) : 'hidden'} "${end.tally}", "${end.verdict}"`)
       check(`${size.w}x${size.h} ${f.name}: no requests to other hosts, no errors`, thirdParty(page.requests).length === 0 && page.errors.length === 0, page.errors.join(' | '))
     })
   }
 }
 
+/* The phone after the cut: one glide, then the swap to the collapsed poster without a jump. */
+for (const reduced of [false, true]) {
+  await withPage({ width: 360, height: 800, dpr: 2, mobile: true, reducedMotion: reduced }, async (page) => {
+    await open(page, `${base}/?cake=4242`)
+    await page.evaluate(START_FRAME_LOG)
+    await cutAt(page, 'touch', 40)
+    await done(page)
+    await settle(page)
+    await sleep(300)
+    const frames = await page.evaluate(FRAME_LOG)
+    const swap = frames.findIndex((f) => f.c)
+    const before = frames[swap - 1]
+    const atSwap = frames[swap]
+    const glided = frames.filter((f) => !f.c && f.y > 0)
+    const firstShown = frames.findIndex((f) => f.panel)
+    const stillUntilShown = frames.slice(0, Math.max(0, firstShown)).every((f) => f.y === 0 && Math.abs(f.stage - frames[0].stage) < 0.5)
+    const r = await page.evaluate(RESULT)
+    if (!reduced) {
+      check('360x800 touch: after the verdict the page glides up (no scrolling before it), then swaps to the poster\'s plate with nothing on screen moving', swap > 0 && stillUntilShown && glided.length >= 2 && Math.abs(before.plate - atSwap.plate) < 1 && Math.abs(before.stage - atSwap.stage) < 1 && r.scrollY === 0, `${glided.length} frames of glide to ${Math.round(before?.y ?? -1)}, then scroll ${Math.round(atSwap?.y ?? -1)}; plate ${Math.round(before?.plate ?? 0)} -> ${Math.round(atSwap?.plate ?? 0)}, stage ${Math.round(before?.stage ?? 0)} -> ${Math.round(atSwap?.stage ?? 0)}`)
+    } else {
+      check('360x800 touch, reduced motion: the page jumps to the result with no glide; the poster down to its plate; the result readable on screen', swap > 0 && glided.length === 0 && r.collapsed && inView(r.box.panel, r) && inView(r.box.reaction, r) && inView(r.box.button, r) && inView(r.tallyBox, r), `swap at frame ${swap}, ${glided.length} frames of glide, scroll ${r.scrollY}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
+    }
+    // A new cake after that: the page stays, the cake and the instruction are in view.
+    const btn = await page.evaluate(`(() => { const r = document.getElementById('new-cake').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, inView: r.top >= 0 && r.bottom <= innerHeight } })()`)
+    await page.touch('touchStart', btn.x, btn.y)
+    await page.touch('touchEnd', btn.x, btn.y)
+    await sleep(600)
+    const next = await page.evaluate(RESULT)
+    const k = (next.box.stage.bottom - next.box.stage.top) / +next.stageHeight
+    const aim = { ...next.box.stage, top: next.box.stage.top + (+next.aimTop - 19) * k, bottom: next.box.stage.top + +next.aimBottom * k }
+    check(`360x800 touch${reduced ? ', reduced motion' : ''}: "One more cake" is tapped where it stands; the new cake, its knife and the touch instruction are in view and the page does not move`, btn.inView && next.state === 'aim' && next.scrollY === r.scrollY && next.collapsed && inView(aim, next) && inView(next.box.hint, next) && next.hint === INSTRUCTION.touch, `scroll ${r.scrollY} -> ${next.scrollY}, knife to plate ${fmt(aim)}, hint ${fmt(next.box.hint)}`)
+  })
+}
+
 /* ---------- Captures for review, at their stated viewport sizes (device pixel ratio 1) ---------- */
-// The phone captures are 360 x 800 pictures with touch emulation; the visitor's phone result is
-// taken where a visitor sees it: scrolled just far enough to show "One more cake" and the tally
-// under the Judge's outcome (on the first screen the result controls lie below the fold).
+// The phone captures are 360 x 800 pictures with touch emulation, taken exactly as the page leaves
+// them after the verdict: nobody scrolls by hand.
 await withPage({ width: 360, height: 800, dpr: 1, mobile: true }, async (page) => {
   await open(page, `${base}/?cake=4242`)
   await page.screenshot(path.join(outDir, 'landing-360-top.png'))
   await cutAt(page, 'touch', 40)
   await done(page)
-  await sleep(500)
-  const r0 = await page.evaluate(RESULT)
-  const scroll = Math.max(0, Math.ceil(r0.tallyBox.bottom + 12 - r0.vh))
-  await page.evaluate(`scrollTo(0, ${scroll})`)
-  await sleep(300)
+  await settle(page)
   const r = await page.evaluate(RESULT)
   await page.screenshot(path.join(outDir, 'landing-360-result.png'))
-  check('capture: landing-360-result.png, the visitor losing on a phone: the Judge\'s outcome, the tally and "One more cake" in one view', r.winner === 'host' && r.verdict === VERDICTS.host && inView(r.box.panel, r) && inView(r.tallyBox, r) && inView(r.box.button, r), `scrolled ${scroll} px (the result controls start ${Math.round(r0.box.button.top)} px down at the first screen), panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
+  check('capture: landing-360-result.png, the visitor losing on a phone, as the page leaves it: the stage, the Judge\'s outcome, the reaction, "One more cake" and the tally in one view', r.winner === 'host' && r.verdict === VERDICTS.host && r.collapsed && inView(r.box.stage, r) && inView(r.box.panel, r) && inView(r.box.reaction, r) && inView(r.box.button, r) && inView(r.tallyBox, r), `scroll ${r.scrollY} (set by the page), stage ${fmt(r.box.stage)}, panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
+})
+await withPage({ width: 360, height: 800, dpr: 1, mobile: true }, async (page) => {
+  await open(page, `${base}/?cake=4`)
+  await cutAt(page, 'touch', 46)
+  await done(page)
+  await settle(page)
+  const r = await page.evaluate(RESULT)
+  await page.screenshot(path.join(outDir, 'landing-360-win.png'))
+  check('capture: landing-360-win.png, the visitor winning on a phone, as the page leaves it: the Host in the cap, the panel, the reaction, "One more cake" and the tally in one view', r.winner === 'you' && r.verdict === VERDICTS.you && r.capY === r.capRestY && r.collapsed && inView(r.box.stage, r) && inView(r.box.panel, r) && inView(r.box.reaction, r) && inView(r.box.button, r) && inView(r.tallyBox, r), `scroll ${r.scrollY} (set by the page), stage ${fmt(r.box.stage)}, panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
 })
 await withPage({ width: 1366, height: 768, dpr: 1 }, async (page) => {
   await open(page, `${base}/?cake=4`)
   await cutAt(page, 'mouse', 46)
   await done(page)
-  await sleep(500)
+  await settle(page)
   const r = await page.evaluate(RESULT)
   await page.screenshot(path.join(outDir, 'landing-1366-result.png'))
-  check('capture: landing-1366-result.png, the Host losing and wearing the cap, the panel, the reaction, "One more cake" and the tally on the first screen', r.winner === 'you' && r.capY === r.capRestY && inView(r.box.panel, r) && inView(r.box.reaction, r) && inView(r.box.button, r) && inView(r.tallyBox, r) && r.scrollY === 0, `panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
+  check('capture: landing-1366-result.png, the Host losing and wearing the cap, the panel, the reaction, "One more cake" and the tally on the first screen', r.winner === 'you' && r.capY === r.capRestY && inView(r.box.panel, r) && inView(r.box.reaction, r) && inView(r.box.button, r) && inView(r.tallyBox, r) && r.scrollY === 0 && !r.collapsed, `panel ${fmt(r.box.panel)}, button ${fmt(r.box.button)}, tally ${fmt(r.tallyBox)}`)
 })
 
 /* ---------- 5. The tally, and "One more cake" during a reveal ---------- */
@@ -663,17 +772,21 @@ await withPage({ width: 360, height: 800, dpr: 2, mobile: true }, async (page) =
   const stillAiming = (await page.evaluate(`document.getElementById('demo-stage').dataset.state`)) === 'aim'
   const movedBothWays = cuts.some((v, i) => i > 0 && v > cuts[i - 1]) && cuts.some((v, i) => i > 0 && v < cuts[i - 1])
   check('touch: the cut follows the finger both ways and nothing is cut before release', movedBothWays && stillAiming, `columns ${cuts.join(' ')}`)
+  const whileAiming = await page.evaluate('scrollY')
   await page.touch('touchEnd', c.x, c.y)
+  const atRelease = await page.evaluate('scrollY')
   await done(page)
+  await settle(page)
   const r = await page.evaluate(RESULT)
   const e = expectedDuel(4242, +r.cut)
-  check('touch: releasing cuts at the last finger position; the page did not scroll; the panel is on the first screen and agrees', +r.cut === cuts[cuts.length - 1] && r.scrollY === 0 && inView(r.box.panel, r) && duelAgrees(r, e), `cut at column ${r.cut}, "${r.panelYou}" vs "${r.panelHost}", scrollY ${r.scrollY}`)
-  const btn = await page.evaluate(`(() => { const b = document.getElementById('new-cake'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+  check('touch: releasing cuts at the last finger position; the page did not move while aiming or at the release; after the verdict the panel and "One more cake" are on screen and agree', +r.cut === cuts[cuts.length - 1] && whileAiming === 0 && atRelease === 0 && inView(r.box.panel, r) && inView(r.box.button, r) && duelAgrees(r, e), `cut at column ${r.cut}, "${r.panelYou}" vs "${r.panelHost}", scroll ${whileAiming} aiming, ${atRelease} at release, ${r.scrollY} after`)
+  // Tapped where it stands: nobody scrolls by hand.
+  const btn = await page.evaluate(`(() => { const r = document.getElementById('new-cake').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
   await page.touch('touchStart', btn.x, btn.y)
   await page.touch('touchEnd', btn.x, btn.y)
   await sleep(300)
   const again = await page.evaluate(RESULT)
-  check('touch: tapping "One more cake" gives a new cake with the touch instruction back', again.state === 'aim' && again.seed !== r.seed && again.hintShown && again.hint === INSTRUCTION.touch && again.bubbleShown, `cake ${r.seed} -> ${again.seed}, "${again.hint}"`)
+  check('touch: tapping "One more cake" gives a new cake with the touch instruction back, in view', again.state === 'aim' && again.seed !== r.seed && again.hintShown && again.hint === INSTRUCTION.touch && again.bubbleShown && inView(again.box.hint, again), `cake ${r.seed} -> ${again.seed}, "${again.hint}" ${fmt(again.box.hint)}`)
 })
 
 /* ---------- 7. The page ---------- */
@@ -791,6 +904,37 @@ for (const size of [
     const toHex = (rgb) => hex(...rgb.match(/\d+/g).slice(0, 3).map(Number))
     const ratio = contrastRatio(toHex(plate.ink), toHex(plate.bg))
     check(`${tag}: the tagline and the status sit on a solid palette plate${plate.onPicture ? ' over the painting' : ' under the painting'}, readable`, plate.inPlate && PALETTES.chalkboard.has(toHex(plate.bg)) && ratio >= 4.5, `plate ${toHex(plate.bg)}, text ${toHex(plate.ink)}, contrast ${ratio.toFixed(1)}:1`)
+  })
+}
+
+/* The board runs to the bottom edge at every window height: the ledge's wood, then the board's green. */
+for (const size of [
+  { w: 1920, h: 1080 },
+  { w: 1280, h: 3200 },
+  { w: 360, h: 800, mobile: true },
+]) {
+  await withPage({ width: size.w, height: size.h, dpr: 1, mobile: !!size.mobile }, async (page) => {
+    await open(page, `${base}/`)
+    await sleep(400)
+    const m = await page.evaluate(`(() => { const f = document.querySelector('.site-footer').getBoundingClientRect(); return { doc: document.documentElement.scrollHeight, footerBottom: Math.round(f.bottom + scrollY), vh: innerHeight } })()`)
+    const file = path.join(outDir, `bottom-${size.w}x${size.h}.png`)
+    await page.screenshot(file, { x: 0, y: m.doc - 40, width: size.w, height: 40 })
+    const png = PNG.sync.read(fs.readFileSync(file))
+    const hexAt = (x, y) => {
+      const i = (y * png.width + x) * 4
+      return hex(png.data[i], png.data[i + 1], png.data[i + 2])
+    }
+    const row = (y, color) => {
+      for (let x = 4; x < png.width - 4; x += 5) if (hexAt(x, y) !== color) return false
+      return true
+    }
+    const bg = resolveColor(CHALK, 'bg')
+    const wood = resolveColor(CHALK, 'cake-shade')
+    const bottom = [1, 2, 3, 4].every((k) => row(png.height - k, bg))
+    let woodRow = -1
+    for (let y = png.height - 1; y >= png.height - 16 && woodRow < 0; y--) if (row(y, wood)) woodRow = y
+    const greenBelow = woodRow >= 0 && [...Array(png.height - 1 - woodRow).keys()].every((k) => row(woodRow + 1 + k, bg))
+    check(`${size.w}x${size.h}: under the ledge's wood the board's green runs to the bottom edge, no dark strip; the footer ends ${m.doc > m.vh ? 'the page' : 'the window, taller than the page'}`, bottom && greenBelow && m.footerBottom === m.doc && m.doc >= m.vh, `page ${m.doc}, window ${m.vh}, footer bottom ${m.footerBottom}, ${png.height - 1 - woodRow} px of green under the wood`)
   })
 }
 

@@ -96,6 +96,20 @@ Kept local: no push and no deploy without explicit approval. The captures are sh
 | L3 | A used board (wiping in the margins, two or three motifs, no gap marks), Party copy, the invitation's room | Done (gap marks and small doodles removed; wiping down both margins, uneven and seeded per slot; two motifs at fixed places on wide screens; quiet area by the invitation, its heading yellow; Party copy shortened; ledge kept) |
 | L4 | Verify locally and show the captures | Done (1124 unit tests, `check:dist` clean, local production image healthy, 134/134 browser checks; captures shown). Pushed on approval as 88aeda7; live two minutes later; ten cakes played on the public site, recorded in `docs/verification.md` |
 
+## After the cut (eighth brief)
+
+Pushed 88aeda7 on approval and played ten cakes on the public site first (recorded in
+`docs/verification.md`). Everything below is local until the owner approves another push.
+
+| # | Item | Status |
+|---|------|--------|
+| E1 | After the cut on a phone: the verdict and "One more cake" in view without scrolling by hand | Done (the poster collapses to its plate behind one glide at the verdict; reduced motion jumps; nothing moves before the verdict) |
+| E2 | Eraser patches that look wiped, not flat blobs | Done (dust in short runs, dithered edges, bands, a trail in the wipe's direction, at most 55 % cover) |
+| E3 | The dashed motif right of the stage replaced by something drawn by hand and partly wiped | Done (a loose spiral in one uneven line, rubbed out by one eraser pass) |
+| E4 | The stage's band across the content column | Done (to the rings' outer edges; the stage centred in it from 720 px) |
+| E5 | No black strip under the ledge; the board to the bottom edge at every window height | Done (no dark underside; the footer at the window's bottom when the page is short) |
+| E6 | Tests, browser pass, captures | Done locally (1135 unit tests, `check:dist` clean, local image healthy, 152/152 browser checks); waiting for the owner's answer, no push |
+
 ## Notes
 
 - Commit after each completed numbered item. Never stop inside an item.

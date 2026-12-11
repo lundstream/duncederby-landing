@@ -1,16 +1,49 @@
 # Verification record
 
-What was checked, how, and what is still unverified. Latest run: 2026-12-11 (the public site after
-the push of the sixth and seventh briefs, commit 88aeda7).
+What was checked, how, and what is still unverified. Latest run: 2026-12-11 (after the cut, eighth
+brief). **Local only: the eighth brief has not been pushed**; the public site serves 88aeda7.
 
 ## How to repeat it
 
 ```sh
-npm test                                   # 1124 unit tests
+npm test                                   # 1135 unit tests
 npm run build && npm run check:dist        # build output: hosts, colors, file types, images, cast, cover, poster
 docker compose up -d --build               # production image (nginx), healthcheck must turn healthy
-npm run verify:browser -- http://localhost:8080   # 134 checks in headless Edge/Chrome, pictures in .verify/
+npm run verify:browser -- http://localhost:8080   # 152 checks in headless Edge/Chrome, pictures in .verify/
 ```
+
+## After the cut (eighth brief), local production image
+
+Headless Edge against the production Docker image built from the working tree (`LANDING_PORT=8089`):
+152 of 152 checks passed, plus 1135 unit tests and a clean `check:dist`.
+
+| Area | What was done | Result |
+|------|---------------|--------|
+| The phone after the cut | A first win (cake 4, column 46), a first loss (4242, 40) and an opening tie (45, 42) by touch at 360 x 800, looked at as the comparison starts, as the weighing starts and just before the verdict, then after it | Nothing moves before the verdict (the button at 777 to 821 and the page at 0 in every look). After it, without scrolling by hand: the poster down to its plate, the stage 174 to 590, the panel 183 to 285, the reaction 598 to 618, "One more cake" 624 to 668, the tally 680 to 736 (win and loss) |
+| The glide and the swap | Every frame logged in the page from the cut | No scroll before the panel shows; then 12 frames of glide to 153 px, and in the next frame the collapsed poster at scroll 0 with the plate (18) and the stage (174) where they were. Reduced motion: no glide frame, the page put there at once, everything on screen |
+| A new cake after that | "One more cake" tapped where it stands | The page does not move (scroll 0 to 0); the knife to the plate at 324 to 568, "Drag to aim. Release to cut." at 598 to 622 |
+| Touch | Drag both ways, release | The page did not move while aiming or at the release; the cut lands at the finger's last column |
+| 1366 x 768 | The same three outcomes by mouse, and keyboard with and without reduced motion | Nothing moves at all, before or after the verdict; the poster stays whole; the panel, the reaction, the button and the tally on the first screen |
+| The stage's band | Its edges against the poster frame and the cards | 75 to 1287 at 1366 and 352 to 1564 at 1920, exactly the rings' outer edges, in the stage's color, as tall as the stage, the stage 0 px off its centre. At 412 px: 16 to 392, the stage 2 px off centre (centred on the screen). At 360 px the stage (0 to 360) covers it |
+| The board | Every pixel of both margins at 1920 x 1080; unit tests on single marks | Only the lighter board green and chalk dust; nothing beside the invitation. Patches: never a 3 x 3 block, under 28 % covered overall, sparser at the edges, one end at least 1.5 times denser than the other in 34 or more of 40. A hand-drawn line: at least four different stretch lengths between dry gaps, thicker in places only |
+| The bottom edge | The last 40 px of the page, read pixel by pixel | 1920 x 1080 and a 1280 x 3200 window (taller than the page): the ledge's wood, then 6 px of board green to the edge; 360 x 800: 4 px. The footer ends the page, or the window when that is taller |
+
+Captures for review in `.verify/`, at their stated viewport sizes (device pixel ratio 1), as the
+page leaves them: `landing-1920-full-page.png` (before the cut), `landing-360-result.png` (cake
+4242, column 40, by touch: the visitor loses), `landing-360-win.png` (cake 4, column 46, by touch:
+the visitor wins, the Host in the cap) and `landing-1366-result.png` (cake 4, column 46: the Host
+in the cap).
+
+### Not verified in this run
+
+- **How the glide feels on a real phone.** Headless Chrome's smooth scroll took 12 frames (about
+  200 ms); Safari and Firefox pace it differently. The swap waits until the page has stopped, so
+  only the duration changes.
+- **Safari's scroll anchoring and its address bar.** A phone whose toolbar collapses while the page
+  glides has a viewport that changes height mid-glide; the swap needs the painting out of sight,
+  not an exact height, but this was not tried on a device.
+- **How dim the new patches look on a real display**, judged only from screenshots.
+- **The public site.** Not pushed.
 
 ## The public site after the push (2026-12-11)
 
