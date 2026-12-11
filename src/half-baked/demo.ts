@@ -239,8 +239,18 @@ export class HalfBakedDemo {
     // Labels are pixel text: draw again once the font is in.
     redrawWhenFontsLoad(() => this.draw())
     window.addEventListener('resize', () => this.syncLayout())
+    // The bubble and the panel change size when the font arrives or their text changes, and the
+    // scene moves when the page above it does: place them again whenever any of that happens.
+    const ro = new ResizeObserver(() => this.placeOverlays())
+    for (const node of [el.bubble, el.panel, el.scene]) ro.observe(node)
     this.syncHint()
     this.newCake(options.seed)
+  }
+
+  /** Sizes the stage again (after the page above it has changed, for example when fonts arrive). */
+  refit(): void {
+    this.stage.fit()
+    this.placeOverlays()
   }
 
   /** The stage's current scale. */
@@ -617,9 +627,10 @@ export class HalfBakedDemo {
         left = spot.side === 'right' ? Math.min(bx + bw - w, Math.max(bx, ax + tail)) : Math.max(bx, Math.min(bx + bw - w, ax - tail - w))
         top = Math.max(by, Math.min(by + bh - h, ay - h / 2))
       } else {
-        // Beside the stage the overlay keeps its natural width (one line each); the page keeps a
-        // column for it (--duel-side in landing.css).
-        el.style.maxWidth = ''
+        // Beside the stage the overlay keeps to the column the page leaves it (--duel-side in
+        // landing.css), from the stage's edge to the scene's, and wraps inside it.
+        const room = spot.side === 'left' ? ax - tail : scene.width - ax - tail
+        el.style.maxWidth = `${Math.floor(room)}px`
         const w = el.offsetWidth
         const h = el.offsetHeight
         left = spot.side === 'left' ? ax - tail - w : ax + tail

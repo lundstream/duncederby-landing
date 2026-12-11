@@ -14,10 +14,13 @@
  *    or fully transparent. The one exception is the social preview, a painted cover: it must be
  *    byte for byte the committed assets/social/cover-1200x630.png (1200 x 630, no metadata chunks).
  *    og:image on every page points at a file of the build with the declared size and an alt text.
+ * 3b. The poster (painted): its AVIF and JPEG files must be byte for byte the committed ones,
+ *    each within its budget; no other photo or painting ships.
  * 4. Only the site's own file types; nothing from docs/reference/.
  * 5. The imported cast (Host and Judge) is in the bundle, built from the committed role grids.
  * Rendered colors per palette are checked in a real browser by scripts/verify-browser.mjs.
  */
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative } from 'node:path'
@@ -26,6 +29,7 @@ import { DEFAULT_PALETTE } from '../src/profile/defaults.ts'
 import { PALETTE_IDS, PALETTES, ROLES } from '../src/profile/palettes.ts'
 import { host48, judge48 } from '../src/profile/sprites/art/cast.ts'
 import { BASE_LEGEND, gridToRows } from '../src/profile/sprites/grid.ts'
+import { POSTER, type PosterManifest } from '../src/site/poster.ts'
 import { COVER, COVER_CHUNKS, pngChunkTypes } from '../src/site/social.ts'
 
 const require = createRequire(import.meta.url)
@@ -208,10 +212,32 @@ for (const f of files.filter((f) => f.endsWith('.ico'))) {
   }
 }
 
+/* ---------- 3b. The poster: painted, exempt only as its committed bytes ---------- */
+
+// The landing page's poster is the painted cover (src/site/poster.ts). Its AVIF and JPEG files are
+// the only images exempt from the palette check, and only when each is byte for byte a file of
+// the committed manifest; every manifest file must be in the build and within its budget.
+const posterManifest = JSON.parse(readFileSync(new URL(`../${POSTER.manifest}`, import.meta.url), 'utf8')) as PosterManifest
+const posterByHash = new Map(posterManifest.files.map((p) => [p.sha256, p]))
+const shippedPoster = new Set<string>()
+for (const f of files.filter((f) => /\.(avif|jpe?g|webp|gif)$/i.test(f))) {
+  const data = readFileSync(f)
+  const entry = posterByHash.get(createHash('sha256').update(data).digest('hex'))
+  if (!entry) {
+    findings.push(`${rel(f)}: an image that is not one of the committed poster files`)
+    continue
+  }
+  shippedPoster.add(entry.file)
+  const budget = POSTER.budget[entry.crop]
+  if (data.length > budget) findings.push(`${rel(f)}: ${data.length} bytes, over the ${budget} byte budget of the ${entry.crop} poster`)
+  else notes.push(`${rel(f)}: the committed ${entry.file} (${entry.width}x${entry.height}, ${data.length} bytes; painted, exempt from the palette check)`)
+}
+for (const p of posterManifest.files) if (!shippedPoster.has(p.file)) findings.push(`${p.file}: a poster file of the manifest is missing from the build`)
+
 /* ---------- 4. Only the site's own files ---------- */
 
 // Reference material (photos, sound sketches under docs/reference/) is for drawing, never shipped.
-const SHIPPED = /\.(html|css|js|png|ico|svg|woff2?|txt|xml|json|webmanifest)$/
+const SHIPPED = /\.(html|css|js|png|ico|svg|woff2?|txt|xml|json|webmanifest|avif|jpg)$/
 for (const f of files) {
   const r = rel(f)
   if (!SHIPPED.test(r)) findings.push(`${r}: file type the site does not ship`)

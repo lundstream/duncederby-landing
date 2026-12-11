@@ -8,6 +8,7 @@ import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
 import { TallyView, mountBoard } from './board.ts'
 import { GAME_ICONS, isGameIconId } from './game-icons.ts'
+import { PIN, TAPE } from './poster-art.ts'
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id)
@@ -18,9 +19,22 @@ const $ = <T extends HTMLElement>(id: string): T => {
 // The landing page is always Chalkboard (<html data-palette-fixed>); ?font= still works.
 initTheme()
 
-// The wordmark. The container carries the accessible name, the canvas is decoration.
+// The poster's wordmark: 2x, or 3x on a large poster. The container carries the accessible name,
+// the canvas is decoration. The pins and the tape that hold the poster: 2x on phones, 3x above.
 const wide = window.matchMedia('(min-width: 720px)')
-mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 4 : 2 }) })
+const posterFrame = document.querySelector<HTMLElement>('.poster__frame')
+const logoScale = (): number => (wide.matches && (posterFrame?.clientWidth ?? 0) >= 820 ? 3 : 2)
+const logo = mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fixed', cssScale: logoScale() }) })
+// A large poster puts the tagline's plate right of the logo: tell the CSS how wide the logo is.
+const logoWidth = (): void => posterFrame?.style.setProperty('--logo-w', `${logo.choice.cssWidth}px`)
+new ResizeObserver(() => {
+  logo.fit()
+  logoWidth()
+}).observe(posterFrame ?? document.body)
+logoWidth()
+for (const el of document.querySelectorAll<HTMLElement>('[data-poster-art]')) {
+  mountGrid(el, el.dataset.posterArt === 'tape' ? TAPE : PIN, { mode: () => ({ kind: 'fixed', cssScale: wide.matches ? 3 : 2 }) })
+}
 
 // ?cake=<number> starts with a known cake (handy for sharing and for tests).
 const cakeParam = Number.parseInt(new URLSearchParams(location.search).get('cake') ?? '', 10)
@@ -65,7 +79,7 @@ const placeTally = (): void => {
 sideBySide.addEventListener('change', placeTally)
 window.addEventListener('resize', placeTally)
 
-new HalfBakedDemo(
+const demo = new HalfBakedDemo(
   {
     stageHost,
     scene: $('duel-scene'),
@@ -94,6 +108,15 @@ new HalfBakedDemo(
   },
 )
 placeTally()
+
+// The stage is sized from where it starts on the page: size it again once the fonts are in (the
+// headline above it may change height) and whenever the poster above it changes size.
+const refit = (): void => {
+  demo.refit()
+  placeTally()
+}
+void document.fonts.ready.then(refit)
+if (posterFrame) new ResizeObserver(refit).observe(posterFrame)
 
 // The used chalkboard: doodles in the margins and the gaps, the ledge at the bottom.
 mountBoard($('demo'))

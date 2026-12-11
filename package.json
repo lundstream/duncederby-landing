@@ -15,6 +15,7 @@
     "verify:browser": "node --experimental-strip-types --no-warnings scripts/verify-browser.mjs",
     "sprites:sheet": "node --experimental-strip-types --no-warnings scripts/sprite-sheet.ts",
     "cover:import": "node --experimental-strip-types --no-warnings scripts/import-cover.ts",
+    "poster:import": "python scripts/import-poster.py",
     "cast:import": "node --experimental-strip-types --no-warnings scripts/import-cast.ts",
     "palettes:write": "node --experimental-strip-types --no-warnings scripts/write-palette-files.ts"
   },

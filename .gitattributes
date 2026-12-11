@@ -4,3 +4,5 @@
 *.woff binary
 *.woff2 binary
 *.ico binary
+*.avif binary
+*.jpg binary

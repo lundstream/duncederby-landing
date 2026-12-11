@@ -26,6 +26,7 @@ ROTTED belongs to a lost match only, never to a single cut.
 | `npm run verify:browser -- <url>` | Headless Edge/Chrome checks against a running build (routes, palettes per page, touch/keyboard demo, Host loses, capture view, 320 px). Default URL http://localhost:8080. Output in `.verify/`. |
 | `npm run sprites:sheet -- <out.png> [scale]` | Every sprite in all three palettes on one PNG, for review. |
 | `npm run cover:import` | Re-import the social preview cover from `docs/reference/` into `assets/social/cover-1200x630.png` (pixels only). Only needed when the cover changes. |
+| `npm run poster:import` | Re-import the landing page's poster (desktop and phone crops, AVIF and JPEG) from `docs/reference/dunce_derby_cover_v2.png` into `assets/poster/`. Needs Python 3 with Pillow 11.3+. Only needed when the cover or a crop changes. |
 | `npm run cast:import` | Re-import the Host and the Judge from `docs/reference/sprites/` (Chalkboard PNGs) into `src/profile/sprites/art/cast.ts`. Only needed when the source art changes. |
 | `npm run palettes:write` | Regenerate `assets/palettes/*.hex` and `*.gpl` after changing a palette. |
 | `node --experimental-strip-types scripts/write-sprite-table.ts` | Regenerate the sprite table in the docs after changing a sprite's size. |
@@ -60,6 +61,10 @@ Deploy: Portainer stack from this Git repository, see README.md.
 | `src/site/game-icons.ts` | The 16 x 16 pixel icons the game list refers to (a new game may reuse one). |
 | `src/site/vite/landing-content.ts` | Renders the content files into `index.html` at build time (`<!-- landing:... -->`). |
 | `src/site/social.ts`, `assets/social/` | The social preview: the committed cover illustration (painted, exempt from the palette check). |
+| `src/site/poster.ts`, `assets/poster/`, `scripts/import-poster.py` | The poster at the top of the landing page: the painted cover's crops and their manifest (exempt from the palette check by hash). |
+| `src/half-baked/host.ts`, `duel.ts` | The Host's cut per cake and the duel's verdict and texts. |
+| `src/site/board.ts`, `chalk.ts`, `tally.ts`, `poster-art.ts` | The used chalkboard (margins, gaps, ledge), the visit's tally, the poster's pins and tape. Landing only. |
+| `src/profile/sprites/art/cast-poses.ts` | The cast's poses (patches on the imported grids) and the cap the Host wears. |
 | `src/profile/sprites/art/cast.ts` | The Host and the Judge, imported from Chalkboard PNGs (`npm run cast:import`). |
 | `assets/sprites/` | Optional hand-made PNGs that replace placeholders (validated at build time). |
 | `assets/palettes/` | Palette files for drawing tools (generated). |
@@ -73,9 +78,11 @@ Deploy: Portainer stack from this Git repository, see README.md.
 - Colors: only the 16 colors of the active palette, everywhere (CSS, canvas, generated images).
   CSS uses `var(--c-<role>)` or `var(--c-<alias>)`, `transparent` or `currentColor`; never a literal.
   Canvas code resolves roles through the palette. Nothing fades (alpha creates new colors).
-  The one exception is the social preview cover (painted, never on a page); `check:dist` exempts
-  exactly that file. The landing page is always Chalkboard.
-- On the landing page nobody wears the cap: the logo is the only cap, and it is never decoration.
+  The exceptions are painted art only: the social preview cover (never on a page) and the
+  landing page's poster files (`assets/poster/`); `check:dist` exempts exactly those files, by
+  their committed bytes. The landing page is always Chalkboard.
+- On the landing page the cap is the logo's, and the Host's only after he loses a duel (he wears
+  it until the next cake). Nobody else ever wears it, and it is never decoration.
 - Type: only the `--fs-*` / `--lh-*` steps; they are whole multiples of the font's native size.
 - Pixel art: whole-number scaling only, nearest-neighbor, no free rotation of sprites.
 - What you see is what is scored: the visible cake silhouette is exactly the scored pixel set.

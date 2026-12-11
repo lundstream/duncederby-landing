@@ -640,8 +640,11 @@ they are loaded, so "no color outside the active palette" is checked in three wa
    with a fixed palette (the landing page, Chalkboard) is checked against that palette whatever
    `?palette=` says.
 
-**The one exception: a painted cover.** A site may publish finished, painted cover art as its
-link preview (the Vite plugin's `socialImage` option replaces the generated `social-preview.png`).
-It is never drawn on a page, only named in the preview metadata, so it is not held to a palette.
-`check:dist` exempts exactly that file, by name and by its committed bytes; everything else keeps
-the check.
+**The exceptions: painted art.** A site may publish finished, painted cover art as its link
+preview (the Vite plugin's `socialImage` option replaces the generated `social-preview.png`); it is
+never drawn on a page, only named in the preview metadata. A page may also show painted art as an
+ordinary image, such as the landing page's poster: cropped and scaled like a photo, inside a frame
+that is pixel art in the palette. Neither is held to a palette. `check:dist` exempts exactly those
+files, by their committed bytes (the cover by name, the poster by the hashes in its manifest), and
+the browser check leaves the painting's own box out of its screenshot test; everything else keeps
+the check, the poster's frame, logo, pins and plate included.

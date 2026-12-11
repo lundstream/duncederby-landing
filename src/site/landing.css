@@ -85,25 +85,167 @@ main,
   }
 }
 
-/* ---------- The masthead (the poster replaces it) ---------- */
+/* ---------- The poster: the painted cover pinned to the board ---------- */
 
-.masthead {
+/*
+ * A band at the very top: the poster in a pixel frame (a cream paper mat between two outline
+ * rings, a hard shadow), held by two pins and a strip of tape. The painting scales like an
+ * ordinary image; the frame, the logo, the pins and the tape are pixel art at whole scales.
+ * Phones: the phone crop across the width, the logo, the tagline and the status on a plate under
+ * it. From 720 px: the desktop crop, at most 40 % of the screen's height (less on short screens,
+ * so the cake is on the first screen), the logo on the calm board over the Host's head and the
+ * tagline and status on a plate beside it.
+ */
+.poster {
+  --poster-aspect: 960 / 457;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 3);
+  justify-content: center;
   padding-top: calc(var(--u) * 6);
 }
 
-.masthead__logo {
-  display: flex;
-  justify-content: center;
+.poster__frame {
+  position: relative;
   width: 100%;
+  padding: calc(var(--u) * 2);
+  background: var(--c-paper);
+  box-shadow:
+    var(--pixel-ring),
+    calc(var(--u) * 2) calc(var(--u) * 3) 0 0 var(--c-outline);
 }
 
-.masthead__status {
+.poster__picture {
+  position: relative;
+  box-shadow: var(--pixel-ring);
+}
+
+.poster__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--poster-aspect);
+}
+
+/* Phones: the logo, then the tagline and the status, on a plate under the picture. */
+.poster__label {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  margin-top: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 3);
+  background: var(--c-bg);
+  box-shadow: var(--pixel-ring);
+}
+
+.poster__logo {
+  display: flex;
+  flex: none;
+}
+
+.poster__plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--u);
+  min-width: 0;
+}
+
+.poster__tagline {
+  color: var(--c-text);
+  text-align: left;
+  text-wrap: balance;
+}
+
+.poster__status {
   margin: 0;
 }
+
+/* The pins and the tape: pixel sprites over the frame's edge. */
+.poster__pin,
+.poster__tape {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  pointer-events: none;
+}
+
+.poster__pin--left {
+  top: calc(var(--u) * -3);
+  left: calc(var(--u) * 3);
+}
+
+.poster__pin--right {
+  top: calc(var(--u) * -3);
+  right: calc(var(--u) * 3);
+}
+
+.poster__tape {
+  right: calc(var(--u) * -4);
+  bottom: calc(var(--u) * -4);
+}
+
+@media (min-width: 720px) {
+  .poster {
+    --poster-aspect: 1800 / 887;
+    /* At most 40 % of the screen; on short screens less, so the cake and its result fit. */
+    --poster-h: clamp(200px, calc(100svh - 540px), 40svh);
+    padding-top: calc(var(--u) * 6);
+  }
+
+  .poster__frame {
+    width: min(100%, calc(var(--poster-h) * 1800 / 887 + var(--u) * 4));
+    container: poster / inline-size;
+  }
+
+  /* The logo stands on the calm board above the Host's head, left of the falling cap. */
+  .poster__logo {
+    position: absolute;
+    top: calc(var(--u) * 2 + 4%);
+    left: calc(var(--u) * 2 + 3%);
+  }
+
+  /* A small poster: the tagline and the status in one line on a slim plate under the picture. */
+  .poster__label {
+    justify-content: center;
+    padding: var(--u) calc(var(--u) * 3);
+  }
+
+  .poster__plate {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: calc(var(--u) * 4);
+  }
+
+  .poster__tagline {
+    text-wrap: nowrap;
+  }
+}
+
+/* A large poster: the tagline and the status on a plate beside the logo, on the board. */
+@container poster (min-width: 760px) {
+  /* The label's box dissolves (a plain div, no role is lost): the logo and the plate are placed on the frame. */
+  .poster__label {
+    display: contents;
+  }
+
+  .poster__plate {
+    position: absolute;
+    top: calc(var(--u) * 2 + 4%);
+    left: calc(var(--u) * 2 + 3% + var(--logo-w, 123px) + var(--u) * 4);
+    max-width: 26%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: calc(var(--u) * 2) calc(var(--u) * 3);
+    background: var(--c-bg);
+    box-shadow: var(--pixel-ring);
+  }
+
+  .poster__tagline {
+    text-wrap: balance;
+  }
+}
+
 
 /* ---------- The duel: the headline, the scene, the instruction and the result ---------- */
 
@@ -125,7 +267,7 @@ main,
   line-height: var(--lh-h1);
 }
 
-@media (min-width: 720px) {
+@media (min-width: 720px) and (min-height: 1000px) {
   .duel__title {
     font-size: var(--fs-display);
     line-height: var(--lh-display);
@@ -157,7 +299,7 @@ main,
 /* From 1100 px the bubble and the result panel stand beside the stage: keep a column for each. */
 @media (min-width: 1100px) {
   .duel {
-    --duel-side: clamp(240px, 21vw, 360px);
+    --duel-side: 240px;
   }
 
   .duel__stage {
@@ -315,6 +457,13 @@ main,
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   white-space: nowrap;
+}
+
+/* Beside the stage the column is narrow: the brag and the verdict may wrap, and balance. */
+.bubble[data-mode='side'],
+.result-panel[data-mode='side'] .result-panel__verdict {
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .result-panel[data-mode='side'] {

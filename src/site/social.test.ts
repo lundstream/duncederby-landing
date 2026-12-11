@@ -27,8 +27,9 @@ describe('the social preview cover', () => {
     expect(html).toContain(`<meta property="og:image:height" content="${COVER.height}" />`)
     expect(html).toMatch(/<meta property="og:image:alt" content="[^"]{20,160}" \/>/)
     const body = html.slice(html.indexOf('<body'))
+    // The page shows the painting only as the poster's own crops (assets/poster/), never this file.
     expect(body).not.toContain(COVER.fileName)
-    expect(body).not.toContain('cover')
+    expect(body).not.toContain(COVER.derived.split('/').pop() as string)
   })
 
   // Only where the source is present (it is never committed): the same pixels.

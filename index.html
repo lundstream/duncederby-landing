@@ -34,9 +34,31 @@
     <a class="skip-link" href="#demo">Skip to the cake</a>
 
     <main id="main">
-      <header class="masthead page">
-        <div class="masthead__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
-        <p class="masthead__status"><span class="badge badge--accent">In the making.</span></p>
+      <!--
+        The poster: the painted cover pinned to the board (scripts/import-poster.py). A desktop and
+        a phone crop, AVIF with a JPEG fallback; a phone fetches only the phone file.
+      -->
+      <header class="poster page">
+        <div class="poster__frame">
+          <div class="poster__picture">
+            <picture>
+              <source media="(min-width: 720px)" type="image/avif" width="1800" height="887" sizes="(min-width: 720px) 1000px, 100vw" srcset="/assets/poster/poster-wide-1000.avif 1000w, /assets/poster/poster-wide-1800.avif 1800w" />
+              <source media="(min-width: 720px)" type="image/jpeg" width="1800" height="887" sizes="(min-width: 720px) 1000px, 100vw" srcset="/assets/poster/poster-wide-1000.jpg 1000w, /assets/poster/poster-wide-1800.jpg 1800w" />
+              <source type="image/avif" width="960" height="457" srcset="/assets/poster/poster-phone-960.avif" />
+              <img class="poster__img" src="/assets/poster/poster-phone-960.jpg" width="960" height="457" alt="Poster: the Host grins and shows off his cut while the scale tips under the bigger piece." />
+            </picture>
+          </div>
+          <div class="poster__label">
+            <div class="poster__logo" id="logo" role="img" aria-label="Dunce Derby"></div>
+            <div class="poster__plate">
+              <p class="poster__tagline">Tiny games for one screen and everyone's phones.</p>
+              <p class="poster__status"><span class="badge badge--accent">In the making.</span></p>
+            </div>
+          </div>
+          <span class="poster__pin poster__pin--left" data-poster-art="pin" aria-hidden="true"></span>
+          <span class="poster__pin poster__pin--right" data-poster-art="pin" aria-hidden="true"></span>
+          <span class="poster__tape" data-poster-art="tape" aria-hidden="true"></span>
+        </div>
       </header>
 
       <!-- The duel: the visitor against the Host, on one cake (src/half-baked/demo.ts). -->
