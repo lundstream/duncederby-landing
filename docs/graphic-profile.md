@@ -339,8 +339,24 @@ needs the source files:
    sources are present.
 
 In Chalkboard the cast is exactly the source art. The other palettes recolor it by role like any
-sprite, but it was not drawn for them (the skin is `paper`, the Judge's white is `ink`); use the
-cast where Chalkboard is the palette. The style guide marks these sprites "imported".
+sprite, but it was not drawn for them (the skin is `paper`, the Judge's white is `ink`, the Host's
+headset is light chalk, `muted` with a `plate` highlight); use the cast where Chalkboard is the
+palette. The style guide marks these sprites "imported".
+
+### Poses and the cap
+
+- A pose is a patch on an imported grid (`src/profile/sprites/art/cast-poses.ts`): rows of legend
+  characters where `.` keeps the imported pixel and `-` clears it. A re-import therefore carries
+  through to every pose. The style guide marks them "derived from imported art".
+- `host-48-finger-down`: the Host's pointing finger one pixel lower, the moment his own cut is
+  revealed. Nothing else moves.
+- `judge-48-sign-up`: the Judge lifts his blank sign beside his face for the verdict. The pose is
+  37 px wide because the sign is held out. The sign stays blank; the result is shown next to it,
+  never written on the sprite.
+- `host-cap`: the cap as the Host wears it, the logo's paper cone with its red band in the cast's
+  style. It is drawn over `host-48` at `HOST_CAP_AT` (14 rows above his head), and its bottom
+  edge is `paper-shade` where it sits in his dark hair, because an outline there would melt into
+  the hair. The Host wears it only after he has lost; nobody else ever does.
 
 ### The sprites
 
@@ -356,6 +372,9 @@ The table lists every manifest id and its size. A replacement PNG must have exac
 | `host-avatar-lose` | 32 x 32 | The host in the losing pose (same silhouette) |
 | `host-48` | 33 x 48 | The Host, full figure, pointing (imported Chalkboard art) |
 | `judge-48` | 31 x 47 | The Judge, full figure (imported Chalkboard art) |
+| `host-48-finger-down` | 33 x 48 | The Host with his pointing finger one pixel lower: his own cut is revealed |
+| `judge-48-sign-up` | 37 x 47 | The Judge lifting his blank sign beside his face: the verdict |
+| `host-cap` | 17 x 17 | The cap as the Host wears it, drawn over host-48 at HOST_CAP_AT (only after he loses) |
 | `brain-cell` | 16 x 16 | Brain cell, whole |
 | `brain-cell-cracked` | 16 x 16 | Brain cell, cracked |
 | `viewer-head-1` | 16 x 16 | Viewer head shape 1 (fill p = head color) |

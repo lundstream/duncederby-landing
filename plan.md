@@ -66,6 +66,25 @@ with it, and thinks of a game to pitch. Item 4 was built first because the openi
 | P3 | "What would you make them play?" (six games from one data source with pixel icons), "Got an idea for one?", metadata and social image (the addition: the cover illustration as the social preview) | Done (`src/site/content/games.ts` and `src/site/game-icons.ts`; "Playable here" back to the cake; invitation as plain copy; new title, description and og tags; cover imported once into `assets/social/`, published as `/social-cover.png`, exempt from the palette check by name and bytes; style guide specimens without the 20-second claim; 98/98 browser checks) |
 | P5 | Verify (tests, build, dist check, Docker, browser pass), docs, sensitive-data check, push, check the public site, report | Done (660 unit tests, `check:dist` clean, image healthy, 115/115 browser checks against it (rerun from the start), clean-tree build checked, no sensitive findings; pushed, live after 151 s; headline, one cake by touch and by mouse, the sections and the preview checked on the public site) |
 
+## The moment (sixth brief)
+
+The page pops at one moment: the Host brags, the visitor cuts, the Host is revealed at a worse
+split and the cap lands on him. Everything else exists to get the visitor there. Items keep the
+brief's numbers (M1 to M9); M8 is built first because the duel draws the cap on the Host, then
+the cake, the duel, the board and the tally, the poster, the copy, and the check.
+
+| # | Item | Status |
+|---|------|--------|
+| M8 | The Host's sprite re-imported (headset in light chalk), the cap as an overlay with a paper-shade edge | Done (33 headset pixels changed, all Chalkboard; `host-cap` with a paper-shade edge on his hair; poses `host-48-finger-down` and `judge-48-sign-up` as patches on the imported grids; tests) |
+| M2 | A cake worth cutting (rosettes round the rim, a softer second tone, seeded berries away from the half line, layered cut faces) | Open |
+| M3 | The duel on the cake (the Host's cut per seed, headline, scoring and dead heats, the sequence, the verdict, the cap, reduced motion, accessibility, the cast at the plate) | Open |
+| M4 | Fill the empty green (content width, chalk doodles in the margins and gaps, the ledge, the tally, chalk dust) | Open |
+| M1 | The cover as a poster at the top (crops, frame, logo and plate, first screen on a phone, budget, fallback) | Open |
+| M5 | The modes ("Somebody has to wear the cap.", one line, no "Coming" tags, new copy) | Open |
+| M6 | The games ("Inside the pack", new order and copy, icons at two body lines, bordered status tags) | Open |
+| M7 | The ask ("What's the next cake?", one paragraph) | Open |
+| M9 | Verify, deploy and report | Open |
+
 ## Notes
 
 - Commit after each completed numbered item. Never stop inside an item.

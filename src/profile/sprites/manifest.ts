@@ -8,6 +8,7 @@
  */
 import { brainCell, brainCellCracked } from './art/brain-cell.ts'
 import { host48, judge48 } from './art/cast.ts'
+import { hostCap, hostFingerDown, judgeSignUp } from './art/cast-poses.ts'
 import { dunceCap16, dunceCap32 } from './art/dunce-cap.ts'
 import { hostAvatar, hostAvatarLose } from './art/host.ts'
 import { knife } from './art/knife.ts'
@@ -23,8 +24,11 @@ export interface SpriteEntry {
   description: string
   /** The code-drawn placeholder. Its size is the size a replacement PNG must have. */
   placeholder: PixelGrid
-  /** 'imported': the placeholder was imported from finished palette art (see import-art.ts). */
-  origin?: 'code' | 'imported'
+  /**
+   * 'imported': the placeholder was imported from finished palette art (see import-art.ts).
+   * 'derived': a pose patched onto imported art (see art/cast-poses.ts).
+   */
+  origin?: 'code' | 'imported' | 'derived'
 }
 
 const entries: SpriteEntry[] = [
@@ -35,6 +39,9 @@ const entries: SpriteEntry[] = [
   { id: 'host-avatar-lose', description: 'The host in the losing pose (same silhouette)', placeholder: hostAvatarLose },
   { id: 'host-48', description: 'The Host, full figure, pointing (imported Chalkboard art)', placeholder: host48, origin: 'imported' },
   { id: 'judge-48', description: 'The Judge, full figure (imported Chalkboard art)', placeholder: judge48, origin: 'imported' },
+  { id: 'host-48-finger-down', description: 'The Host with his pointing finger one pixel lower: his own cut is revealed', placeholder: hostFingerDown, origin: 'derived' },
+  { id: 'judge-48-sign-up', description: 'The Judge lifting his blank sign beside his face: the verdict', placeholder: judgeSignUp, origin: 'derived' },
+  { id: 'host-cap', description: 'The cap as the Host wears it, drawn over host-48 at HOST_CAP_AT (only after he loses)', placeholder: hostCap },
   { id: 'brain-cell', description: 'Brain cell, whole', placeholder: brainCell },
   { id: 'brain-cell-cracked', description: 'Brain cell, cracked', placeholder: brainCellCracked },
   ...VIEWER_HEADS.map((g, i) => ({ id: `viewer-head-${i + 1}`, description: `Viewer head shape ${i + 1} (fill p = head color)`, placeholder: g })),

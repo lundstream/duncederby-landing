@@ -191,6 +191,14 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **The style guide's type specimens use the new copy.** They still said "Everyone plays the same 20-second challenge", which the brief removes from the public site.
 - **The browser check renders a fixture (one destination, one null, one blank) into the live page** with the build's render function, then tabs to the link. It exercises the real stylesheet and focus ring without shipping a second page.
 
+## The moment (sixth brief)
+
+- **Items keep the brief's numbers (M1 to M9) and item 8 was built first.** The duel draws the cap on the Host and needs his poses; every item still gets its own commit.
+- **The replaced Host source was imported unchanged.** It differs from the committed grid in 33 pixels, all in the headset (crust and shade became `muted` with a `plate` highlight); every pixel is a Chalkboard color, so the import's own check passed.
+- **Poses are patches on the imported grids, not edited copies.** `.` keeps the imported pixel and `-` clears it, so a re-import carries through to every pose; a patch pixel outside the pose is an error. The manifest gets a third origin, `derived`.
+- **The cap the Host wears keeps the logo cap's red band; its bottom edge is `paper-shade`.** It must read as the same cap as the logo; an outline where it meets his crust-brown hair merged with the hair line, the paper-shade edge separates them. It sits 14 rows above his head (`HOST_CAP_AT`), so a scene leaves that room above him.
+- **The Judge's raised sign is a 37 px wide pose.** The sign is held out beside his face on a bent arm; inside the imported 31 px it would cover his ear. His head, his other side and his legs stay exactly as imported (tested).
+
 ## Verification
 
 - **`scripts/check-dist.ts` checks the build output; `scripts/verify-browser.mjs` checks a running build in headless Edge.** The first proves what is authored, the second what is actually rendered, per palette.

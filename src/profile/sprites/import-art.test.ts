@@ -77,7 +77,8 @@ describe('the committed cast', () => {
   })
 
   it('uses the roles of the source colors and nothing else', () => {
-    expect([...colorsUsed(host48)].sort()).toEqual(['cake-shade', 'danger', 'outline', 'paper', 'paper-shade'])
+    // The Host's headset is light chalk: `muted` with a `plate` highlight (second import).
+    expect([...colorsUsed(host48)].sort()).toEqual(['cake-shade', 'danger', 'muted', 'outline', 'paper', 'paper-shade', 'plate'])
     expect([...colorsUsed(judge48)].sort()).toEqual(['cake', 'cake-shade', 'ink', 'outline', 'paper', 'paper-shade'])
   })
 
