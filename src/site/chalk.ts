@@ -1,25 +1,32 @@
 /**
- * The used chalkboard around the landing page's content (not part of the graphic profile): chalk
- * doodles for the side margins and the gaps between sections, and the chalk ledge along the
- * bottom. Pure functions from a size and a seed to pixel grids, so they are tested in Node.
+ * The used chalkboard around the landing page's content (not part of the graphic profile): the
+ * wiping in the side margins, a few large drawn motifs on wide screens, and the chalk ledge along
+ * the bottom. Pure functions from a size and a seed to pixel grids, so they are tested in Node.
  *
- * - Everything is drawn in the board's quiet tones: chalk lines in `muted` (chalk dust), wiped and
- *   smudged areas in `surface` (the lighter board green). No readable text, no digits.
- * - Drawings are strokes rasterized pixel by pixel (Bresenham), never rotated or scaled sprites.
- * - The margin is cut into slots down the page; each slot draws its own doodle from its own seed
- *   (the side and the slot's index), so nothing repeats as a tile, the two sides are not mirror
- *   images, and a page that grows only adds slots at the bottom: what is drawn above never moves.
+ * - What makes a board look used is the wiping, so that carries the margins: eraser patches, long
+ *   wipe streaks, faint swirls where a cloth has passed and drifts of chalk dust, in the lighter
+ *   board green (`surface`), with a rare speck of chalk dust (`muted`). Uneven, never tiled.
+ * - On wide screens two or three drawn motifs, larger and partly wiped away (a crooked cake with a
+ *   wrong cut through it, overlapping chalk arcs), in chalk dust broken by the wiping, so they stay
+ *   clearly dimmer than the text. No readable text, no digits, nothing that looks like an icon or
+ *   points at a control.
+ * - Lines are rasterized pixel by pixel (Bresenham), never rotated or scaled sprites.
+ * - The margin is cut into slots down the page; each slot is wiped from its own seed (the side and
+ *   the slot's index), and the motifs stand at fixed places on the page, so a page that grows only
+ *   adds wiping at the bottom: what is drawn above never moves.
  * The ledge is drawn for a width: a strip with an eraser and a few sticks of chalk on it.
  */
 import type { ColorName } from '../profile/palettes.ts'
 import { createRng, type Rng } from '../profile/rng.ts'
 import { colorIndex, emptyGrid, TRANSPARENT, type PixelGrid } from '../profile/sprites/grid.ts'
 
-export const DOODLE_KINDS = ['scribble', 'arrow', 'cutline', 'cake', 'circle', 'scale', 'parcel', 'smudge', 'wipe'] as const
-export type DoodleKind = (typeof DOODLE_KINDS)[number]
+/** The only colors of the margins: the lighter board green for wiping, chalk dust for the rest. */
+export const CHALK_COLORS: readonly ColorName[] = ['surface', 'muted']
 
-/** The only colors a doodle uses: chalk dust for lines, the lighter board green for wiped areas. */
-export const CHALK_COLORS: readonly ColorName[] = ['muted', 'surface']
+export const WIPE_KINDS = ['patch', 'streak', 'swirl', 'dust'] as const
+export type WipeKind = (typeof WIPE_KINDS)[number]
+export const MOTIF_KINDS = ['cake', 'arcs'] as const
+export type MotifKind = (typeof MOTIF_KINDS)[number]
 
 type P = [number, number]
 
@@ -31,7 +38,7 @@ class Canvas {
     private readonly box: { x: number; y: number; w: number; h: number },
   ) {}
 
-  /** One pixel, clipped to the doodle's box (a doodle never draws outside its slot). */
+  /** One pixel, clipped to the mark's box (a mark never draws outside its place). */
   dot(x: number, y: number, color: ColorName): void {
     const px = Math.round(x)
     const py = Math.round(y)
@@ -41,8 +48,11 @@ class Canvas {
     this.grid.data[py * this.grid.width + px] = colorIndex(color)
   }
 
-  /** A 1 px chalk line (Bresenham), optionally dashed: `dash` pixels on, `gap` off. */
-  line(a: P, b: P, color: ColorName = 'muted', dash = 0, gap = 0): void {
+  /**
+   * A 1 px line (Bresenham). `keep(i)` decides per pixel whether it is drawn: dry chalk skips a
+   * few, so a line reads dimmer than a solid one.
+   */
+  line(a: P, b: P, color: ColorName, keep: (i: number, x: number, y: number) => boolean = () => true): void {
     let x0 = Math.round(a[0])
     let y0 = Math.round(a[1])
     const x1 = Math.round(b[0])
@@ -53,7 +63,7 @@ class Canvas {
     const sy = y0 < y1 ? 1 : -1
     let err = dx + dy
     for (let i = 0; ; i++) {
-      if (!dash || i % (dash + gap) < dash) this.dot(x0, y0, color)
+      if (keep(i, x0, y0)) this.dot(x0, y0, color)
       if (x0 === x1 && y0 === y1) break
       const e2 = 2 * err
       if (e2 >= dy) {
@@ -67,9 +77,8 @@ class Canvas {
     }
   }
 
-  path(points: readonly P[], color: ColorName = 'muted', closed = false): void {
-    for (let i = 1; i < points.length; i++) this.line(points[i - 1] as P, points[i] as P, color)
-    if (closed && points.length > 2) this.line(points[points.length - 1] as P, points[0] as P, color)
+  path(points: readonly P[], color: ColorName, keep?: (i: number, x: number, y: number) => boolean): void {
+    for (let i = 1; i < points.length; i++) this.line(points[i - 1] as P, points[i] as P, color, keep)
   }
 
   /** A filled polygon (even-odd scanline at pixel centers). */
@@ -89,7 +98,7 @@ class Canvas {
   }
 }
 
-/** A closed wobbly loop around (cx, cy): the base of lopsided cakes, crooked circles and smudges. */
+/** A closed wobbly loop around (cx, cy). */
 function wobble(rng: Rng, cx: number, cy: number, rx: number, ry: number, points: number, jitter: number): P[] {
   const out: P[] = []
   const phase = rng.next() * Math.PI * 2
@@ -101,206 +110,196 @@ function wobble(rng: Rng, cx: number, cy: number, rx: number, ry: number, points
   return out
 }
 
-/* ---------- The doodles ---------- */
-
-/**
- * Draws one doodle of `kind` in the box (x, y, w, h). Every doodle fits its box and keeps a pixel
- * clear of its edge.
- */
-export function drawDoodle(grid: PixelGrid, kind: DoodleKind, box: { x: number; y: number; w: number; h: number }, rng: Rng): void {
-  const c = new Canvas(grid, box)
-  const { x, y, w, h } = { x: box.x + 1, y: box.y + 1, w: box.w - 2, h: box.h - 2 }
-  const cx = x + w / 2
-  const cy = y + h / 2
-  switch (kind) {
-    case 'scribble': {
-      // A row of chalk loops, like testing the chalk.
-      const loops = Math.max(2, Math.floor(w / 9))
-      const r = Math.min(h / 3, w / (loops * 2.2))
-      const pts: P[] = []
-      for (let i = 0; i <= loops * 16; i++) {
-        const t = (i / 16) * Math.PI * 2
-        pts.push([x + r + (i / 16) * ((w - 2 * r) / loops) + Math.cos(t + Math.PI) * r * 0.9, cy + Math.sin(t + Math.PI) * r * (0.8 + 0.2 * Math.sin(i / 7))])
-      }
-      c.path(pts)
-      break
-    }
-    case 'arrow': {
-      // A bent arrow, pointing somewhere off the board.
-      const flip = rng.int(0, 1) === 1
-      const a: P = [flip ? x + w - 1 : x, y + h * (0.6 + rng.next() * 0.3)]
-      const b: P = [flip ? x + 2 : x + w - 3, y + h * (0.1 + rng.next() * 0.3)]
-      const ctl: P = [cx + (rng.next() - 0.5) * w * 0.4, a[1] - h * 0.1]
-      const pts: P[] = []
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12
-        pts.push([(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * ctl[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * ctl[1] + t * t * b[1]])
-      }
-      c.path(pts)
-      const prev = pts[10] as P
-      const dx = b[0] - prev[0]
-      const dy = b[1] - prev[1]
-      const len = Math.hypot(dx, dy) || 1
-      const head = Math.min(6, w / 4)
-      for (const s of [-1, 1]) c.line(b, [b[0] - (dx / len) * head + (-dy / len) * head * 0.7 * s, b[1] - (dy / len) * head + (dx / len) * head * 0.7 * s])
-      break
-    }
-    case 'cutline': {
-      // A dotted cut line, slightly askew, with a short tick at each end.
-      const lean = (rng.next() - 0.5) * w * 0.5
-      c.line([cx - lean / 2, y], [cx + lean / 2, y + h - 1], 'muted', 2, 2)
-      c.line([cx - lean / 2 - 2, y], [cx - lean / 2 + 2, y])
-      c.line([cx + lean / 2 - 2, y + h - 1], [cx + lean / 2 + 2, y + h - 1])
-      break
-    }
-    case 'cake': {
-      // A lopsided cake outline with a cut through it, nowhere near the middle.
-      const outline = wobble(rng, cx, cy, w / 2 - 1, h / 2 - 1, 11, 0.35)
-      c.path(outline, 'muted', true)
-      const side = rng.int(0, 1) === 0 ? -1 : 1
-      const off = cx + side * w * (0.22 + rng.next() * 0.1)
-      c.line([off, y], [off + (rng.next() - 0.5) * 4, y + h - 1], 'muted', 3, 2)
-      break
-    }
-    case 'circle': {
-      // A crooked circle that does not quite close.
-      const pts = wobble(rng, cx, cy, Math.min(w, h) / 2 - 1, Math.min(w, h) / 2 - 1, 14, 0.25)
-      pts.push([(pts[0] as P)[0] + 3, (pts[0] as P)[1] - 2])
-      c.path(pts)
-      break
-    }
-    case 'scale': {
-      // A balance scale with one pan down: the post, the beam and two pans on strings.
-      const tilt = (rng.int(0, 1) === 0 ? -1 : 1) * h * 0.12
-      const top = y + h * 0.25
-      c.line([cx, top], [cx, y + h - 2])
-      c.line([cx - w * 0.2, y + h - 1], [cx + w * 0.2, y + h - 1])
-      const l: P = [x + 2, top + tilt]
-      const r: P = [x + w - 3, top - tilt]
-      c.line(l, r)
-      for (const end of [l, r]) {
-        const pan = end[1] + h * 0.35
-        c.line(end, [end[0] - w * 0.1, pan])
-        c.line(end, [end[0] + w * 0.1, pan])
-        c.line([end[0] - w * 0.14, pan], [end[0] + w * 0.14, pan])
-      }
-      break
-    }
-    case 'parcel': {
-      // A parcel: a box seen from the corner, tied with a string.
-      const bw = w * 0.7
-      const bh = h * 0.55
-      const d = Math.min(w, h) * 0.22
-      const x0 = x + 1
-      const y0 = y + d + 1
-      c.path([[x0, y0], [x0 + bw, y0], [x0 + bw, y0 + bh], [x0, y0 + bh]], 'muted', true)
-      c.path([[x0, y0], [x0 + d, y0 - d], [x0 + bw + d, y0 - d], [x0 + bw, y0]])
-      c.line([x0 + bw + d, y0 - d], [x0 + bw + d, y0 + bh - d])
-      c.line([x0 + bw + d, y0 + bh - d], [x0 + bw, y0 + bh])
-      c.line([x0 + bw / 2, y0], [x0 + bw / 2, y0 + bh], 'muted', 2, 1)
-      c.line([x0 + bw / 2, y0], [x0 + bw / 2 + d, y0 - d], 'muted', 2, 1)
-      break
-    }
-    case 'smudge': {
-      // An eraser smudge: a soft patch of wiped chalk with a few streaks.
-      c.fill(wobble(rng, cx, cy, w / 2 - 1, h / 2 - 1, 9, 0.4), 'surface')
-      for (let i = 0; i < 3; i++) {
-        const sy = y + h * (0.25 + i * 0.22)
-        c.line([x + w * 0.2 + rng.next() * 4, sy], [x + w * 0.75 + rng.next() * 4, sy + rng.next() * 2 - 1], 'surface')
-      }
-      break
-    }
-    case 'wipe': {
-      // A half-wiped area: broad sweeps of the eraser, with the ghost of a line left in it.
-      const bands = Math.max(2, Math.floor(h / 6))
-      for (let i = 0; i < bands; i++) {
-        const by = y + 1 + i * (h / bands)
-        const start = x + rng.next() * w * 0.2
-        const end = x + w * (0.7 + rng.next() * 0.3)
-        c.fill([[start, by], [end, by + 1], [end - 2, by + h / bands - 1], [start + 2, by + h / bands - 2]], 'surface')
-      }
-      c.line([x + w * 0.15, y + h * 0.7], [x + w * 0.45, y + h * 0.3], 'muted', 1, 3)
-      break
-    }
-  }
+/** A slanted band with ragged ends: the shape an eraser leaves when it is swept across. */
+function band(rng: Rng, x0: number, y0: number, x1: number, y1: number, thick: number): P[] {
+  const nx = -(y1 - y0)
+  const ny = x1 - x0
+  const len = Math.hypot(nx, ny) || 1
+  const ox = (nx / len) * thick
+  const oy = (ny / len) * thick
+  const rag = (): number => (rng.next() - 0.5) * thick
+  return [
+    [x0 + rag(), y0 + rag()],
+    [x1 + rag(), y1 + rag()],
+    [x1 + ox + rag(), y1 + oy + rag()],
+    [x0 + ox + rag(), y0 + oy + rag()],
+  ]
 }
 
-/** Kinds that mark (lines) and kinds that wipe (areas); a slot takes one of each kind of turn. */
-const MARKS: readonly DoodleKind[] = ['scribble', 'arrow', 'cutline', 'cake', 'circle', 'scale', 'parcel']
-const WIPES: readonly DoodleKind[] = ['smudge', 'wipe']
+/* ---------- The wiping ---------- */
 
-export interface DoodlePlacement {
-  kind: DoodleKind
+export interface Mark<K extends string = WipeKind> {
+  kind: K
   box: { x: number; y: number; w: number; h: number }
 }
 
 /** Height of one slot of a margin, in virtual pixels. */
-export const SLOT = 64
+export const SLOT = 48
+
+const slotRng = (side: 'left' | 'right', slot: number): Rng => createRng(((side === 'left' ? 0x1ef7 : 0x7a1e) * 7919 + slot * 104_729) >>> 0)
 
 /**
- * The doodles of one slot of a side margin. Deterministic for (side, slot, width): a wider margin
- * gets larger and more doodles. Boxes never overlap and stay inside the slot.
+ * The wiping of one slot of a side margin: none, one or two marks, of uneven kinds and sizes. A
+ * mark may reach a little into the next slot down (streaks and swirls run long), never up.
+ * Deterministic for (side, slot, width).
  */
-export function slotDoodles(side: 'left' | 'right', slot: number, width: number): DoodlePlacement[] {
-  const rng = createRng(((side === 'left' ? 0x1ef7 : 0x7a1e) * 7919 + slot * 104_729) >>> 0)
-  const out: DoodlePlacement[] = []
-  if (width < 18) return out
+export function slotWipes(side: 'left' | 'right', slot: number, width: number): Mark[] {
+  const rng = slotRng(side, slot)
+  const out: Mark[] = []
+  if (width < 12) return out
   const top = slot * SLOT
-  // Wider margins hold two or three doodles per slot, and bigger ones.
-  const count = width >= 110 ? 3 : width >= 60 ? 2 : 1
-  const prevKind = slot > 0 ? slotDoodles.kindOf(side, slot - 1) : null
+  // Uneven: about one slot in five is left alone, a few get two marks.
+  const roll = rng.int(0, 99)
+  const count = roll < 20 ? 0 : roll < 80 ? 1 : 2
   for (let i = 0; i < count; i++) {
-    const wipe = rng.int(0, 99) < 22
-    let kind = wipe ? (WIPES[rng.int(0, WIPES.length - 1)] as DoodleKind) : (MARKS[rng.int(0, MARKS.length - 1)] as DoodleKind)
-    if (i === 0 && kind === prevKind) kind = (MARKS[(MARKS.indexOf(kind) + 1) % MARKS.length] ?? MARKS[0]) as DoodleKind
-    const maxW = Math.min(width - 4, count === 1 ? width - 4 : Math.floor(width * (0.55 + rng.next() * 0.25)))
-    const w = Math.max(14, Math.min(maxW, 16 + rng.int(0, Math.max(0, Math.floor(width / 2)))))
-    const h = Math.max(12, Math.min(SLOT - 6, Math.round(w * (0.5 + rng.next() * 0.45))))
-    for (let tries = 0; tries < 12; tries++) {
-      const bx = 2 + rng.int(0, Math.max(0, width - 4 - w))
-      const by = top + 3 + rng.int(0, Math.max(0, SLOT - 6 - h))
-      const box = { x: bx, y: by, w, h }
-      const free = out.every((o) => bx + w + 3 <= o.box.x || o.box.x + o.box.w + 3 <= bx || by + h + 3 <= o.box.y || o.box.y + o.box.h + 3 <= by)
-      if (free) {
-        out.push({ kind, box })
-        break
-      }
-    }
+    const r = rng.int(0, 99)
+    const kind: WipeKind = r < 34 ? 'patch' : r < 64 ? 'streak' : r < 82 ? 'swirl' : 'dust'
+    const maxW = Math.max(8, width - 2)
+    const w = kind === 'streak' ? maxW : Math.max(8, Math.min(maxW, Math.round(width * (0.3 + rng.next() * 0.55))))
+    const h = kind === 'streak' ? 8 + rng.int(0, SLOT) : kind === 'patch' ? Math.round(w * (0.45 + rng.next() * 0.5)) : kind === 'dust' ? Math.round(w * (0.25 + rng.next() * 0.2)) : Math.round(w * (0.5 + rng.next() * 0.4))
+    const x = kind === 'streak' ? 1 : 1 + rng.int(0, Math.max(0, width - 2 - w))
+    const y = top + rng.int(0, SLOT - 4)
+    out.push({ kind, box: { x, y, w, h: Math.max(6, Math.min(h, SLOT + SLOT / 2)) } })
   }
   return out
 }
 
-/** The kind of a slot's first doodle (so neighboring slots do not start with the same one). */
-slotDoodles.kindOf = (side: 'left' | 'right', slot: number): DoodleKind | null => {
-  const rng = createRng(((side === 'left' ? 0x1ef7 : 0x7a1e) * 7919 + slot * 104_729) >>> 0)
-  const wipe = rng.int(0, 99) < 22
-  return wipe ? (WIPES[rng.int(0, WIPES.length - 1)] as DoodleKind) : (MARKS[rng.int(0, MARKS.length - 1)] as DoodleKind)
-}
-
-/** A whole side margin: `width` x `height` virtual pixels of doodles, wipes drawn first. */
-export function marginGrid(side: 'left' | 'right', width: number, height: number): PixelGrid {
-  const g = emptyGrid(width, height)
-  const slots = Math.ceil(height / SLOT)
-  const all: DoodlePlacement[] = []
-  for (let s = 0; s < slots; s++) all.push(...slotDoodles(side, s, width).filter((d) => d.box.y + d.box.h <= height))
-  const order = [...all.filter((d) => WIPES.includes(d.kind)), ...all.filter((d) => !WIPES.includes(d.kind))]
-  order.forEach((d) => drawDoodle(g, d.kind, d.box, createRng((d.box.x * 131 + d.box.y * 977 + (side === 'left' ? 1 : 2)) >>> 0)))
-  return g
-}
-
-/** The marks in a gap between two sections: a few small doodles spread across `width`. */
-export function gapGrid(seed: number, width: number, height: number, count: number): PixelGrid {
-  const g = emptyGrid(width, height)
-  const rng = createRng((seed * 2_654_435_761) >>> 0)
-  const cell = Math.floor(width / count)
-  for (let i = 0; i < count; i++) {
-    const kind = MARKS[rng.int(0, MARKS.length - 1)] as DoodleKind
-    const w = Math.min(cell - 6, 18 + rng.int(0, 14))
-    const h = Math.min(height - 2, Math.round(w * (0.5 + rng.next() * 0.3)))
-    if (w < 10 || h < 8) continue
-    const box = { x: i * cell + 3 + rng.int(0, Math.max(0, cell - 6 - w)), y: 1 + rng.int(0, Math.max(0, height - 2 - h)), w, h }
-    drawDoodle(g, kind, box, rng)
+/** Draws one wipe mark. */
+function drawWipe(g: PixelGrid, m: Mark, rng: Rng): void {
+  const c = new Canvas(g, m.box)
+  const { x, y, w, h } = m.box
+  const cx = x + w / 2
+  const cy = y + h / 2
+  switch (m.kind) {
+    case 'patch': {
+      // An eraser patch: a soft blob of wiped chalk with a lighter edge on one side.
+      c.fill(wobble(rng, cx, cy, w / 2 - 1, h / 2 - 1, 10, 0.45), 'surface')
+      break
+    }
+    case 'streak': {
+      // A long sweep of the eraser across the margin, slanting a little, ragged at the ends.
+      const rise = (rng.next() - 0.5) * h
+      const thick = 2 + rng.int(0, 3)
+      c.fill(band(rng, x, cy - rise / 2, x + w, cy + rise / 2, thick), 'surface')
+      if (rng.int(0, 1) === 0) c.fill(band(rng, x + w * 0.15, cy - rise / 2 + thick + 2, x + w * 0.85, cy + rise / 2 + thick + 2, 1 + rng.int(0, 1)), 'surface')
+      break
+    }
+    case 'swirl': {
+      // Where a cloth has passed: two or three faint arcs, one inside the other.
+      const rings = 2 + rng.int(0, 1)
+      const start = rng.next() * Math.PI * 2
+      const sweep = Math.PI * (0.9 + rng.next() * 0.8)
+      for (let r = 0; r < rings; r++) {
+        const rx = w / 2 - 1 - r * 3
+        const ry = h / 2 - 1 - r * 3
+        if (rx < 3 || ry < 3) break
+        const pts: P[] = []
+        for (let i = 0; i <= 18; i++) {
+          const t = start + r * 0.4 + (sweep * i) / 18
+          pts.push([cx + Math.cos(t) * rx, cy + Math.sin(t) * ry])
+        }
+        c.path(pts, 'surface')
+      }
+      break
+    }
+    case 'dust': {
+      // A drift of chalk dust, as it settles under a wiped stroke: a low, slanting band of short
+      // smears, thick in the middle and thinning to nothing at the ends, with a rare fleck of
+      // chalk still in it.
+      const rise = (rng.next() - 0.5) * h * 0.6
+      const n = Math.round(w * 1.6)
+      for (let i = 0; i < n; i++) {
+        const t = rng.next()
+        const spread = Math.sin(Math.PI * t) * (h / 4)
+        const px = x + t * w
+        const py = cy - rise / 2 + rise * t + (rng.next() + rng.next() - 1) * spread
+        const run = 1 + rng.int(0, 2)
+        for (let r = 0; r < run; r++) c.dot(px + r, py, 'surface')
+        if (i % 23 === 0) c.dot(px + run, py, 'muted')
+      }
+      break
+    }
   }
+}
+
+/* ---------- The motifs ---------- */
+
+/** Where the motifs stand on the page (CSS px from the top), on which side, and what they are. */
+export const MOTIFS: ReadonlyArray<{ side: 'left' | 'right'; top: number; kind: MotifKind }> = [
+  { side: 'right', top: 560, kind: 'cake' },
+  { side: 'left', top: 1380, kind: 'arcs' },
+  { side: 'right', top: 2140, kind: 'arcs' },
+]
+
+/** A motif needs a margin at least this wide (virtual pixels) to be drawn at all. */
+export const MOTIF_MIN_WIDTH = 48
+
+/** Draws one motif in its box, then wipes part of it away. */
+function drawMotif(g: PixelGrid, kind: MotifKind, box: { x: number; y: number; w: number; h: number }, rng: Rng): void {
+  const c = new Canvas(g, box)
+  const { x, y, w, h } = box
+  const cx = x + w / 2
+  const cy = y + h / 2
+  // Dry chalk: a few pixels of every line are missing, so the drawing reads dimmer than text.
+  const dry = (i: number, px: number, py: number): boolean => (i + px * 7 + py * 13) % 5 !== 0
+  if (kind === 'cake') {
+    // A crooked cake outline with a cut through it, well off its middle.
+    const outline = wobble(rng, cx, cy, w / 2 - 2, h / 2 - 2, 12, 0.32)
+    c.path([...outline, outline[0] as P], 'muted', dry)
+    const off = cx + (rng.int(0, 1) === 0 ? -1 : 1) * w * (0.2 + rng.next() * 0.08)
+    c.line([off - 2, y + 1], [off + 3, y + h - 2], 'muted', (i) => i % 5 < 3)
+  } else {
+    // Overlapping chalk arcs, as if someone tried a circle three times.
+    for (let k = 0; k < 3; k++) {
+      const ox = (rng.next() - 0.5) * w * 0.25
+      const oy = (rng.next() - 0.5) * h * 0.25
+      const rx = w / 2 - 3 - rng.int(0, Math.max(1, Math.floor(w / 8)))
+      const ry = h / 2 - 3 - rng.int(0, Math.max(1, Math.floor(h / 8)))
+      const start = rng.next() * Math.PI * 2
+      const sweep = Math.PI * (1.1 + rng.next() * 0.6)
+      const pts: P[] = []
+      for (let i = 0; i <= 28; i++) {
+        const t = start + (sweep * i) / 28
+        pts.push([cx + ox + Math.cos(t) * rx, cy + oy + Math.sin(t) * ry])
+      }
+      c.path(pts, 'muted', dry)
+    }
+  }
+  // Partly wiped away: a broad sweep of the eraser across a third of it.
+  const sweepY = y + h * (0.25 + rng.next() * 0.5)
+  c.fill(band(rng, x, sweepY - h * 0.12, x + w, sweepY + h * 0.08, Math.max(3, Math.round(h * 0.18))), 'surface')
+}
+
+/**
+ * Motif placements for a margin `width` virtual pixels wide at `scale` CSS px per virtual pixel,
+ * on a page `height` virtual pixels tall with nothing drawn from `clearFrom` down.
+ */
+export function motifsFor(side: 'left' | 'right', width: number, height: number, scale: number, clearFrom: number): Array<Mark<MotifKind>> {
+  if (width < MOTIF_MIN_WIDTH) return []
+  return MOTIFS.filter((m) => m.side === side).flatMap((m) => {
+    const w = Math.min(width - 4, 96)
+    const h = Math.round(w * (m.kind === 'cake' ? 0.62 : 0.8))
+    const y = Math.round(m.top / scale)
+    if (y + h > Math.min(height, clearFrom)) return []
+    return [{ kind: m.kind, box: { x: Math.floor((width - w) / 2), y, w, h } }]
+  })
+}
+
+/**
+ * A whole side margin: `width` x `height` virtual pixels of wiping, and the motifs over it. Nothing
+ * is drawn from `clearFrom` down (the invitation's quiet area above the ledge).
+ */
+export function marginGrid(side: 'left' | 'right', width: number, height: number, options: { scale?: number; clearFrom?: number } = {}): PixelGrid {
+  const g = emptyGrid(width, height)
+  const clearFrom = Math.min(height, options.clearFrom ?? height)
+  const slots = Math.ceil(clearFrom / SLOT)
+  for (let s = 0; s < slots; s++) {
+    for (const m of slotWipes(side, s, width)) {
+      if (m.box.y + m.box.h > clearFrom) continue
+      drawWipe(g, m, createRng((m.box.x * 131 + m.box.y * 977 + (side === 'left' ? 1 : 2)) >>> 0))
+    }
+  }
+  for (const m of motifsFor(side, width, height, options.scale ?? 4, clearFrom)) drawMotif(g, m.kind, m.box, createRng((m.box.y * 31 + (side === 'left' ? 7 : 11)) >>> 0))
   return g
 }
 

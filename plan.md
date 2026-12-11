@@ -93,7 +93,7 @@ Kept local: no push and no deploy without explicit approval. The captures are sh
 |---|------|--------|
 | L1 | The poster frame aligned with the mode cards; the first playable view protected | Done (panel margins on the frame; wide: a board-green field with the logo, tagline and status beside a new crop; 1366 x 768: poster 35 %, instruction ends at 715 px; 1920 x 1080: 34 %, 3x stage, instruction ends at 982 px; phone unchanged, instruction ends at 775 px) |
 | L2 | The opening duel as one scene (bubble anchored in the stage, the first brag, the tally with the result controls) | Done (wide bubble above the Host inside the stage, clear of cake, line and knife; six-pixel tails in stage pixels; no pointer; "Mine's dead center." first; tally beside "One more cake" from the first win or loss, its place kept from the cut; opening tie leaves it out) |
-| L3 | A used board (wiping in the margins, two or three motifs, no gap marks), Party copy, the invitation's room | Open |
+| L3 | A used board (wiping in the margins, two or three motifs, no gap marks), Party copy, the invitation's room | Done (gap marks and small doodles removed; wiping down both margins, uneven and seeded per slot; two motifs at fixed places on wide screens; quiet area by the invitation, its heading yellow; Party copy shortened; ledge kept) |
 | L4 | Verify locally and show the captures | Open |
 
 ## Notes

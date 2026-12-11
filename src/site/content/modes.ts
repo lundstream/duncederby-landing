@@ -27,7 +27,7 @@ export const MODES: readonly PlayMode[] = [
   {
     id: 'party',
     name: 'Party',
-    text: 'Three to eight friends, one TV, everyone on their phone. Settle it on the big screen.',
+    text: '3 to 8 friends. One TV. Everyone plays on their phone.',
     destination: null,
   },
   {

@@ -113,7 +113,7 @@ void document.fonts.ready.then(refit)
 if (posterFrame) new ResizeObserver(refit).observe(posterFrame)
 
 // The used chalkboard: doodles in the margins and the gaps, the ledge at the bottom.
-mountBoard($('demo'))
+mountBoard($('demo'), $('invite-title').closest<HTMLElement>('section') ?? undefined)
 
 // The game list's icons (decoration: the names carry the meaning): 3x, about two lines of body text.
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {

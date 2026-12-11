@@ -45,14 +45,6 @@ main,
   z-index: 1;
 }
 
-/* A few chalk marks in the gap between two sections. */
-.chalk-gap {
-  display: flex;
-  justify-content: center;
-  height: calc(var(--u) * 24);
-  overflow: hidden;
-}
-
 /* The chalk ledge along the very bottom of the board: the footer ends with it. */
 .site-footer {
   padding-bottom: 0;
@@ -810,7 +802,12 @@ main,
 
 /* "What's the next cake?": one paragraph of ordinary copy, not a button, a link or a form. */
 .invite {
-  padding-bottom: calc(var(--u) * 8);
+  padding-bottom: calc(var(--u) * 16);
+}
+
+/* The ask's heading in the yellow chalk of the other names; its area stays clear of the board's marks. */
+.invite .section__heading {
+  color: var(--c-primary);
 }
 
 /* About 45 to 50 characters per line at the lead step (2x from 720 px). */

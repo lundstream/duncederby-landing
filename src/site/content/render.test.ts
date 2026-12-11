@@ -23,7 +23,7 @@ describe('mode cards', () => {
   it('ships the brief copy', () => {
     expect(MODES.map((m) => m.text)).toEqual([
       'One daily challenge. Just you and the Judge.',
-      'Three to eight friends, one TV, everyone on their phone. Settle it on the big screen.',
+      '3 to 8 friends. One TV. Everyone plays on their phone.',
       'You play against your chat. Everyone sees who beat you.',
     ])
   })

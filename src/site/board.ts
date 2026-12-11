@@ -1,14 +1,14 @@
 /**
- * The used chalkboard on the landing page (not part of the graphic profile): doodles in the side
- * margins down the whole page, a few marks in the gaps between sections, the chalk ledge along the
- * bottom, and the visit's tally next to the cake. All of it is decoration hidden from assistive
- * technology, except the tally, which has its own text.
+ * The used chalkboard on the landing page (not part of the graphic profile): wiping and a few large
+ * motifs in the side margins down the whole page, the chalk ledge along the bottom, and the visit's
+ * tally with the result controls. All of it is decoration hidden from assistive technology, except
+ * the tally, which has its own text.
  *
  * Everything is a pixel stage at a whole-number scale. The margins are as wide as the space beside
- * the content; wider screens get a larger scale and more doodles per slot. Nothing here moves on its
- * own: the margins are redrawn only when the window or the page changes size, and a page that grows
- * keeps every doodle above where it was (chalk.ts). The only motion is a new tally stroke being
- * drawn, once per cake, and that simply appears under reduced motion.
+ * the content; wider screens get a larger scale. Nothing here moves on its own: the margins are
+ * redrawn only when the window or the page changes size, and a page that grows keeps every mark
+ * above where it was (chalk.ts). The only motion is a new tally stroke being drawn, once per cake,
+ * and that simply appears under reduced motion.
  */
 import { prefersReducedMotion } from '../profile/motion.ts'
 import { PixelStage } from '../profile/pixel-stage.ts'
@@ -17,7 +17,7 @@ import { resolveColor, type ColorName } from '../profile/palettes.ts'
 import { drawGrid } from '../profile/sprites/bank.ts'
 import type { PixelGrid } from '../profile/sprites/grid.ts'
 import { currentFont, currentPalette } from '../profile/theme.ts'
-import { LEDGE_HEIGHT, gapGrid, ledgeGrid, marginGrid } from './chalk.ts'
+import { LEDGE_HEIGHT, ledgeGrid, marginGrid } from './chalk.ts'
 import { STROKES_WIDTH, TALLY_STROKES_MAX, Tally, showsFigures, tallyStrokes, tallyText } from './tally.ts'
 import type { Winner } from '../half-baked/duel.ts'
 
@@ -47,16 +47,20 @@ class GridView {
   }
 }
 
-/** CSS px per virtual pixel for the margins: larger doodles on wider margins. */
+/** CSS px per virtual pixel for the margins: larger wiping and motifs on wider margins. */
 export function marginScale(marginCss: number): number {
   return marginCss >= 300 ? 4 : marginCss >= 160 ? 3 : 2
 }
 
+/** CSS px kept clear above the invitation's heading: its quiet area above the ledge. */
+const CLEAR_ABOVE_INVITATION = 48
+
 /**
- * Mounts the margins, the gaps and the ledge, and keeps them sized. `content` is the element whose
- * width the page's content uses (the margins are what is left beside it).
+ * Mounts the margins and the ledge, and keeps them sized. `content` is the element whose width
+ * the page's content uses (the margins are what is left beside it); `quiet`, if given, is the
+ * invitation: nothing is drawn in the margins from a little above it down to the ledge.
  */
-export function mountBoard(content: HTMLElement): void {
+export function mountBoard(content: HTMLElement, quiet?: HTMLElement): void {
   const board = document.createElement('div')
   board.className = 'board'
   board.setAttribute('aria-hidden', 'true')
@@ -65,7 +69,6 @@ export function mountBoard(content: HTMLElement): void {
   board.append(left, right)
   document.body.prepend(board)
   const views = { left: new GridView(left), right: new GridView(right) }
-  const gaps = [...document.querySelectorAll<HTMLElement>('[data-chalk-gap]')].map((el) => ({ el, view: new GridView(el) }))
   const ledgeEl = document.querySelector<HTMLElement>('[data-chalk-ledge]')
   const ledge = ledgeEl ? new GridView(ledgeEl) : null
 
@@ -77,8 +80,9 @@ export function mountBoard(content: HTMLElement): void {
     // The page ends at the footer's bottom. (The board itself must not count: an absolutely
     // placed box adds to the scroll height, and the board would keep growing its own page.)
     const page = Math.floor((footer ?? document.body).getBoundingClientRect().bottom + window.scrollY)
+    const quietTop = quiet ? Math.floor(quiet.getBoundingClientRect().top + window.scrollY) - CLEAR_ABOVE_INVITATION : page
     const marginCss = Math.floor(Math.min(box.left, vw - box.right)) - 4
-    const key = `${vw}|${page}|${marginCss}`
+    const key = `${vw}|${page}|${marginCss}|${quietTop}`
     if (key === last) return
     last = key
     board.style.height = `${page}px`
@@ -86,19 +90,13 @@ export function mountBoard(content: HTMLElement): void {
       const k = marginScale(marginCss)
       const w = Math.floor(marginCss / k)
       const h = Math.floor(page / k)
+      const options = { scale: k, clearFrom: Math.floor(quietTop / k) }
       left.style.width = right.style.width = `${w * k}px`
-      views.left.show(marginGrid('left', w, h), k)
-      views.right.show(marginGrid('right', w, h), k)
+      views.left.show(marginGrid('left', w, h, options), k)
+      views.right.show(marginGrid('right', w, h, options), k)
     } else {
       views.left.clear()
       views.right.clear()
-    }
-    // The gaps: two marks on a phone, more on wider content.
-    for (const [i, g] of gaps.entries()) {
-      const k = vw < 1100 ? 2 : 3
-      const width = Math.floor(g.el.clientWidth / k)
-      const count = vw < 720 ? 2 : vw < 1100 ? 3 : 4
-      if (width > 40) g.view.show(gapGrid(i + 1, width, Math.floor(g.el.clientHeight / k), count), k)
     }
     if (ledge && ledgeEl) {
       const k = vw < 720 ? 2 : 3
@@ -115,6 +113,7 @@ export function mountBoard(content: HTMLElement): void {
   window.addEventListener('resize', later)
   draw()
 }
+
 
 /* ---------- The tally ---------- */
 
