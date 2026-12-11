@@ -32,7 +32,8 @@ thing that exists.
 |-------|--------------|-------------|----------|
 | Phone stage | 180 x 320 | Portrait | What a viewer plays on their phone |
 | Host stage | 320 x 180 | Landscape, 16:9 | The big screen the streamer captures |
-| Demo stage | 180 x 148 | Landscape | A playable round next to page text (the landing page): the plate and the scale share one space |
+| Duel stage, wide | 244 x 148 | Landscape | The landing page's demo from 1100 px: the Host, the cake and the Judge in one row; the plate and the scale share one space |
+| Duel stage, tall | 180 x 208 | Portrait | The same demo on phones: the Host and the Judge over the plate |
 
 - Every position, size and sprite placement is a whole number of virtual pixels.
 - The host stage at 4x is exactly 1280 x 720, at 6x exactly 1920 x 1080.
@@ -517,26 +518,15 @@ none of them.
 
 `judgeCut(left, right)` in `src/half-baked/scoring.ts` is the only place a cut is judged. The
 numbers, the tilt and the reaction line all come from it, and so do the texts below
-(`splitLabel`, `scoringDetail`, `resultSentence`).
+(`splitParts`, `splitLabel`, `scoringDetail`, `resultSentence`).
 
-| Pixel counts | Shown large next to the scale | Behind "How it's scored" | Scale | Band |
-|--------------|-------------------------------|--------------------------|-------|------|
-| Exactly equal | "Perfect 50/50" | "Both halves: 2400 pixels." | Level | great (perfect lines) |
-| Unequal, rounds to 50/50 | "Almost 50/50 · right heavier" | the raw counts | 1 step toward the heavier half | great |
-| 49/51 to 48/52 | "49 / 51" | the heavier half, the raw counts | 1 step | great (49/51) or average (48/52) |
-| 47/53 to 40/60 | the numbers, "47 / 53" | the heavier half, the raw counts | 2 steps | average |
-| Beyond 40/60 | the numbers, "33 / 67" | the heavier half, the raw counts | 3 steps | terrible |
-
-- The split is the largest text of the result; "Almost 50/50 · right heavier" and "Perfect 50/50"
-  are one type step smaller, because they are words. On phones "right heavier" goes on its own
-  line instead of the dot.
-- The reaction line sits directly under the split, in `text`, one step below it: it is the joke,
-  not a footnote.
-- "One more cake" is the primary button. "How it's scored" is a small disclosure under it, closed
-  at first.
-- Screen readers get the whole result in one live update when the cut is made: one sentence
-  ("You cut 33/67, the right half is heavier: 3176 pixels against 1487.") followed by the reaction
-  line.
+| Pixel counts | The split formatter shows | Scale | Band |
+|--------------|---------------------------|-------|------|
+| Exactly equal | "Perfect 50/50" | Level | great (perfect lines) |
+| Unequal, rounds to 50/50 | "Almost 50/50" (and "right heavier" where there is room) | 1 step toward the heavier half | great |
+| 49/51 to 48/52 | "49 / 51" | 1 step | great (49/51) or average (48/52) |
+| 47/53 to 40/60 | the numbers, "47 / 53" | 2 steps | average |
+| Beyond 40/60 | the numbers, "33 / 67" | 3 steps | terrible |
 
 - Percentages are whole numbers that always sum to 100 (left share rounded half to even, which is
   symmetric).
@@ -545,22 +535,67 @@ numbers, the tilt and the reaction line all come from it, and so do the texts be
   roast otherwise. The "perfect" lines are used only for exactly equal counts.
 - A cut never earns the ROTTED stamp. The stamp belongs to a lost match.
 
+### The duel (the landing page's demo)
+
+The visitor cuts against the Host, a fictional opponent, on the same cake
+(`src/half-baked/host.ts`, `src/half-baked/duel.ts`).
+
+- **The Host's cut is chosen once per cake, from its seed alone** (`hostCut`): not from the
+  pointer, the input method, earlier results or the visit's score, and it never changes. It is
+  scored from the pixels of the cake that is shown, exactly like the visitor's. About 70 % of his
+  cuts are plausible near-middle cuts (48/52 to 44/56), 15 % excellent (49/51 or better; half of
+  those are the best cut on the cake, so he can be exactly right) and 15 % embarrassing misses
+  (35/65 to 15/85).
+- **Scoring.** Each cut's score is its imbalance, the absolute difference between its left and
+  right pixel counts. Lower wins. Equal imbalances are a dead heat, mirrored cuts at different
+  columns included. On one cake two imbalances always differ by an even number of pixels.
+- **The splits use the formatter's words**: "Perfect 50/50" only for exactly equal halves, "Almost
+  50/50" for a near miss. When both splits look equally good on screen (the same distance from
+  50/50, both exact or neither) but the imbalances differ, a short explanation gives the real
+  difference: "Your cut was closer by 52 pixels of imbalance."
+- **The verdict line**: "The Host wears the cap." when the visitor wins, "The cap is yours." when
+  the Host wins, "Dead heat." when nobody does.
+- **The cap.** If the visitor wins, the cap drops onto the Host's head (with a little chalk dust)
+  and he wears it until the next cake: the only time a figure on the landing page wears the cap,
+  and only because he lost. If the Host wins or it is a dead heat, nobody wears it.
+- **The Judge's reaction follows the quality of the visitor's cut, not who won**: a great cut gets
+  a calm acknowledgement even when the Host was a pixel better, a bad one gets the roast.
+- **"How it's scored"** holds a small static picture of the cake with both cuts (solid and dashed)
+  and both cuts' counts and imbalances.
+- **Screen readers** get the whole outcome in one live update when the cut is made: both cuts,
+  the Host's split included, who was closer, the explanation if any, and the reaction.
+
 ### The reveal
 
-Knife (240 ms), the halves separate (260 ms), they travel to the pans (560 ms), the scale tips one
-step per 150 ms, then a beat (500 ms) with the tipped scale alone, then the split, the reaction and
-"One more cake" appear together. With reduced motion the pieces are on the pans, the scale at its
-final step and the result shown at once.
+1. **Before the cut** the Host stands still and sure with one brag in a bubble ("Mine's dead
+   center.", "Perfect. Obviously." or "Watch and learn.", from the seed), and only the visitor's
+   aiming line is drawn.
+2. **Compare (1100 ms).** Both cuts on the intact cake: the visitor's solid in `outline`, the
+   Host's dashed in `danger`, labelled YOU and HOST beside their lines (one line labelled
+   "YOU + HOST" when they are the same cut). The Host lowers his pointing finger by one pixel.
+3. **Weigh.** Knife (240 ms), the visitor's halves separate (260 ms) and travel to the pans
+   (560 ms), the scale tips one step per 150 ms, then a beat (500 ms) with the tipped scale alone.
+4. **Verdict.** The Judge lifts his sign and the result panel beside it shows both splits and the
+   verdict line, and stays. The reaction, the explanation and "How it's scored" appear under the
+   stage, where their room was already kept, so nothing moves.
+5. **The cap** (only if the visitor won): 160 ms later it falls onto the Host (520 ms,
+   accelerating, a 3 px bounce) and a few specks of chalk dust fall from the brim.
+
+"One more cake" is there from the moment of the cut and starts the next cake at once, whatever
+is still moving. With reduced motion the complete final state is shown at once: the pieces on the
+tipped scale, the sign up, the panel, the cap on the Host if he lost. That state carries the whole
+joke on its own.
 
 - The scale tells the joke first: the heavier piece sinks and the lighter one rises before any
-  number appears, so the visitor understands the result before reading it.
+  number appears.
 - Each piece is trimmed to its own rows, so its lowest row rests on its pan; nothing floats.
-- On the demo stage the plate and the scale share one space: the plate is there while aiming and
-  cutting, and the scale takes its place when the pieces leave the plate. The result therefore
-  appears where the player was already looking. The pivot sits 30 px below the cake's center, so
-  the largest plate with the parked knife and the largest pieces on a fully tipped scale fit the
-  same rows. On the phone and host stages the scale stands below the plate the whole time.
+- On the duel stages the plate and the scale share one space, and the cast stands where no piece
+  can reach: beside the pans (wide) or above the highest piece (tall). Pieces on the pans stay
+  between the cast (`piecesBetween`).
+- The result panel belongs to the Judge's sign: the same white card with a `paper-shade` edge,
+  with a pixel tail towards the sign. The sign itself stays blank.
 - The page around a stage never scrolls by itself during or after a reveal.
+
 
 ## 12. Host loses
 

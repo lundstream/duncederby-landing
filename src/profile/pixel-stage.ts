@@ -114,8 +114,9 @@ export interface PixelStageOptions {
 export type Overlay = (ctx: CanvasRenderingContext2D, choice: ScaleChoice) => void
 
 export class PixelStage {
-  readonly width: number
-  readonly height: number
+  /** Virtual size; change it with resize(). */
+  width: number
+  height: number
   /** The visible canvas. Put it in the DOM via the container passed to the constructor. */
   readonly canvas: HTMLCanvasElement
   /** The virtual frame. Draw here with whole-number coordinates. */
@@ -175,6 +176,22 @@ export class PixelStage {
       this.options.onFit?.(next)
       this.present()
     }
+  }
+
+  /**
+   * Changes the virtual size (for a scene with another layout at another breakpoint). The frame is
+   * cleared; draw again, then present().
+   */
+  resize(width: number, height: number): void {
+    if (width === this.width && height === this.height) return
+    this.width = width
+    this.height = height
+    this.frame.width = width
+    this.frame.height = height
+    this.ctx.imageSmoothingEnabled = false
+    this.choice = this.measure()
+    this.apply(this.choice)
+    this.options.onFit?.(this.choice)
   }
 
   /** Copies the virtual frame to the visible canvas with nearest-neighbor scaling. */

@@ -2,8 +2,8 @@ import '../profile/style.ts'
 import './site.css'
 import './landing.css'
 import { HalfBakedDemo } from '../half-baked/demo.ts'
-import { DEMO_LAYOUT } from '../half-baked/scene.ts'
-import { smallViewportHeight, type PixelStage } from '../profile/pixel-stage.ts'
+import { DUEL_TALL, DUEL_WIDE, type DuelLayout } from '../half-baked/scene.ts'
+import { smallViewportHeight } from '../profile/pixel-stage.ts'
 import { mountGrid, mountSprite } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
 import { GAME_ICONS, isGameIconId } from './game-icons.ts'
@@ -17,79 +17,63 @@ const $ = <T extends HTMLElement>(id: string): T => {
 // The landing page is always Chalkboard (<html data-palette-fixed>); ?font= still works.
 initTheme()
 
-// The wordmark. The container carries the accessible name, the canvas is decoration. Smaller on
-// phones, so the cake and its whole result fit on the first screen.
+// The wordmark. The container carries the accessible name, the canvas is decoration.
 const wide = window.matchMedia('(min-width: 720px)')
 mountSprite($('logo'), 'logo-wordmark', { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 4 : 2 }) })
 
 // ?cake=<number> starts with a known cake (handy for sharing and for tests).
 const cakeParam = Number.parseInt(new URLSearchParams(location.search).get('cake') ?? '', 10)
 
+/**
+ * The duel's layout: from 1100 px the Host, the cake and the Judge stand in one row with the
+ * bubble and the result panel beside the stage; below that the two of them stand over the plate.
+ */
+const sideBySide = window.matchMedia('(min-width: 1100px)')
+const layout = (): DuelLayout => (sideBySide.matches ? DUEL_WIDE : DUEL_TALL)
+
 const stageHost = $('demo-stage')
-const result = $('demo-result')
-const room = $('demo-room')
+const hint = $('demo-hint')
 
 /**
- * The stage is as tall as the first screen allows, measured from the top of the page: the stage,
- * then the room its result will need and a small margin must fit in the viewport, so a visitor
- * never has to scroll to see how their cut went. The room is measured (#demo-room), not reserved,
- * so nothing empty sits under the stage before the cut. Never below 2 CSS px per virtual pixel; on
- * a very short screen the cake stays readable and the result scrolls.
+ * The stage is as tall as the first screen allows, measured from the top of the page: the cake,
+ * the knife and the instruction under the stage must be on screen before any scrolling. Never
+ * below 2 CSS px per virtual pixel (on a short screen the instruction then scrolls).
  */
-function stageMaxHeight(): number {
-  const stage = stageHost.getBoundingClientRect()
-  const gap = result.getBoundingClientRect().top - stage.bottom
-  const fit = smallViewportHeight() - (stage.top + window.scrollY) - gap - room.getBoundingClientRect().height - 16
-  return Math.max(fit, DEMO_LAYOUT.height * 2)
+function stageMaxHeight(l: DuelLayout): number {
+  const top = stageHost.getBoundingClientRect().top + window.scrollY
+  const below = hint.getBoundingClientRect().height + 24
+  return Math.max(smallViewportHeight() - top - below, l.height * 2)
 }
 
-/** The Host and the Judge beside the stage, at exactly the stage's scale (from 720 px). */
-const sceneCast: PixelStage[] = []
-
-const demo = new HalfBakedDemo(
+new HalfBakedDemo(
   {
     stageHost,
+    scene: $('duel-scene'),
     status: $('demo-status'),
+    hint,
+    bubble: $('host-bubble'),
+    brag: $('host-brag'),
+    panel: $('duel-panel'),
+    panelYou: $('panel-you'),
+    panelHost: $('panel-host'),
+    panelVerdict: $('panel-verdict'),
     outcome: $('demo-outcome'),
-    split: $('demo-split'),
     reaction: $('demo-reaction'),
+    explanation: $('demo-explain'),
     newCake: $<HTMLButtonElement>('new-cake'),
     how: $<HTMLDetailsElement>('demo-how'),
     detail: $('demo-detail'),
-    hint: $('demo-hint'),
+    compare: $('demo-compare'),
   },
   {
     seed: Number.isFinite(cakeParam) && cakeParam >= 0 ? cakeParam : undefined,
+    layout,
     maxHeight: stageMaxHeight,
-    // Runs on resize, after this module has finished (so pullCast exists by then).
-    onFit: () => {
-      for (const s of sceneCast) s.fit()
-      pullCast()
-    },
   },
 )
-
-// The cast is decoration (hidden from assistive technology); nobody on this page wears the cap.
-// Phones: beside the logo, at the logo's scale. From 720 px: beside the cake, at the stage's scale.
-for (const el of document.querySelectorAll<HTMLElement>('.hero__cast')) {
-  mountSprite(el, el.dataset.cast as string, { mode: { kind: 'fit', maxCssScale: 2 } })
-}
-for (const el of document.querySelectorAll<HTMLElement>('.demo__cast')) {
-  sceneCast.push(mountSprite(el, el.dataset.cast as string, { mode: () => ({ kind: 'fit', maxCssScale: demo.stageChoice.cssScale }) }))
-}
 
 // The game list's icons (decoration: the names carry the meaning). 2x on phones, 3x from 720 px.
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {
   const id = el.dataset.icon
   if (isGameIconId(id)) mountGrid(el, GAME_ICONS[id], { mode: () => ({ kind: 'fit', maxCssScale: wide.matches ? 3 : 2 }) })
 }
-
-// The stage is centered in its column; when its whole-number scale leaves part of the column
-// empty, the cast steps in by that much, so they stand right beside the stage (--cast-pull).
-const scene = $('demo')
-const pullCast = (): void => {
-  const pull = Math.max(0, Math.floor((stageHost.clientWidth - demo.stageChoice.cssWidth) / 2))
-  scene.style.setProperty('--cast-pull', `${pull}px`)
-}
-new ResizeObserver(pullCast).observe(stageHost)
-pullCast()

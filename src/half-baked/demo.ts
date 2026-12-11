@@ -1,5 +1,5 @@
 /**
- * The playable Half Baked demo. Client-side only, no networking.
+ * The playable Half Baked demo: the visitor against the Host, on one cake. Client-side only.
  *
  * Input
  * - Touch: the cut follows the finger and can be adjusted until the finger is released, which
@@ -12,24 +12,44 @@
  * (INSTRUCTIONS): touch or mouse by the last pointer used, the keyboard one only while the stage
  * has keyboard focus.
  *
- * Reveal: knife, the halves separate, travel to the pans, the scale tips one fixed step at a time,
- * a beat with the tipped scale alone (the scale tells the joke first), then the split, the reaction
- * and "One more cake" together. On a shared layout (DEMO_LAYOUT) the scale takes the plate's place
- * when the pieces leave it. Screen readers get the whole result in one live update when the cut is
- * made. Under prefers-reduced-motion the end state and the result are shown directly. Every
- * number, the tilt and the reaction come from judgeCut (scoring.ts). The page is never scrolled
- * from here.
+ * The duel. The Host's cut is fixed per cake (hostCut, from the seed alone) and never shown before
+ * the visitor cuts; only the visitor's aiming line is drawn, and the Host stands still with one
+ * brag in a bubble. After the cut:
+ * 1. compare: both cuts on the intact cake, labelled YOU and HOST (solid and dashed, two colors);
+ *    the Host lowers his pointing finger by one pixel;
+ * 2. weigh: the knife, the visitor's halves separate, travel to the pans, the scale tips one step
+ *    at a time, a beat with the tipped scale alone;
+ * 3. verdict: the Judge lifts his sign, the result panel beside it shows both splits and the
+ *    verdict, the reaction line and "How it's scored" appear under the stage; onVerdict runs (the
+ *    tally);
+ * 4. the cap: if the visitor won, the cap drops onto the Host with a little chalk dust, and he
+ *    keeps it until the next cake.
+ * "One more cake" is there from the moment of the cut and starts the next cake at once. Screen
+ * readers get the whole outcome in one live update when the cut is made. Under reduced motion the
+ * final state, the cap included, is shown at once. Every number comes from judgeCut and judgeDuel.
+ * The page is never scrolled from here.
  */
 import { easing, prefersReducedMotion, progress, TIMING, tweenPx } from '../profile/motion.ts'
 import { PixelStage, type ScaleChoice } from '../profile/pixel-stage.ts'
-import { currentPalette, onThemeChange } from '../profile/theme.ts'
+import { redrawWhenFontsLoad } from '../profile/pixel-text.ts'
 import { drawGrid } from '../profile/sprites/bank.ts'
-import { generateCake } from './cake.ts'
+import { currentFont, currentPalette, onThemeChange } from '../profile/theme.ts'
+import { generateCake, type Cake } from './cake.ts'
+import { duelDetail, duelSentence, judgeDuel, panelSplit, type DuelResult } from './duel.ts'
+import { hostBrag, hostCut, type HostCut } from './host.ts'
 import { reactionLine } from './lines.ts'
-import { resultSentence, scoringDetail, splitParts, type CutResult } from './scoring.ts'
+import type { CutResult } from './scoring.ts'
 import {
-  DEMO_LAYOUT,
+  CAP_BOUNCE,
+  DUEL_TALL,
+  DUST_MS,
+  capDropY,
+  capRestY,
+  drawCast,
+  drawCutLabels,
   drawCutLine,
+  drawDuelLines,
+  drawDust,
   drawKnife,
   drawPieces,
   drawPlate,
@@ -42,39 +62,52 @@ import {
   prepareCake,
   prepareCut,
   revealRows,
+  type CastPose,
+  type DuelLayout,
+  type OverlaySpot,
   type Point,
   type PreparedCake,
   type PreparedCut,
-  type StageLayout,
 } from './scene.ts'
 
 export interface DemoElements {
   /** Element the stage canvas is put in. */
   stageHost: HTMLElement
-  /** Polite live region, visually hidden: the whole result, announced once when the cut is made. */
+  /** The positioned box the bubble and the panel are placed in (contains the stage). */
+  scene: HTMLElement
+  /** Polite live region, visually hidden: the whole outcome, announced once when the cut is made. */
   status: HTMLElement
-  /** The visible result, hidden until the scale has told the joke. */
-  outcome: HTMLElement
-  /** The split, large: "33 / 67", "Almost 50/50 · right heavier" or "Perfect 50/50". */
-  split: HTMLElement
-  /** The reaction line, directly under the split. */
-  reaction: HTMLElement
-  /** "One more cake". */
-  newCake: HTMLButtonElement
-  /** The "How it's scored" disclosure and its text. */
-  how: HTMLDetailsElement
-  detail: HTMLElement
   /** Instructions, referenced by aria-describedby. */
   hint: HTMLElement
+  /** The Host's speech bubble before the cut, and its text. */
+  bubble: HTMLElement
+  brag: HTMLElement
+  /** The result panel beside the Judge's sign: both splits and the verdict line. */
+  panel: HTMLElement
+  panelYou: HTMLElement
+  panelHost: HTMLElement
+  panelVerdict: HTMLElement
+  /** Under the stage after the cut: the reaction, the explanation, "One more cake", "How it's scored". */
+  outcome: HTMLElement
+  reaction: HTMLElement
+  explanation: HTMLElement
+  newCake: HTMLButtonElement
+  how: HTMLDetailsElement
+  /** The lines behind "How it's scored", and the box for its small picture of both cuts. */
+  detail: HTMLElement
+  compare: HTMLElement
 }
 
 export interface DemoOptions {
   seed?: number
-  /** Stage layout; DEMO_LAYOUT (plate and scale share one space) by default. */
-  layout?: StageLayout
-  maxHeight?: () => number
-  /** Called after the stage changes its scale (for page art that must match it). */
+  /** The layout for the current viewport; read on every resize. DUEL_TALL by default. */
+  layout?: () => DuelLayout
+  /** Extra height limit for the stage in CSS px, for the layout in use. */
+  maxHeight?: (layout: DuelLayout) => number
+  /** Called after the stage changes its scale or layout. */
   onFit?: (choice: ScaleChoice) => void
+  /** Called once per cake, when the verdict is shown (the visit's tally). */
+  onVerdict?: (duel: DuelResult) => void
 }
 
 type State = 'aim' | 'reveal' | 'done'
@@ -91,6 +124,11 @@ export const INSTRUCTIONS = {
 } as const
 type InputKind = keyof typeof INSTRUCTIONS
 
+/** How long both cuts are shown on the intact cake before the knife goes through. */
+export const COMPARE_MS = 1100
+/** From the verdict to the cap starting to fall (the sign is up first). */
+export const CAP_DELAY_MS = 160
+
 /** How far each piece slides away from the cut before travelling to its pan. */
 const SEPARATION = 5
 
@@ -100,32 +138,71 @@ export function randomSeed(): number {
   return (a[0] as number) % 1_000_000
 }
 
+/** The reveal's moments in ms after the cut. Under reduced motion everything is at 0. */
+export interface Timeline {
+  compare: number
+  knife: number
+  separate: number
+  travel: number
+  tilt: number
+  beat: number
+  /** The Judge lifts his sign and the panel shows. */
+  verdict: number
+  /** The cap starts to fall, and lands; null when the Host does not get it. */
+  capStart: number | null
+  capLanded: number | null
+  /** Everything has settled. */
+  total: number
+}
+
+export function timeline(duel: DuelResult, reduced: boolean): Timeline {
+  const winsCap = duel.winner === 'you'
+  if (reduced) return { compare: 0, knife: 0, separate: 0, travel: 0, tilt: 0, beat: 0, verdict: 0, capStart: winsCap ? 0 : null, capLanded: winsCap ? 0 : null, total: 0 }
+  const tilt = Math.abs(duel.you.tilt) * TIMING.tiltStep
+  const verdict = COMPARE_MS + TIMING.knife + TIMING.separate + TIMING.travel + tilt + TIMING.beat
+  const capStart = winsCap ? verdict + CAP_DELAY_MS : null
+  const capLanded = capStart === null ? null : capStart + TIMING.capDrop
+  const total = capLanded === null ? verdict : capLanded + Math.max(CAP_BOUNCE.up + CAP_BOUNCE.down, DUST_MS)
+  return { compare: COMPARE_MS, knife: TIMING.knife, separate: TIMING.separate, travel: TIMING.travel, tilt, beat: TIMING.beat, verdict, capStart, capLanded, total }
+}
+
 export class HalfBakedDemo {
   private readonly el: DemoElements
-  private readonly layout: StageLayout
+  private readonly options: DemoOptions
+  private layout: DuelLayout
   private readonly stage: PixelStage
+  private cake!: Cake
   private prepared!: PreparedCake
+  private host!: HostCut
   private cut = 0
   private state: State = 'aim'
   private touchY: number | null = null
   private activePointer: number | null = null
   private mousePressed = false
   private cutData: PreparedCut | null = null
+  private duel: DuelResult | null = null
+  private times: Timeline | null = null
+  private verdictShown = false
   private revealStart = 0
   private reduced = false
   private raf = 0
   private focusAfterReveal = false
   private pointerKind: 'touch' | 'mouse' = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
   private keyboardFocus = false
+  private compareStage: PixelStage | null = null
 
   constructor(el: DemoElements, options: DemoOptions = {}) {
     this.el = el
-    this.layout = options.layout ?? DEMO_LAYOUT
+    this.options = options
+    this.layout = options.layout?.() ?? DUEL_TALL
     this.stage = new PixelStage(el.stageHost, {
       width: this.layout.width,
       height: this.layout.height,
-      maxHeight: options.maxHeight,
-      onFit: options.onFit,
+      maxHeight: options.maxHeight ? () => (options.maxHeight as (l: DuelLayout) => number)(this.layout) : undefined,
+      onFit: (choice) => {
+        options.onFit?.(choice)
+        this.placeOverlays()
+      },
       className: 'half-baked__canvas',
     })
     const c = this.stage.canvas
@@ -149,23 +226,16 @@ export class HalfBakedDemo {
       this.keyboardFocus = false
       this.syncHint()
     })
-    this.stage.overlay = (ctx, choice) => {
-      if (this.state === 'aim' || (this.state === 'reveal' && this.elapsed() < TIMING.knife && !this.reduced)) {
-        drawCutLine(ctx, this.prepared, this.cut, choice.deviceScale, currentPalette())
-        if (this.state === 'aim' && this.touchY !== null) {
-          drawTouchMarker(ctx, this.prepared, this.cut, this.touchY, choice.deviceScale, currentPalette())
-        }
-      }
-    }
+    this.stage.overlay = (ctx, choice) => this.drawOverlay(ctx, choice)
     el.newCake.addEventListener('click', () => {
       const hadFocus = document.activeElement === el.newCake
       this.newCake()
       if (hadFocus) this.stage.canvas.focus({ preventScroll: true })
     })
     onThemeChange(() => this.draw())
-    const host = el.stageHost
-    host.dataset.stageWidth = String(this.layout.width)
-    host.dataset.stageHeight = String(this.layout.height)
+    // Labels are pixel text: draw again once the font is in.
+    redrawWhenFontsLoad(() => this.draw())
+    window.addEventListener('resize', () => this.syncLayout())
     this.syncHint()
     this.newCake(options.seed)
   }
@@ -173,6 +243,27 @@ export class HalfBakedDemo {
   /** The stage's current scale. */
   get stageChoice(): ScaleChoice {
     return this.stage.choice
+  }
+
+  /** The layout in use. */
+  get currentLayout(): DuelLayout {
+    return this.layout
+  }
+
+  /** Switches between the wide and the tall layout when the viewport crosses the breakpoint. */
+  private syncLayout(): void {
+    const next = this.options.layout?.() ?? DUEL_TALL
+    if (next === this.layout) {
+      this.placeOverlays()
+      return
+    }
+    this.layout = next
+    this.prepared = prepareCake(this.cake, next)
+    if (this.cutData) this.cutData = prepareCut(this.prepared, this.cut)
+    this.stage.resize(next.width, next.height)
+    this.writeStageData()
+    this.draw()
+    this.placeOverlays()
   }
 
   /** Shows the one instruction that fits the input in use. */
@@ -190,43 +281,78 @@ export class HalfBakedDemo {
     this.syncHint()
   }
 
-  /** Starts a new round with a new (or given) cake. */
+  /** Starts a new round with a new (or given) cake, at once. */
   newCake(seed: number = randomSeed()): void {
     cancelAnimationFrame(this.raf)
-    this.prepared = prepareCake(generateCake(seed), this.layout)
-    this.cut = Math.floor(this.prepared.cake.width / 2)
+    this.cake = generateCake(seed)
+    this.prepared = prepareCake(this.cake, this.layout)
+    this.host = hostCut(this.cake)
+    this.cut = Math.floor(this.cake.width / 2)
     this.state = 'aim'
     this.cutData = null
+    this.duel = null
+    this.times = null
+    this.verdictShown = false
     this.touchY = null
     this.activePointer = null
     this.mousePressed = false
-    this.el.status.textContent = ''
-    this.el.outcome.hidden = true
-    this.el.outcome.removeAttribute('data-kind')
-    this.el.split.textContent = ''
-    this.el.reaction.textContent = ''
-    this.el.detail.textContent = ''
-    this.el.how.open = false
-    this.el.hint.hidden = false
+    const el = this.el
+    el.status.textContent = ''
+    el.outcome.hidden = true
+    el.outcome.removeAttribute('data-pending')
+    el.panel.hidden = true
+    el.reaction.textContent = ''
+    el.explanation.textContent = ''
+    el.explanation.hidden = true
+    el.detail.replaceChildren()
+    el.how.open = false
+    el.hint.hidden = false
+    el.brag.textContent = hostBrag(seed)
+    el.bubble.hidden = false
+    this.compareStage?.destroy()
+    this.compareStage = null
+    this.stage.canvas.removeAttribute('aria-disabled')
+    this.writeStageData()
+    this.syncAria()
+    this.draw()
+    this.placeOverlays()
+  }
+
+  /** The stage's data attributes: the cake, both cuts once known, and where things are drawn. */
+  private writeStageData(): void {
     const host = this.el.stageHost
     const p = this.prepared
-    host.dataset.seed = String(seed)
+    const L = this.layout
+    host.dataset.seed = String(this.cake.seed)
+    host.dataset.layout = L.name
+    host.dataset.stageWidth = String(L.width)
+    host.dataset.stageHeight = String(L.height)
     host.dataset.originX = String(p.origin.x)
     host.dataset.originY = String(p.origin.y)
-    host.dataset.cakeWidth = String(p.cake.width)
-    host.dataset.cakeHeight = String(p.cake.height)
+    host.dataset.cakeWidth = String(this.cake.width)
+    host.dataset.cakeHeight = String(this.cake.height)
     // Rows the aiming scene covers: from the parked knife's tip to the bottom of the plate.
     host.dataset.aimTop = String(knifeRestY(p))
     host.dataset.aimBottom = String(p.plateAt.y + p.plate.height)
-    for (const key of ['left', 'right', 'tilt', 'drawnTilt', 'revealTop', 'revealBottom']) delete host.dataset[key]
-    this.syncAria()
-    this.draw()
+    // The Host's cut is fixed from the start; it is only drawn after the visitor has cut.
+    host.dataset.hostCut = String(this.host.cut)
+    host.dataset.hostKind = this.host.kind
+    host.dataset.hostX = String(L.host.x)
+    host.dataset.hostY = String(L.host.y)
+    host.dataset.capRestY = String(capRestY(L))
+    if (this.state === 'aim') {
+      for (const key of ['left', 'right', 'hostLeft', 'hostRight', 'tilt', 'drawnTilt', 'winner', 'phase', 'revealTop', 'revealBottom', 'capY', 'signUp', 'fingerDown']) delete host.dataset[key]
+    } else if (this.cutData) {
+      const rows = revealRows(L, this.cutData)
+      host.dataset.revealTop = String(rows.top)
+      host.dataset.revealBottom = String(rows.bottom)
+    }
   }
 
   /* ---------- Input ---------- */
 
   private setCut(value: number): void {
-    const w = this.prepared.cake.width
+    const w = this.cake.width
     const next = Math.max(0, Math.min(w, Math.round(value)))
     if (next !== this.cut) {
       this.cut = next
@@ -263,7 +389,7 @@ export class HalfBakedDemo {
         this.setCut(0)
         break
       case 'End':
-        this.setCut(this.prepared.cake.width)
+        this.setCut(this.cake.width)
         break
       case 'Enter':
       case ' ':
@@ -337,7 +463,7 @@ export class HalfBakedDemo {
 
   private syncAria(): void {
     const c = this.stage.canvas
-    const w = this.prepared.cake.width
+    const w = this.cake.width
     c.setAttribute('aria-valuemin', '0')
     c.setAttribute('aria-valuemax', String(w))
     c.setAttribute('aria-valuenow', String(this.cut))
@@ -346,129 +472,243 @@ export class HalfBakedDemo {
     this.el.stageHost.dataset.state = this.state
   }
 
-  /* ---------- The cut and the reveal ---------- */
+  /* ---------- The cut, the duel and the reveal ---------- */
 
   private commit(): void {
     if (this.state !== 'aim') return
     this.cutData = prepareCut(this.prepared, this.cut)
+    const you = this.cutData.result
+    const duel = judgeDuel(you, this.host.result)
+    this.duel = duel
     this.state = 'reveal'
     this.reduced = prefersReducedMotion()
+    this.times = timeline(duel, this.reduced)
     this.revealStart = performance.now()
     this.stage.canvas.setAttribute('aria-disabled', 'true')
-    // The instruction has done its job; the result takes its place.
-    this.el.hint.hidden = true
-    const r = this.cutData.result
-    const rows = revealRows(this.layout, this.cutData)
-    const host = this.el.stageHost
+    const el = this.el
+    // The instruction and the brag have done their job.
+    el.hint.hidden = true
+    el.bubble.hidden = true
+    // "One more cake" is there at once. The reaction, the explanation and "How it's scored" keep
+    // their place but stay invisible until the verdict, so nothing moves when they appear.
+    const reaction = reactionLine(you, this.cake.seed)
+    el.reaction.textContent = reaction
+    el.explanation.textContent = duel.explanation ?? ''
+    el.explanation.hidden = !duel.explanation
+    el.detail.replaceChildren(...duelDetail(duel).map((t) => Object.assign(document.createElement('p'), { textContent: t })))
+    el.panelYou.textContent = panelSplit(duel.you)
+    el.panelHost.textContent = panelSplit(duel.host)
+    const kind = (r: CutResult): string => (r.exact ? 'exact' : r.almost ? 'almost' : 'split')
+    el.panelYou.dataset.kind = kind(duel.you)
+    el.panelHost.dataset.kind = kind(duel.host)
+    el.panelVerdict.textContent = duel.verdict
+    el.panel.dataset.winner = duel.winner ?? 'tie'
+    el.outcome.dataset.pending = 'true'
+    el.outcome.hidden = false
+    const host = el.stageHost
     host.dataset.state = 'reveal'
-    host.dataset.left = String(r.left)
-    host.dataset.right = String(r.right)
-    host.dataset.tilt = String(r.tilt)
-    host.dataset.revealTop = String(rows.top)
-    host.dataset.revealBottom = String(rows.bottom)
-    // Screen readers get the whole result at once, in one update, when the cut is made.
-    this.el.status.textContent = `${resultSentence(r)} ${reactionLine(r, this.prepared.seed)}`
+    host.dataset.left = String(you.left)
+    host.dataset.right = String(you.right)
+    host.dataset.hostLeft = String(this.host.result.left)
+    host.dataset.hostRight = String(this.host.result.right)
+    host.dataset.tilt = String(you.tilt)
+    host.dataset.winner = duel.winner ?? 'tie'
+    this.writeStageData()
+    // Screen readers get the whole outcome at once, in one update, when the cut is made.
+    el.status.textContent = duelSentence(duel, reaction)
     this.loop()
   }
 
   private elapsed(): number {
-    return performance.now() - this.revealStart
-  }
-
-  /**
-   * Durations of the reveal phases. The beat is the tipped scale alone, before any number
-   * appears. Under reduced motion everything is zero: the end state and the result at once.
-   */
-  private phases(result: CutResult): { knife: number; separate: number; travel: number; tilt: number; beat: number; total: number } {
-    if (this.reduced) return { knife: 0, separate: 0, travel: 0, tilt: 0, beat: 0, total: 0 }
-    const knife = TIMING.knife
-    const separate = TIMING.separate
-    const travel = TIMING.travel
-    const tilt = Math.abs(result.tilt) * TIMING.tiltStep
-    const beat = TIMING.beat
-    return { knife, separate, travel, tilt, beat, total: knife + separate + travel + tilt + beat }
+    return this.reduced ? Number.POSITIVE_INFINITY : performance.now() - this.revealStart
   }
 
   private loop(): void {
     cancelAnimationFrame(this.raf)
     const tick = (): void => {
+      if (this.state !== 'reveal' || !this.times) return
+      const t = this.elapsed()
+      if (!this.verdictShown && t >= this.times.verdict) this.showVerdict()
       this.draw()
-      if (this.state !== 'reveal' || !this.cutData) return
-      if (this.elapsed() >= this.phases(this.cutData.result).total) {
-        this.finish()
+      if (t >= this.times.total) {
+        this.state = 'done'
+        this.el.stageHost.dataset.state = 'done'
+        this.draw()
         return
       }
       this.raf = requestAnimationFrame(tick)
     }
-    this.raf = requestAnimationFrame(tick)
+    if (this.reduced) tick()
+    else this.raf = requestAnimationFrame(tick)
   }
 
-  /** The scale has told the joke: now the numbers, the reaction and "One more cake", together. */
-  private finish(): void {
-    if (!this.cutData) return
-    const r = this.cutData.result
-    this.state = 'done'
-    this.el.stageHost.dataset.state = 'done'
+  /** The verdict is known: the sign goes up, the panel and the reaction appear, the tally counts. */
+  private showVerdict(): void {
+    if (!this.duel || this.verdictShown) return
+    this.verdictShown = true
+    const el = this.el
     this.stage.canvas.removeAttribute('aria-disabled')
-    // "Almost 50/50 · right heavier": the parts are spans, so a narrow layout can stack them.
-    const parts = splitParts(r)
-    const span = (className: string, text: string): HTMLSpanElement => Object.assign(document.createElement('span'), { className, textContent: text })
-    this.el.split.replaceChildren(span('result__split-main', parts.main))
-    if (parts.side) this.el.split.append(span('result__split-sep', ' · '), span('result__split-side', parts.side))
-    this.el.reaction.textContent = reactionLine(r, this.prepared.seed)
-    this.el.detail.textContent = scoringDetail(r)
-    this.el.outcome.dataset.kind = r.exact ? 'exact' : r.almost ? 'almost' : 'split'
-    this.el.outcome.hidden = false
+    el.panel.hidden = false
+    el.outcome.removeAttribute('data-pending')
+    this.mountComparison()
+    this.placeOverlays()
+    this.options.onVerdict?.(this.duel)
     if (this.focusAfterReveal && document.activeElement === this.stage.canvas) {
       // Never scroll from here: the layout keeps the result next to the stage.
-      this.el.newCake.focus({ preventScroll: true })
+      el.newCake.focus({ preventScroll: true })
     }
-    this.draw()
+  }
+
+  /** The small static picture of both cuts behind "How it's scored". */
+  private mountComparison(): void {
+    this.compareStage?.destroy()
+    const p = this.prepared
+    const you = this.cut
+    const host = this.host.cut
+    const box = this.el.compare
+    const stage = new PixelStage(box, { width: p.plate.width + 2, height: p.plate.height + 2, mode: { kind: 'fit', maxCssScale: 2 }, className: 'result__compare-canvas' })
+    stage.canvas.setAttribute('role', 'img')
+    stage.canvas.setAttribute('aria-label', you === host ? `Both cuts at column ${you} of ${this.cake.width}.` : `Your cut at column ${you}, the Host's at column ${host}, of ${this.cake.width}.`)
+    const mini: PreparedCake = { ...p, origin: { x: p.origin.x - p.plateAt.x + 1, y: p.origin.y - p.plateAt.y + 1 }, plateAt: { x: 1, y: 1 } }
+    const palette = currentPalette()
+    drawGrid(stage.ctx, mini.plate, 1, 1, palette)
+    drawGrid(stage.ctx, mini.cakeGrid, mini.origin.x, mini.origin.y, palette)
+    stage.overlay = (ctx, choice) => drawDuelLines(ctx, mini, you, host, choice.deviceScale, currentPalette())
+    stage.present()
+    this.compareStage = stage
+  }
+
+  /* ---------- Overlays: the bubble and the panel ---------- */
+
+  /**
+   * Places the bubble and the result panel from the layout: in the band over the plate (tall), or
+   * beside the stage at the Host's head and at the Judge's sign (wide). Whole CSS pixels; the tail
+   * points at the anchor (--tail, measured along the side the tail is on).
+   */
+  private placeOverlays(): void {
+    const scene = this.el.scene.getBoundingClientRect()
+    const canvas = this.stage.canvas.getBoundingClientRect()
+    if (!canvas.width) return
+    const k = canvas.width / this.layout.width
+    const place = (el: HTMLElement, spot: OverlaySpot): void => {
+      if (el.hidden) return
+      const ox = canvas.left - scene.left
+      const oy = canvas.top - scene.top
+      const ax = ox + spot.anchor.x * k
+      const ay = oy + spot.anchor.y * k
+      const tail = 12
+      el.dataset.side = spot.side
+      el.dataset.mode = spot.box ? 'band' : 'side'
+      let left: number
+      let top: number
+      if (spot.box) {
+        const bx = ox + spot.box.x * k
+        const by = oy + spot.box.y * k
+        const bw = spot.box.width * k
+        const bh = spot.box.height * k
+        el.style.maxWidth = `${Math.floor(bw)}px`
+        const w = el.offsetWidth
+        const h = el.offsetHeight
+        left = spot.side === 'right' ? Math.min(bx + bw - w, Math.max(bx, ax + tail)) : Math.max(bx, Math.min(bx + bw - w, ax - tail - w))
+        top = Math.max(by, Math.min(by + bh - h, ay - h / 2))
+      } else {
+        // Beside the stage the overlay keeps its natural width (one line each); the page keeps a
+        // column for it (--duel-side in landing.css).
+        el.style.maxWidth = ''
+        const w = el.offsetWidth
+        const h = el.offsetHeight
+        left = spot.side === 'left' ? ax - tail - w : ax + tail
+        top = Math.max(0, ay - h / 2)
+      }
+      el.style.left = `${Math.round(left)}px`
+      el.style.top = `${Math.round(top)}px`
+      const along = Math.max(10, Math.min(el.offsetHeight - 10, ay - Math.round(top)))
+      el.style.setProperty('--tail', `${Math.round(along)}px`)
+    }
+    place(this.el.bubble, this.layout.bubble)
+    place(this.el.panel, this.layout.panel)
   }
 
   /* ---------- Drawing ---------- */
+
+  /** The cast's pose at the moment being drawn. */
+  private pose(): CastPose {
+    if (this.state === 'aim' || !this.times || !this.duel) return { fingerDown: false, capY: null, signUp: false }
+    const t = this.elapsed()
+    const tt = this.times
+    let capY: number | null = null
+    if (tt.capStart !== null && t >= tt.capStart) capY = this.reduced ? capRestY(this.layout) : capDropY(this.layout, t - tt.capStart)
+    return { fingerDown: true, capY, signUp: t >= tt.verdict }
+  }
+
+  private drawOverlay(ctx: CanvasRenderingContext2D, choice: ScaleChoice): void {
+    const palette = currentPalette()
+    const p = this.prepared
+    if (this.state === 'aim') {
+      drawCutLine(ctx, p, this.cut, choice.deviceScale, palette)
+      if (this.touchY !== null) drawTouchMarker(ctx, p, this.cut, this.touchY, choice.deviceScale, palette)
+      return
+    }
+    if (!this.times || this.reduced) return
+    const t = this.elapsed()
+    if (t < this.times.compare) drawDuelLines(ctx, p, this.cut, this.host.cut, choice.deviceScale, palette)
+    else if (t < this.times.compare + this.times.knife) drawCutLine(ctx, p, this.cut, choice.deviceScale, palette)
+  }
 
   private draw(): void {
     const ctx = this.stage.ctx
     const palette = currentPalette()
     const layout = this.layout
     const p = this.prepared
+    const host = this.el.stageHost
     fillStage(ctx, layout, palette)
+    const pose = this.pose()
+    host.dataset.fingerDown = String(pose.fingerDown)
+    host.dataset.signUp = String(pose.signUp)
+    host.dataset.capY = pose.capY === null ? '' : String(pose.capY)
 
-    if (this.state === 'aim' || !this.cutData) {
+    if (this.state === 'aim' || !this.cutData || !this.times) {
       drawPlate(ctx, p, palette)
-      if (!layout.shared) drawScale(ctx, layout, 0, palette)
       drawGrid(ctx, p.cakeGrid, p.origin.x, p.origin.y, palette)
       // The knife stays parked above the plate, so it never hides a cake pixel.
       drawKnife(ctx, p.origin.x + this.cut, knifeRestY(p), palette)
+      drawCast(ctx, layout, pose, palette)
+      host.dataset.phase = 'aim'
       this.stage.present()
       return
     }
 
     const c = this.cutData
     const r = c.result
-    const ph = this.phases(r)
-    const t = this.reduced ? Number.POSITIVE_INFINITY : this.elapsed()
-    const tSep = t - ph.knife
-    const tTravel = tSep - ph.separate
-    const tTilt = tTravel - ph.travel
+    const tt = this.times
+    const t = this.elapsed()
+    const tCut = t - tt.compare
+    const tSep = tCut - tt.knife
+    const tTravel = tSep - tt.separate
+    const tTilt = tTravel - tt.travel
+    host.dataset.phase = t < tt.compare ? 'compare' : t < tt.verdict ? 'weigh' : tt.capStart !== null && t < tt.total ? 'cap' : 'verdict'
 
     // Tilt: one fixed step at a time towards the final step.
     const stepsDone = tTilt <= 0 ? 0 : Math.min(Math.abs(r.tilt), Math.floor(tTilt / TIMING.tiltStep) + 1)
     const tilt = Math.sign(r.tilt) * (this.reduced ? Math.abs(r.tilt) : stepsDone)
-
-    // On a shared layout the plate is there until the pieces leave it; then the scale is.
+    // The plate is there until the pieces leave it; then the scale is.
     const onPlate = tTravel <= 0
-    if (!layout.shared || onPlate) drawPlate(ctx, p, palette)
-    if (!layout.shared || !onPlate) drawScale(ctx, layout, tilt, palette)
-    this.el.stageHost.dataset.drawnTilt = String(tilt)
+    if (onPlate) drawPlate(ctx, p, palette)
+    else drawScale(ctx, layout, tilt, palette)
+    host.dataset.drawnTilt = String(onPlate ? 0 : tilt)
 
     if (tSep <= 0) {
-      // The knife slashes down through the whole cake along the cut.
       drawGrid(ctx, p.cakeGrid, p.origin.x, p.origin.y, palette)
-      const from = knifeRestY(p)
-      const to = p.plateAt.y + p.plate.height - 2
-      drawKnife(ctx, p.origin.x + c.cut, tweenPx(from, to, progress(t, 0, ph.knife), easing.in), palette)
+      if (tCut < 0) {
+        // Both cuts on the intact cake, labelled; the lines are drawn on top at device resolution.
+        drawCutLabels(ctx, p, this.cut, this.host.cut, currentFont(), palette)
+      } else {
+        // The knife slashes down through the whole cake along the visitor's cut.
+        const from = knifeRestY(p)
+        const to = p.plateAt.y + p.plate.height - 2
+        drawKnife(ctx, p.origin.x + c.cut, tweenPx(from, to, progress(tCut, 0, tt.knife), easing.in), palette)
+      }
+      drawCast(ctx, layout, pose, palette)
       this.stage.present()
       return
     }
@@ -479,13 +719,13 @@ export class HalfBakedDemo {
     const level = piecesOnPans(layout, 0, c)
     let at: { left: Point; right: Point }
     if (tTravel <= 0) {
-      const s = progress(tSep, 0, ph.separate)
+      const s = progress(tSep, 0, tt.separate)
       at = {
         left: { x: tweenPx(start.left.x, sep.left.x, s, easing.out), y: start.left.y },
         right: { x: tweenPx(start.right.x, sep.right.x, s, easing.out), y: start.right.y },
       }
     } else if (tTilt <= 0) {
-      const s = progress(tTravel, 0, ph.travel)
+      const s = progress(tTravel, 0, tt.travel)
       at = {
         left: { x: tweenPx(sep.left.x, level.left.x, s), y: tweenPx(sep.left.y, level.left.y, s) },
         right: { x: tweenPx(sep.right.x, level.right.x, s), y: tweenPx(sep.right.y, level.right.y, s) },
@@ -494,6 +734,8 @@ export class HalfBakedDemo {
       at = piecesOnPans(layout, tilt, c)
     }
     drawPieces(ctx, c, at, palette)
+    drawCast(ctx, layout, pose, palette)
+    if (tt.capLanded !== null && !this.reduced) drawDust(ctx, layout, t - tt.capLanded, palette)
     this.stage.present()
   }
 }

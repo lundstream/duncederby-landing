@@ -5,252 +5,83 @@
   --page-max: 1600px;
 }
 
-/* ---------- Opening: the pitch and the playable cake ---------- */
+/* ---------- The masthead (the poster replaces it) ---------- */
 
-/*
- * One column below 960 px, in the order logo, headline, status, "Try one", stage, instruction or
- * result, description. The text and demo wrappers dissolve (`display: contents`, plain divs only,
- * so no role is lost) into one grid, so the description can follow the demo. The instruction and
- * the result share the cell under the stage: the result replaces the instruction where the visitor
- * is already looking. Nothing is reserved for the result: the page grows below it after the cut.
- */
-.opening {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'brand'
-    'title'
-    'status'
-    'demo-title'
-    'scene'
-    'below'
-    'lead';
-  justify-items: center;
-  row-gap: calc(var(--u) * 4);
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 3);
   padding-top: calc(var(--u) * 6);
-  padding-bottom: calc(var(--u) * 12);
-  text-align: center;
 }
 
-.opening__text,
-.opening__demo {
-  display: contents;
+.masthead__logo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
-.hero__brand {
-  grid-area: brand;
-}
-
-.hero__title {
-  grid-area: title;
-  max-width: 16em;
-}
-
-.hero__status {
-  grid-area: status;
+.masthead__status {
   margin: 0;
 }
 
-.demo__title {
-  grid-area: demo-title;
-  margin-top: calc(var(--u) * 2);
-}
+/* ---------- The duel: the headline, the scene, the instruction and the result ---------- */
 
-.demo__scene {
-  grid-area: scene;
-}
-
-.demo__hint,
-.demo__result {
-  grid-area: below;
-  align-self: start;
-}
-
-.hero__lead {
-  grid-area: lead;
-  max-width: 34em;
-  margin-top: calc(var(--u) * 8);
-  color: var(--c-text-muted);
-}
-
-/* Short texts: no one-word last lines. */
-.hero__title,
-.section__heading {
-  text-wrap: balance;
-}
-
-.hero__lead,
-.demo__hint,
-.result__reaction {
-  text-wrap: pretty;
-}
-
-/*
- * "Try one:" on its own line, then the task in one piece: never "cut" on one line and "the cake
- * in half." on the next.
- */
-.demo__title-lead {
-  display: block;
-}
-
-/*
- * Phones: the Host and the Judge flank the logo, at the logo's scale, in three equal columns (a
- * definite width for each canvas to fit into). The Host points at the logo, the Judge looks on.
- */
-.hero__brand {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  column-gap: calc(var(--u) * 4);
-  width: 100%;
-}
-
-.hero__cast,
-.hero__logo {
+.duel {
   display: flex;
-  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  padding-top: calc(var(--u) * 6);
+  padding-bottom: calc(var(--u) * 12);
+  text-align: center;
+  /* The skip link and "Playable here" land here, with the headline at the top of the screen. */
+  scroll-margin-top: calc(var(--u) * 2);
 }
 
-.hero__cast:first-child {
-  justify-content: flex-end;
-}
-
-.hero__logo {
-  justify-content: center;
-}
-
-/* The cast beside the stage appears from 720 px; on phones the stage has the full width. */
-.demo__scene {
-  width: 100%;
-}
-
-.demo__cast {
-  display: none;
+/* The headline directly above the cake: large, one line on a 360 px phone. */
+.duel__title {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
 }
 
 @media (min-width: 720px) {
-  .hero__brand {
-    display: flex;
-    justify-content: center;
-  }
-
-  .hero__cast {
-    display: none;
-  }
-
-  .hero__logo {
-    width: 100%;
-  }
-
-  /*
-   * The Host, the stage and the Judge, in columns proportional to their widths in virtual pixels
-   * (33 + 4 of air, 180, 31 + 4), so the stage's whole-number scale always leaves room for both
-   * at the same scale. They stand on the stage's bottom edge; the Host points at the cake.
-   */
-  .demo__scene {
-    display: grid;
-    grid-template-columns: minmax(0, 37fr) minmax(0, 180fr) minmax(0, 35fr);
-    align-items: end;
-  }
-
-  .demo__cast {
-    display: flex;
-    min-width: 0;
-  }
-
-  /* --cast-pull (landing.ts): the empty part of the stage column on each side of the stage. */
-  .demo__cast--host {
-    justify-content: flex-end;
-    margin-right: calc(var(--cast-pull, 0px) * -1);
-    padding-right: calc(var(--u) * 4);
-  }
-
-  .demo__cast--judge {
-    justify-content: flex-start;
-    margin-left: calc(var(--cast-pull, 0px) * -1);
-    padding-left: calc(var(--u) * 4);
+  .duel__title {
+    font-size: var(--fs-display);
+    line-height: var(--lh-display);
   }
 }
 
 /*
- * Two columns from 960 px: the pitch left, the scene (cast and stage) and its result right, both
- * top-aligned, so nothing moves when the result appears.
+ * The scene: the stage (with the Host and the Judge in it), the Host's bubble and the result
+ * panel. The bubble and the panel are placed by the demo from the layout, in the band over the
+ * plate (phones) or beside the stage (from 1100 px); they never cover the cake.
  */
-@media (min-width: 960px) {
-  .opening {
-    --opening-gap: calc(var(--u) * 32);
-    /*
-     * The demo column is as wide as the scene can be: at most 1008 px (4x of 252 virtual pixels),
-     * less when the viewport is short (the stage height is limited so the result stays in view,
-     * see landing.ts), and always leaving room for the text column.
-     */
-    --demo-column: min(1008px, calc((100svh - 300px) * 252 / 148), calc(100% - 400px - var(--opening-gap)));
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--demo-column);
-    grid-template-areas: none;
-    justify-items: stretch;
-    align-items: start;
-    column-gap: var(--opening-gap);
-    padding-top: calc(var(--u) * 20);
-    text-align: left;
-  }
-
-  .opening__text {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: calc(var(--u) * 6);
-  }
-
-  /* The instruction and the result share the cell under the stage, as on phones. */
-  .opening__demo {
-    display: grid;
-    grid-template-areas:
-      'scene'
-      'below';
-    justify-items: center;
-    row-gap: calc(var(--u) * 6);
-  }
-
-  .hero__brand {
-    justify-content: flex-start;
-  }
-
-  .hero__logo {
-    justify-content: flex-start;
-  }
-
-  .hero__title {
-    max-width: 12em;
-  }
-
-  .hero__lead {
-    max-width: 30em;
-    margin-top: 0;
-  }
-
-  /* Under the description, the call to play: one step below a section heading, set apart. */
-  .demo__title {
-    margin-top: calc(var(--u) * 4);
-    font-size: var(--fs-h3);
-    line-height: var(--lh-h3);
-  }
+.duel__scene {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
-/* ---------- The demo ---------- */
-
-/* "Playable here" and the skip link land here: leave the heading above the stage in view. */
-.demo__scene {
-  scroll-margin-top: calc(var(--lh-h2) * 2 + var(--u) * 12);
-}
-
-.demo__stage {
+.duel__stage {
   width: calc(100% + var(--page-pad) * 2);
 }
 
 @media (min-width: 720px) {
-  .demo__stage {
+  .duel__stage {
     width: 100%;
+  }
+}
+
+/* From 1100 px the bubble and the result panel stand beside the stage: keep a column for each. */
+@media (min-width: 1100px) {
+  .duel {
+    --duel-side: clamp(240px, 21vw, 360px);
+  }
+
+  .duel__stage {
+    width: calc(100% - var(--duel-side) * 2);
   }
 }
 
@@ -266,41 +97,192 @@
   cursor: default;
 }
 
+/*
+ * The Host's bubble and the result panel: cards in the palette with a pixel border and a stepped
+ * pixel tail (box-shadow squares, so no diagonal edge is ever smoothed into a new color). --tail is
+ * where along its side the tail points, set by the demo.
+ */
+.bubble,
+.result-panel {
+  --tail: 50%;
+  --card: var(--c-paper);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: max-content;
+  margin: 0;
+  color: var(--c-outline);
+  background: var(--card);
+  box-shadow: var(--pixel-ring);
+  text-align: left;
+}
+
+.bubble[hidden],
+.result-panel[hidden] {
+  display: none;
+}
+
+.bubble::before,
+.result-panel::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--tail) - var(--u) / 2);
+  width: var(--u);
+  height: var(--u);
+  background: var(--c-outline);
+}
+
+/* The overlay sits right of what it points at: the tail is on its left side, pointing left. */
+[data-side='right']::before {
+  left: calc(var(--u) * -4);
+  box-shadow:
+    var(--u) 0 0 0 var(--c-outline),
+    calc(var(--u) * 2) 0 0 0 var(--c-outline),
+    var(--u) calc(var(--u) * -1) 0 0 var(--c-outline),
+    calc(var(--u) * 2) calc(var(--u) * -1) 0 0 var(--c-outline),
+    var(--u) var(--u) 0 0 var(--c-outline),
+    calc(var(--u) * 2) var(--u) 0 0 var(--c-outline),
+    calc(var(--u) * 2) calc(var(--u) * -2) 0 0 var(--c-outline),
+    calc(var(--u) * 2) calc(var(--u) * 2) 0 0 var(--c-outline);
+}
+
+/* The overlay sits left of what it points at: the tail is on its right side, pointing right. */
+[data-side='left']::before {
+  left: calc(100% + var(--u) * 3);
+  box-shadow:
+    calc(var(--u) * -1) 0 0 0 var(--c-outline),
+    calc(var(--u) * -2) 0 0 0 var(--c-outline),
+    calc(var(--u) * -1) calc(var(--u) * -1) 0 0 var(--c-outline),
+    calc(var(--u) * -2) calc(var(--u) * -1) 0 0 var(--c-outline),
+    calc(var(--u) * -1) var(--u) 0 0 var(--c-outline),
+    calc(var(--u) * -2) var(--u) 0 0 var(--c-outline),
+    calc(var(--u) * -2) calc(var(--u) * -2) 0 0 var(--c-outline),
+    calc(var(--u) * -2) calc(var(--u) * 2) 0 0 var(--c-outline);
+}
+
+/* The brag: one short line, in cream like the cap's paper. */
+.bubble {
+  padding: var(--u) calc(var(--u) * 4);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .bubble {
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+}
+
+/*
+ * The result panel belongs to the Judge's sign: the same white card with a paper-shade edge on
+ * its right and bottom, held up beside it. Both splits with the split formatter's words, then the
+ * one verdict line. On phones the two cuts stand side by side in the band over the plate; beside
+ * the stage they are two rows.
+ */
+.result-panel {
+  --card: var(--c-ink);
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 3) calc(var(--u) * 5);
+  box-shadow:
+    var(--pixel-ring),
+    inset calc(var(--u) * -1) calc(var(--u) * -1) 0 0 var(--c-paper-shade);
+}
+
+.result-panel__row {
+  display: flex;
+  flex-direction: column;
+}
+
+.result-panel__who {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.result-panel__row--host .result-panel__who {
+  color: var(--c-danger);
+}
+
+/* Side by side (phones): a paper-shade rule between the two cuts, so the numbers never run together. */
+.result-panel[data-mode='band'] .result-panel__row--host {
+  padding-left: calc(var(--u) * 5);
+  box-shadow: inset var(--u) 0 0 0 var(--c-paper-shade);
+}
+
+.result-panel[data-mode='band'] .result-panel__verdict {
+  margin-top: var(--u);
+}
+
+.result-panel__split {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  white-space: nowrap;
+}
+
+/* "Almost 50/50" and "Perfect 50/50" are words: one step down, as under the old scale. */
+.result-panel__split[data-kind='almost'],
+.result-panel__split[data-kind='exact'] {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+}
+
+.result-panel__verdict {
+  grid-column: 1 / -1;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  white-space: nowrap;
+}
+
+.result-panel[data-mode='side'] {
+  grid-template-columns: auto;
+  padding: calc(var(--u) * 4) calc(var(--u) * 6);
+}
+
+.result-panel[data-mode='side'] .result-panel__row {
+  flex-direction: row;
+  align-items: baseline;
+  gap: calc(var(--u) * 4);
+}
+
+.result-panel[data-mode='side'] .result-panel__who {
+  min-width: 3em;
+}
+
+.result-panel[data-mode='side'] .result-panel__verdict {
+  margin-top: calc(var(--u) * 2);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+}
+
 /* The one instruction, next to the cake (written by the demo for the input in use). */
 .demo__hint {
   max-width: 34em;
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   color: var(--c-text);
+  text-wrap: pretty;
 }
 
-/*
- * The room the whole result needs (split, a two-line reaction, the button, "How it's scored").
- * Out of the flow and invisible: landing.ts measures it to size the stage, so the result fits on
- * the first screen without leaving an empty band under the stage before the cut.
- */
-.demo__room {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: calc(var(--lh-display) + var(--lh-h3) * 2 + var(--lh-small) + var(--u) * 36);
-  visibility: hidden;
-  pointer-events: none;
+.demo__hint,
+.demo__result {
+  align-self: center;
 }
 
 .demo__result {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--u) * 4);
   max-width: 34em;
-  text-align: center;
 }
 
 /*
- * The result, after the scale has told the joke: the split large, the reaction line directly under
- * it at full emphasis, "One more cake", and the counts behind a small "How it's scored".
+ * Under the stage after the cut: the Judge's reaction, the explanation when both splits look the
+ * same, "One more cake" (there at once) and "How it's scored". Until the verdict the texts keep
+ * their place invisibly, so nothing moves when they appear.
  */
 .result {
   display: flex;
@@ -309,36 +291,10 @@
   gap: calc(var(--u) * 2);
 }
 
-.result__split {
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  color: var(--c-text);
-}
-
-/*
- * "Almost 50/50 · right heavier" and "Perfect 50/50" are words, not two numbers: one step down,
- * still a step above the reaction line.
- */
-.result[data-kind='almost'] .result__split,
-.result[data-kind='exact'] .result__split {
-  font-size: var(--fs-h1);
-  line-height: var(--lh-h1);
-}
-
-.result__split-main,
-.result__split-side {
-  white-space: nowrap;
-}
-
-/* Phones: "Almost 50/50" over "right heavier", instead of breaking inside either part. */
-@media (max-width: 719.98px) {
-  .result__split-sep {
-    display: none;
-  }
-
-  .result__split-side {
-    display: block;
-  }
+.result[data-pending] .result__reaction,
+.result[data-pending] .result__explain,
+.result[data-pending] .result__how {
+  visibility: hidden;
 }
 
 .result__reaction {
@@ -346,6 +302,14 @@
   font-size: var(--fs-h3);
   line-height: var(--lh-h3);
   color: var(--c-text);
+  text-wrap: pretty;
+}
+
+.result__explain {
+  max-width: 30em;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--c-text-muted);
 }
 
 .result__again {
@@ -378,9 +342,21 @@
   content: ' \2212';
 }
 
-.result__how-text {
+.result__how-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
   max-width: 30em;
+  margin-top: calc(var(--u) * 2);
 }
+
+.result__compare {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
 
 /* ---------- Sections below the opening ---------- */
 
