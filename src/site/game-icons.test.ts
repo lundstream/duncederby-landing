@@ -26,7 +26,7 @@ describe('game icons', () => {
     expect(lonely).toEqual([])
   })
 
-  it('are six different drawings', () => {
+  it('are eight different drawings', () => {
     const keys = GAME_ICON_IDS.map((id) => GAME_ICONS[id].data.join())
     expect(new Set(keys).size).toBe(GAME_ICON_IDS.length)
   })

@@ -25,10 +25,12 @@ export interface GameEntry {
 }
 
 export const GAMES: readonly GameEntry[] = [
-  { name: 'Half Baked', line: 'Cut the cake in half. You get one cut.', status: 'playable', icon: 'cake' },
-  { name: 'Chalk Auction', line: 'Secretly bid on three prizes. Who blew all their chalk on one?', status: 'idea', icon: 'chalk' },
-  { name: 'Draw Blind', line: 'Draw a circle without seeing your line.', status: 'idea', icon: 'blind' },
-  { name: "The Judge's Rule", line: 'Show the Judge a card. He says yes or no. Can you spot his rule?', status: 'building', icon: 'cards' },
-  { name: 'Margin of Error', line: 'The splat disappears. Draw the smallest box it will fit inside when it returns.', status: 'idea', icon: 'splat' },
-  { name: 'Fix the Route', line: "Turn one arrow to send the parcel to the Judge's desk.", status: 'idea', icon: 'route' },
+  { name: "Half Baked", line: "Cut it in half. You get one cut.", status: 'playable', icon: 'cake' },
+  { name: "The Judge's Rule", line: "Show the Judge a card. He says yes or no. Spot his rule.", status: 'building', icon: 'cards' },
+  { name: "Think Like Everyone Else", line: "Pick what you think everyone else picks.", status: 'building', icon: 'crowd' },
+  { name: "Hold My Chalk", line: "Stop the chalk as close to the edge as you dare.", status: 'idea', icon: 'chalk' },
+  { name: "Don't Be Obvious", line: "Pick the hiding spot nobody else picks.", status: 'idea', icon: 'hide' },
+  { name: "Back of the Class", line: "Rebuild a face from memory. Badly.", status: 'idea', icon: 'face' },
+  { name: "Sign Here", line: "Forge the principal's signature in one stroke.", status: 'idea', icon: 'pen' },
+  { name: "Head Count", line: "How many students are still awake?", status: 'idea', icon: 'sleep' },
 ]

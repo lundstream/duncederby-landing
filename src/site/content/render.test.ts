@@ -30,7 +30,7 @@ describe('mode cards', () => {
 
   it('says once, above the cards, that the cake is playable and the full game is in the making', () => {
     const page = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')
-    expect(page).toContain('<h2 class="section__heading section__heading--lead" id="modes-title">Somebody has to wear the cap.</h2>')
+    expect(page).toContain('<h2 class="section__heading section__heading--lead" id="modes-title">Three ways to wear the cap.</h2>')
     const line = 'The cake is playable now. The full game is in the making.'
     expect(page.split(line)).toHaveLength(2)
     expect(page.indexOf(line)).toBeLessThan(page.indexOf('<!-- landing:modes -->'))
@@ -67,20 +67,22 @@ describe('mode cards', () => {
 const items = (html: string): string[] => [...html.matchAll(/<li class="game"[\s\S]*?<\/li>/g)].map((m) => m[0])
 
 describe('game list', () => {
-  it('ships the six games with their lines, statuses and icons, in order', () => {
+  it('ships the eight games with their lines, statuses and icons, in order', () => {
     expect(GAMES.map((g) => [g.name, g.line, GAME_STATUS_LABELS[g.status], g.icon])).toEqual([
-      ['Half Baked', 'Cut the cake in half. You get one cut.', 'Playable here', 'cake'],
-      ['Chalk Auction', 'Secretly bid on three prizes. Who blew all their chalk on one?', 'Idea', 'chalk'],
-      ['Draw Blind', 'Draw a circle without seeing your line.', 'Idea', 'blind'],
-      ["The Judge's Rule", 'Show the Judge a card. He says yes or no. Can you spot his rule?', 'Being built', 'cards'],
-      ['Margin of Error', 'The splat disappears. Draw the smallest box it will fit inside when it returns.', 'Idea', 'splat'],
-      ['Fix the Route', "Turn one arrow to send the parcel to the Judge's desk.", 'Idea', 'route'],
+      ["Half Baked", "Cut it in half. You get one cut.", "Playable here", "cake"],
+      ["The Judge's Rule", "Show the Judge a card. He says yes or no. Spot his rule.", "Being built", "cards"],
+      ["Think Like Everyone Else", "Pick what you think everyone else picks.", "Being built", "crowd"],
+      ["Hold My Chalk", "Stop the chalk as close to the edge as you dare.", "Idea", "chalk"],
+      ["Don't Be Obvious", "Pick the hiding spot nobody else picks.", "Idea", "hide"],
+      ["Back of the Class", "Rebuild a face from memory. Badly.", "Idea", "face"],
+      ["Sign Here", "Forge the principal's signature in one stroke.", "Idea", "pen"],
+      ["Head Count", "How many students are still awake?", "Idea", "sleep"],
     ])
   })
 
   it('shows every status as a bordered tag; "Playable here" is a link back to the cake, the rest plain text', () => {
     const list = items(renderGames(GAMES))
-    expect(list).toHaveLength(6)
+    expect(list).toHaveLength(8)
     for (const [i, html] of list.entries()) {
       const g = GAMES[i] as GameEntry
       expect(html).toContain(`data-icon="${g.icon}"`)
@@ -97,11 +99,11 @@ describe('game list', () => {
     expect(page).toContain('<h2 class="section__heading" id="games-title">Inside the pack</h2>')
   })
 
-  it('takes a seventh entry, reusing an icon, without anything else changing', () => {
+  it('takes a ninth entry, reusing an icon, without anything else changing', () => {
     const more = [...GAMES, { name: 'Seventh', line: 'One more line.', status: 'idea', icon: 'cake' } as GameEntry]
     const list = items(renderGames(more))
-    expect(list).toHaveLength(7)
-    expect(list.slice(0, 6)).toEqual(items(renderGames(GAMES)))
+    expect(list).toHaveLength(9)
+    expect(list.slice(0, 8)).toEqual(items(renderGames(GAMES)))
   })
 
   it('rejects an unknown icon or status', () => {
