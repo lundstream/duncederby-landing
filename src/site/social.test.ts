@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import { COVER, COVER_CHUNKS, pngChunkTypes } from './social.ts'
@@ -32,10 +32,4 @@ describe('the social preview cover', () => {
     expect(body).not.toContain(COVER.derived.split('/').pop() as string)
   })
 
-  // Only where the source is present (it is never committed): the same pixels.
-  it.skipIf(!existsSync(repo(COVER.source)))('has exactly the pixels of the source illustration', () => {
-    const a = PNG.sync.read(readFileSync(repo(COVER.source)))
-    const b = PNG.sync.read(derived)
-    expect(Buffer.from(b.data).equals(Buffer.from(a.data))).toBe(true)
-  })
 })

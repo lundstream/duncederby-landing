@@ -74,3 +74,5 @@ for name in ['favicon.ico', 'apple-touch-icon.png']:
     record('files', out/name, Image.open(out/name))
 Path('assets/show.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
+
+compose(1200, 630).save('assets/social/cover-1200x630.png', optimize=True)

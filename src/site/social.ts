@@ -1,13 +1,5 @@
-/**
- * The site's social preview image: the finished cover illustration (painted, not pixel art).
- *
- * The source is kept out of Git (docs/reference/). `npm run cover:import` checks it and writes the
- * derived file, which is committed: the same pixels, re-encoded without any other chunk. The build
- * publishes it as /social-cover.png (see vite.config.ts) and index.html points og:image at it.
- * It is the one image exempt from the palette check (decisions.md); it never appears on a page.
- */
+/** Generated offline with the same studio masters as the landing page. */
 export const COVER = {
-  source: 'docs/reference/dunce_derby_cover_v2_social_1200x630.png',
   derived: 'assets/social/cover-1200x630.png',
   /** Served path, without the leading slash. */
   fileName: 'social-cover.png',
