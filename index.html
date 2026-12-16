@@ -43,6 +43,15 @@
         <p id="judge" class="speech">One cut. Closest wins.</p>
         <canvas id="cake" tabindex="0" role="slider" aria-label="Knife position" aria-describedby="hint"></canvas>
         <p id="hint">Move to aim. Click to cut.</p>
+        <div id="result" aria-live="polite">
+          <div id="scores">
+            <div>YOU<strong id="you-split"></strong><canvas width="240" height="48" id="you-marks"></canvas></div>
+            <div>HOST<strong id="host-split"></strong><canvas width="240" height="48" id="host-marks"></canvas></div>
+          </div>
+          <p id="call"></p>
+          <p id="line"></p>
+          <button type="button" class="btn" id="again"></button>
+        </div>
         <details id="how">
           <summary>How it's scored</summary>
           <p>Every bit of cake weighs the same. The split closest to half wins. We compare exact areas before rounding. The Host picks his line before you play.</p>

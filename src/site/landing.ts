@@ -27,6 +27,7 @@ let cake = next()
 const canvas = get('cake') as HTMLCanvasElement
 const ctx = canvas.getContext('2d')!
 function paint() {
+  if (studio.done) return
   const box = canvas.getBoundingClientRect()
   const {a,b} = plateRadii(cake)
   const cell = Math.max(1,Math.floor(Math.min(box.width/(2*a+5),box.height/(2*b+9))*3))
@@ -130,11 +131,91 @@ canvas.onkeydown = e => {
     hint.textContent = 'Arrow keys to aim. Enter to cut.'
   }
 }
+
+import { weigh } from './balance.ts'
+import { Tally, tallyStrokes, tallyText, showsFigures } from './tally.ts'
+import { splits } from './splits.ts'
+
+const tally = new Tally()
+const again = get('again')
+const board = get('demo')
 function submit() {
   playing = false
+  canvas.tabIndex = -1
   const {left,right} = splitAt(cake,cut)
   const duel = judgeDuel(judgeCut(left,right),host.result)
-  hint.textContent = duel.verdict
-  get('host').textContent = hostBrag(cake.seed)
+  const win = duel.winner==='you', loss = duel.winner==='host'
+  hint.textContent = 'Solid line: you. Dashed line: Host.'
+  studio.presenter = 'nervous'
+  studio.raised = [duel.you,duel.host].some(r=>Math.max(r.left,r.right)*5>r.total*4)
+  studio.draw()
   paint()
+  const draw = weigh(ctx,cake,cut,Number(canvas.dataset.cell),duel.you.tilt)
+  const start = performance.now()
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  function frame(now:number) {
+    const ms = reduced.matches ? 2300 : now-start
+    if (ms<2300) {
+      if (ms>=650) draw(ms-650)
+      if (ms>=2000) studio.draw(.5*Math.sin(Math.PI*(ms-2000)/300))
+      requestAnimationFrame(frame)
+      return
+    }
+    draw(1200)
+    tally.record(duel.winner)
+    const result = splits(duel)
+    for (const who of ['you','host'] as const) {
+      get(who+'-split').textContent = result[who]
+      const marks = get(who+'-marks') as HTMLCanvasElement
+      const pen = marks.getContext('2d')!
+      pen.clearRect(0,0,240,48)
+      pen.strokeStyle = pen.fillStyle = '#fff4cd'
+      pen.lineWidth = 6
+      pen.lineCap = 'round'
+      const strokes = tallyStrokes(tally[who])
+      const offset = 120-Math.max(0,...strokes.map(s=>s[2]))*2.5
+      if (showsFigures(tally.score) || !strokes.length) {
+        pen.font = '48px "Jersey 10"'
+        pen.textAlign = 'center'
+        pen.fillText(String(tally[who]),120,40)
+      } else for (const [a,b,x,y] of strokes) {
+        pen.beginPath()
+        pen.moveTo(offset+a*5+2,b*5+4)
+        pen.lineTo(offset+x*5-2,y*5+4)
+        pen.stroke()
+      }
+    }
+    get('scores').setAttribute('aria-label',tallyText(tally.score))
+    get('call').textContent = win?'YOU WIN':loss?'HOST WINS':'DEAD HEAT'
+    get('line').textContent = (duel.winner ? duel.verdict : 'Same distance from half.') + result.note
+    get('host').textContent = win?'I demand a recount.':loss?'Told you.':'Beginner’s luck.'
+    get('judge').textContent = studio.raised?'Really?':win?'Hand him the cap.':loss?'Fair and square.':'Too close to call.'
+    again.textContent = win?'Make him do it again':loss?'Rematch':'Settle it'
+    studio.done = true
+    studio.presenter = win?'defeated':'smug'
+    board.dataset.winner = duel.winner ?? 'tie'
+    board.classList.add('done')
+    studio.draw()
+    if (document.activeElement===canvas) again.focus({preventScroll:true})
+  }
+  frame(start)
+}
+
+again.onclick = () => {
+  const keyboard = again.matches(':focus-visible')
+  cake = next()
+  host = opponent(cake)
+  cut = 0
+  playing = true
+  canvas.tabIndex = 0
+  studio.presenter = 'smug'
+  studio.done = studio.raised = studio.frozen = false
+  delete board.dataset.winner
+  board.classList.remove('done')
+  get('host').textContent = hostBrag(cake.seed)
+  get('judge').textContent = 'One cut. Closest wins.'
+  hint.textContent = instructions()
+  studio.draw()
+  paint()
+  if (keyboard) canvas.focus({preventScroll:true})
 }

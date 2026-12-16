@@ -212,3 +212,14 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
   line-height: var(--lh-lead);
   text-wrap: pretty;
 }
+
+#result,.done #hint,.done #demo-title,.done #tagline { display:none }
+.done #cake { top: 10%; height: 24%; width: min(28svh,32vw); cursor: default; pointer-events:none }
+.done #result { display:block; top:34%; width:min(45vw,79svh) }
+#scores { display:grid; grid-template-columns:1fr 1fr; color:var(--c-primary); font-size:min(3vw,5svh) }
+#scores div+div { border-left: 2px solid var(--c-paper) }
+#scores strong { display:block; font-size:.9em; font-weight:400; color:var(--c-paper); white-space:nowrap }
+#scores canvas { width:min(70%,15svh); margin:.18em auto; display:block }
+#call { font-size:min(8vw,14svh); color:var(--c-primary); text-shadow:0 4px var(--c-danger),0 7px var(--c-outline) }
+#line { margin:.25em auto .6em; max-width:80%; font-size:min(2.4vw,4svh) }
+#again { font:inherit; font-size:min(2.6vw,4.6svh); min-height:44px; padding:.22em .55em }

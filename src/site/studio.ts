@@ -91,7 +91,7 @@ export class Studio {
     ctx.clip()
     ctx.fillStyle = '#164238'
     ctx.fillRect(0,0,w,h)
-    actor(99*f,top+(lost?225:205)*f,174*f)
+    actor((lost?122:99)*f,top+(lost?241:205)*f,(lost?126:174)*f)
     ctx.restore()
     put('foreground',0,top,w)
     const logo = Math.min(w*.225,h*.33)*(this.done?.4:1)
