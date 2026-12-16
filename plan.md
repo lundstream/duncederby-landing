@@ -121,3 +121,4 @@ Pushed 88aeda7 on approval and played ten cakes on the public site first (record
 - P1 done. 7c65f55, seed 4, DPR 1, Vite preview. Both 360 widths and 1280/1366 show 202 x 160, 1920 shows 303 x 240 CSS px. Cold Resource Timing totals 129579, 128737, 120453, 120453, 120453 bytes at 360x800, 360x640, 1280x720, 1366x768, 1920x1080 respectively. Captures in .verify/painted-landing/.
 - P2 done. Painted direction recorded.
 - P3 done. Pass the approved PNG directory to python scripts/paint.py.
+- P4 done. Studio, registered viewfinder and board, retired poster.

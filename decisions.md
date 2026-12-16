@@ -308,3 +308,4 @@ brand images and studio are exempt from the 16-color limit. Keep Jersey 10 for h
 numerals. Presenter in code is HOST here because he competes. Props belong to their game.
 Only the loser wears the cap. The D in the logo is the brand exception.
 - Preserve full registration and bake the phone loser into a second small composite so phones never fetch cast layers. Retire the poster with its last use in P4.
+- Use one responsive studio canvas and a separate cake canvas. Vendor the game painting and geometry with local imports so the scored mask drives the picture offline.
