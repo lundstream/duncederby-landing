@@ -229,3 +229,50 @@ again.onclick = () => {
   paint()
   if (keyboard) canvas.focus({preventScroll:true})
 }
+
+// Scroll changes only scenery. All targets and the scored mask stay in page coordinates.
+const room = get('room')
+const crowd = get('crowd')
+const closing = get('closing') as HTMLCanvasElement
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+let pending = false
+function depth() {
+  pending = false
+  const wide = innerWidth >= 720
+  const y = motion.matches || !wide ? 0 : Math.min(Math.max(0,scrollY),board.clientHeight)
+  room.style.translate = '0 '+Math.round(y*.32)+'px'
+  crowd.style.translate = '0 '+Math.round(-Math.min(y*.17,board.clientHeight*.11))+'px'
+  const distance = document.documentElement.scrollHeight-innerHeight-scrollY
+  closing.style.translate = '0 '+Math.round(motion.matches ? 0 : Math.min(90,Math.max(0,distance)*.22))+'px'
+}
+function scheduleDepth() {
+  if (!pending) requestAnimationFrame(depth)
+  pending = true
+}
+addEventListener('scroll',scheduleDepth,{passive:true})
+addEventListener('resize',scheduleDepth)
+motion.addEventListener('change',scheduleDepth)
+depth()
+
+
+const narrow = matchMedia('(width < 720px)')
+const ending = new IntersectionObserver(entries => {
+  if (!entries.some(entry=>entry.isIntersecting) || !narrow.matches) return
+  const img = new Image()
+  img.src = '/show/closing.avif'
+  void img.decode().catch(() => {
+    img.src = '/show/closing.webp'
+    return img.decode()
+  }).then(() => {
+    if (!narrow.matches) return
+    closing.width = img.width
+    closing.height = img.height
+    closing.getContext('2d')!.drawImage(img,0,0)
+    ending.unobserve(closing)
+  }).catch(() => {})
+})
+ending.observe(closing)
+narrow.addEventListener('change',()=> {
+  ending.unobserve(closing)
+  ending.observe(closing)
+})

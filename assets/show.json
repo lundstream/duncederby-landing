@@ -248,6 +248,18 @@
       "bytes": 118082,
       "sha256": "d60638fe40587d722b558b20c0c87cd64f4fd885e88fa354277ceb6774ce7e1d"
     },
+    "closing.avif": {
+      "width": 960,
+      "height": 400,
+      "bytes": 27626,
+      "sha256": "26e22dd7ea6d90d5ce6b352411744ebe96c6e5a6d1be33c0c0fc3e3b648bb4b3"
+    },
+    "closing.webp": {
+      "width": 960,
+      "height": 400,
+      "bytes": 44804,
+      "sha256": "fee3fec36f4532c6dbc8f24013ec2009cb5c83c02ac20ba0392b13e6a9a52c32"
+    },
     "favicon.ico": {
       "width": 64,
       "height": 64,

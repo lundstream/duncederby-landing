@@ -4,7 +4,7 @@
  * The edible shape is filled from whole cells (painted-geometry.ts) and everything on it is clipped
  * to those cells: the silhouette keeps its steps, nothing is blurred across the edge and nothing
  * edible lies outside the scored cells. The light comes from the upper left, as the sun in the
- * studio's left window does. The plate is cool porcelain and the shadow on it is a soft dark blue,
+ * studio's left window does. The plate is gold-rimmed porcelain and the shadow on it is a soft dark blue,
  * so neither can be read as cake.
  */
 import type { Cake } from './cake.ts'
@@ -12,7 +12,7 @@ import { boundaryX, type CakeTransform, edibleRuns, type Ornament, placeOrnament
 
 type Ctx = CanvasRenderingContext2D
 
-const FROSTING = { light: '#fdeae4', base: '#f8d3d1', deep: '#eeb3b6', line: '#a8455c' } as const
+const FROSTING = { light: '#fff4dc', base: '#ffd7c3', deep: '#eea399', line: '#a8455c' } as const
 const CREAM = { light: '#fffaf0', base: '#fbe9cd', deep: '#dcb48c' } as const
 
 /** The edible shape as one path of whole cells. */
@@ -39,6 +39,29 @@ export function drawEdible(ctx: Ctx, cake: Cake, t: CakeTransform): void {
   ctx.fillRect(t.ox, t.oy, w, h)
   spatula(ctx, cake, t)
 
+  // Short overlapping spatula sweeps. The rim and the fruit are laid over them.
+  ctx.save()
+  ctx.translate(t.ox,t.oy)
+  ctx.scale(k,k)
+  ctx.lineCap = 'round'
+  for (let row=0; row<cake.height; row+=10) {
+    for (let col=(row%20 ? -9 : 0); col<cake.width; col+=20) {
+      ctx.save()
+      ctx.translate(col+10,row+5)
+      ctx.rotate(Math.sin(col+row)*.42-.27)
+      for (const [dy,line,tint] of [[1,2.4,'#c9696839'],[0,2,'#fff6df80'],[-1.2,.6,'#fffdf99c']] as const) {
+        ctx.strokeStyle = tint
+        ctx.lineWidth = line
+        ctx.beginPath()
+        ctx.moveTo(-9,dy)
+        ctx.bezierCurveTo(-3,4+dy,7,3+dy,9,-2+dy)
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
+  }
+  ctx.restore()
+
   // A rounded top edge, made inside the cells only: light on the edges that face the light, shade on the others.
   const outside = new Path2D()
   outside.rect(t.ox - 20 * k, t.oy - 20 * k, w + 40 * k, h + 40 * k)
@@ -58,7 +81,10 @@ export function drawEdible(ctx: Ctx, cake: Cake, t: CakeTransform): void {
 
   const { rosettes, berries } = placeOrnaments(cake)
   for (const o of rosettes) rosette(ctx, t, o)
-  for (const o of berries) strawberry(ctx, t, o)
+  for (const o of berries) {
+    rosette(ctx,t,{...o,r:o.r*1.12})
+    strawberry(ctx,t,o)
+  }
   edgeLine(ctx, cake, t)
   ctx.restore()
 }
@@ -268,13 +294,18 @@ export function drawPlate(ctx: Ctx, cake: Cake, t: CakeTransform): void {
     ctx.fillStyle = g
     ctx.fill(path)
   }
-  fill(oval(0), '#ffffff', '#a9bac6')
-  fill(oval(-0.7), '#f4f8fa', '#cdd9e1')
+  fill(oval(0), '#fff3aa', '#b25e18')
+  fill(oval(-0.55), '#643215', '#30180d')
+  fill(oval(-.9), '#ffdf74', '#ffbc49')
+  fill(oval(-1.4), '#064651', '#031f2d')
   ctx.lineWidth = Math.max(1, 0.45 * k)
-  ctx.strokeStyle = '#5f8ea6'
-  ctx.stroke(oval(-1.9))
-  fill(oval(-3.2), '#c3d0d9', '#f3f7f9')
-  fill(oval(-3.7), '#eef3f6', '#dbe4ea')
+  ctx.strokeStyle = '#f2b854'
+  ctx.setLineDash([.4*k,3*k])
+  ctx.stroke(oval(-2.2))
+  ctx.setLineDash([])
+  fill(oval(-2.9), '#ffdc72', '#ffc64a')
+  fill(oval(-3.2), '#985223', '#ffe59c')
+  fill(oval(-3.7), '#fff4dc', '#edcc92')
 
   // The contact shadow: soft, cool and only on the plate.
   ctx.save()

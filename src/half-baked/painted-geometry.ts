@@ -115,14 +115,14 @@ export function discOnCake(cake: Pick<Cake, 'width' | 'height' | 'mask'>, x: num
 
 export const DECORATION = {
   /** Rosettes: radius, the ring they sit on (cells in from the edge) and the space between centres. */
-  rosetteR: 2.3,
+  rosetteR: 2.95,
   rosetteRing: 5,
-  rosetteGap: 5.6,
+  rosetteGap: 5.85,
   /** Strawberries: radius, how many at most, the free icing around each and to the edge. */
-  berryR: 4.8,
+  berryR: 7.3,
   berries: 4,
-  berryGap: 11,
-  berryInset: 13,
+  berryGap: 16,
+  berryInset: 15,
 } as const
 
 /** Where the rosettes and the strawberries go. Ornaments that do not fit are left out. */
@@ -161,7 +161,7 @@ export function placeOrnaments(cake: Cake): { rosettes: Ornament[]; berries: Orn
   const berries: Ornament[] = []
   for (let tries = 0; tries < 60 && berries.length < DECORATION.berries && inner.length; tries++) {
     const p = inner[rng.int(0, inner.length - 1)] as { x: number; y: number }
-    const turn = (rng.next() - 0.5) * 1.6
+    const turn = (rng.next() - 0.5) * 3.9
     if (apart(berries, p, DECORATION.berryGap) && discOnCake(cake, p.x, p.y, DECORATION.berryR + 1)) berries.push({ ...p, r: DECORATION.berryR, turn })
   }
   return { rosettes, berries }

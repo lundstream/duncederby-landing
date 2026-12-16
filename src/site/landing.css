@@ -1,12 +1,13 @@
 body { background: #051719 }
 :root { --page-max: 1240px }
 #demo {
-  height: 100svh;
+  height: min(100svh, max(72vw,540px));
+  container-type:size;
   min-height: 540px;
   position: relative;
   overflow: hidden;
   text-align: center;
-  font: 400 clamp(20px,3.8svh,48px)/1 'Jersey 10',sans-serif;
+  font: 400 clamp(20px,min(3.8svh,2.7vw),48px)/1 'Jersey 10',sans-serif;
   color: var(--c-paper);
   background: linear-gradient(var(--c-bg) 55%, #051719);
   text-shadow: 0 2px 3px var(--c-outline);
@@ -226,7 +227,7 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
 #again { font:inherit; font-size:min(2.6vw,4.6svh); min-height:44px; padding:.22em .55em }
 
 @media (width < 720px) {
-  #demo { --head:clamp(120px,41.6667vw,190px); font-size:clamp(21px,3.8svh,32px); min-height:560px }
+  #demo { height:min(100svh,820px); --head:clamp(120px,41.6667vw,190px); font-size:clamp(21px,3.8svh,32px); min-height:560px }
   #studio { height:var(--head) }
   #demo-title { top:calc(var(--head) + 10px); font-size:min(10vw,42px) }
   #tagline,#judge,.done #host { display:none }
@@ -245,11 +246,82 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
   #line { font-size:min(6vw,3.5svh); max-width:95% }
   #again { font-size:min(7vw,4svh) }
 }
-@media (min-width:720px) and (max-aspect-ratio: 6/5) {
-  #demo #host,#demo #judge { top:43% }
-  #demo #host { left:16% }
-  #demo #judge { left:84% }
-  #demo-title { font-size:5.3vw }
-  #cake { top:40%; width:50vw; height:45vw; max-height:47% }
-  .done #cake { top:10%; height:22%; width:26svh }
+/* Depth comes from the scroll distance alone. */
+#room,#crowd { top:0; width:100%; height:100%; pointer-events:none }
+#crowd { mask-image:linear-gradient(to bottom,transparent 0%,#051719 4%) }
+#demo::after {
+  content:''; position:absolute; inset:84% 0 0; pointer-events:none;
+  background:linear-gradient(transparent,#051719 94%);
+}
+#hint,#how,#result { z-index:1 }
+#demo #how { z-index:3 }
+#demo #hint { text-shadow:0 2px 3px #051719, 0 0 9px #051719 }
+.block { padding-top:clamp(64px,8vw,130px) }
+.block:not(.invite) { max-width:1120px }
+.section__heading,.section__lead,.site-footer { text-align:center }
+.section__heading {
+  font:400 clamp(42px,5.1vw,80px)/.95 'Jersey 10',sans-serif;
+  color:var(--c-paper);
+  text-shadow:0 4px var(--c-danger),0 6px var(--c-outline);
+  margin:0 auto .52em;
+}
+.block:not(.invite)::before {
+  content:'✦'; display:block; text-align:center; font:25px/1 sans-serif;
+  color:var(--c-primary); margin:0 auto 24px;
+  background:linear-gradient(90deg,transparent,var(--c-primary)) left center/35% 1px no-repeat,
+             linear-gradient(90deg,var(--c-primary),transparent) right center/35% 1px no-repeat;
+  width:155px;
+}
+.section__lead { margin:-.5em auto 1.7em; color:var(--c-text-muted); font:400 clamp(22px,2.1vw,34px)/1.15 'Jersey 10',sans-serif }
+.modes { gap:clamp(12px,1.8vw,30px) }
+.mode.panel {
+  background:radial-gradient(ellipse at 50% 0%,#164238 1%,transparent 84%);
+  margin:0; box-shadow:none; border-top:2px solid #34796c;
+  text-align:center; align-items:center; gap:12px; padding:32px 16px 24px;
+}
+.mode svg { width:104px; height:76px; filter:drop-shadow(0 5px 0 #051719); margin-bottom:5px }
+.mode__name,.game__name { font:400 clamp(28px,2.55vw,42px)/1 'Jersey 10',sans-serif }
+.mode__text,.game__line { font:400 clamp(21px,1.9vw,30px)/1.16 'Jersey 10',sans-serif }
+.mode__text { max-width:14em; text-wrap:balance }
+.game__line { margin-top:.22em }
+.game__status { margin-top:10px }
+.games { row-gap:36px }
+.invite.page {
+  max-width:none; isolation:isolate; overflow:hidden; position:relative;
+  text-align:center; margin-top:clamp(52px,7vw,125px);
+  padding:0 0 2vw; min-height:max(350px,34vw);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+#closing {
+  position:absolute; left:0; bottom:0; width:100%; height:auto; z-index:-2;
+  mask-image:linear-gradient(transparent 20%,#051719 42%,#051719 90%,transparent);
+}
+.invite::before {
+  content:''; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse at center,#051719 0%,transparent 56%);
+}
+.invite .section__heading { font-size:clamp(40px,4.9vw,90px); margin-bottom:.45em }
+.invite__line { font:400 clamp(22px,2.15vw,42px)/1.16 'Jersey 10',sans-serif; max-width:46%; text-wrap:balance; color:var(--c-paper) }
+.invite a { display:inline-block; margin-top:1em; color:var(--c-primary); text-underline-offset:.2em; font:400 clamp(20px,1.9vw,34px)/1 'Jersey 10',sans-serif }
+.site-footer { padding-block:28px }
+@media (width < 720px) {
+  #room,#crowd { display:none }
+  .mode.panel { padding:18px 12px 25px; gap:6px }
+  .mode svg { width:88px; height:64px }
+  .games { row-gap:20px }
+  .invite.page { padding:30px 14px 26vw; min-height:0 }
+  .invite__line { max-width:20em }
+  #closing { mask-image:linear-gradient(transparent 13%,#051719 70%,transparent) }
+}
+
+@media (min-width:720px) {
+  #demo-title { font-size: min(5.9cqh,4.6vw) }
+  .done #result { width:min(45vw,79cqh) }
+  #cake { width:min(42vw,59cqh); height:min(40vw,54cqh) }
+  .done #cake { width:min(28cqh,32vw) }
+  .speech { top:min(57%,calc(11% + 24vw)) }
+  #scores canvas { width:min(70%,15cqh) }
+  #call { font-size:min(8vw,14cqh) }
+  #hint { font-size:clamp(18px,3.8cqh,48px) }
+  #how { font-size:clamp(16px,2.95cqh,34px) }
 }

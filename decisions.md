@@ -314,3 +314,11 @@ Only the loser wears the cap. The D in the logo is the brand exception.
 - Use complementary tenths computed from the smaller share. Keep exact comparisons and explain apparent ties before rounding.
 - Keep the tallies in memory, switching to figures after fifteen on either side to avoid growing the result.
 - Collapse the header only at the verdict. The phone crop keeps the entire face and D visible.
+
+## Depth and responsive framing
+
+- Move room and foreground on scroll only. Keep the controls and cast in document coordinates.
+- Cap the opening height on tall windows and place portraits behind a solid brass-edged desk so their lower edges never float.
+- Use the existing registered camera feed in the closing scene. Phones fetch one additional flat audience crop only when the invitation enters view.
+- Redraw the mode symbols, restore the star dividers and add a local return link. Keep the invitation wording.
+- Larger fruit, cream swirls and gilded porcelain echo the warmer stage lighting. Only the original mask contributes to score.

@@ -51,7 +51,7 @@ export class Studio {
     if (!this.ready || (!this.installed && this.frozen)) return
     this.installed = true
     c.parentElement!.classList.add('painted')
-    const ctx = c.getContext('2d')!
+    let ctx = c.getContext('2d')!
     const art = (name:string) => this.images[name]!
     const put = (name:string,x:number,y:number,width:number) => {
       const i = art(name)
@@ -77,8 +77,19 @@ export class Studio {
         -244*unit,-287*unit,330*unit,305*unit)
       return
     }
-    const back = Math.max(w,h*1942/809)
-    put('studio',(w-back)/2,0,back)
+    const cast = ctx
+    const layer = (id:string) => {
+      const surface = document.getElementById(id) as HTMLCanvasElement
+      surface.width = w
+      surface.height = h
+      return surface.getContext('2d')!
+    }
+    if (!angle) {
+      ctx = layer('room')
+      const back = Math.max(w,h*1942/809)
+      put('studio',(w-back)/2,0,back)
+    }
+    ctx = cast
     const size = Math.min(w*.354,h*.68)
     const actor = (x:number,y:number,s:number) => {
       put('presenter-'+this.presenter,x,y,s)
@@ -92,11 +103,34 @@ export class Studio {
     ctx.rotate(angle)
     put('gavel',-244*j/1254,-287*j/1254,330*j/1254)
     ctx.restore()
-    const fade = ctx.createLinearGradient(0,.52*h,0,.91*h)
-    fade.addColorStop(0,'transparent')
-    fade.addColorStop(1,'#051719')
-    ctx.fillStyle = fade
-    ctx.fillRect(0,.52*h,w,h*.48)
+    // Solid walnut and brass stage lip hides the cropped portraits at every aspect ratio.
+    const rail = Math.floor(h*.117+size*.92)
+    const wood = ctx.createLinearGradient(0,rail,0,h)
+    wood.addColorStop(0,'#2d100f')
+    wood.addColorStop(.08,'#71351d')
+    wood.addColorStop(.14,'#321a12')
+    wood.addColorStop(.36,'#16191a')
+    wood.addColorStop(.68,'#051719')
+    ctx.fillStyle = wood
+    ctx.fillRect(0,rail,w,h-rail)
+    const brass = ctx.createLinearGradient(0,0,w,0)
+    for (const [stop,color] of [[0,'#492014'],[.16,'#f8ae42'],[.34,'#88401b'],[.5,'#ffce65'],[.66,'#88401b'],[.84,'#f8ae42'],[1,'#492014']] as const)
+      brass.addColorStop(stop,color)
+    ctx.fillStyle = brass
+    ctx.fillRect(0,rail,w,Math.max(2,size*.009))
+    ctx.fillRect(0,rail+size*.036,w,Math.max(1,size*.004))
+    // Shade the central span without dimming the figures on either side.
+    const inset = ctx.createLinearGradient(w*.27,0,w*.73,0)
+    inset.addColorStop(0,'transparent')
+    inset.addColorStop(.21,'#051719')
+    inset.addColorStop(.79,'#051719')
+    inset.addColorStop(1,'transparent')
+    ctx.fillStyle = inset
+    ctx.fillRect(0,rail,w,h-rail)
+    const logo = Math.min(w*.225,h*.33)*(this.done ? .4 : 1)
+    put('logo',(w-logo)/2,h*.026,logo)
+    if (angle) return
+    ctx = layer('crowd')
     const f = Math.min(w,2.1*h)/2172, top = h-724*f
     ctx.save()
     ctx.beginPath()
@@ -109,8 +143,26 @@ export class Studio {
     ctx.fillRect(0,0,w,h)
     actor((lost?122:99)*f,top+(lost?241:205)*f,(lost?126:174)*f)
     ctx.restore()
-    put('foreground',0,top,2172*f)
-    const logo = Math.min(w*.225,h*.33)*(this.done ? .4 : 1)
-    put('logo',(w-logo)/2,h*.026,logo)
+    // On wide windows keep both wings at native proportions. Only the distant middle
+    // of the audience spans the extra space, never the camera or the waving arms.
+    const front = art('foreground')
+    const wing = Math.min(w/2,2172*f*.45)
+    const strip = (from:number,to:number,left:number,right:number) => {
+      ctx.drawImage(front,front.width*from,0,front.width*(to-from),front.height,
+        left,top,right-left,724*f)
+    }
+    strip(0,.45,0,wing)
+    strip(.45,.55,wing,w-wing)
+    strip(.55,1,w-wing,w)
+    // Reuse the registered feed in the closing shot, including the loser's cap.
+    const audience = ctx.canvas
+    const end = document.getElementById('closing') as HTMLCanvasElement
+    end.width = w
+    end.height = Math.round(w*.42)
+    ctx = end.getContext('2d')!
+    put('studio',0,0,w)
+    ctx.fillStyle = 'rgba(0,20,20,.48)'
+    ctx.fillRect(0,0,w,end.height)
+    ctx.drawImage(audience,0,top,w,724*f,0,end.height-724*f,w,724*f)
   }
 }

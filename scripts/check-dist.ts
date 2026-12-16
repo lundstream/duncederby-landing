@@ -114,7 +114,7 @@ for (const f of text.filter((f) => f.endsWith('.css'))) {
       const prop = decl.slice(0, i).trim()
       const value = decl.slice(i + 1).trim()
       const colors = colorTokens(value)
-      if (/main-[^/]+\.css$/.test(rel(f)) && colors.every(c=>['#051719','#0000','#00000000'].includes(c))) continue
+      if (/main-[^/]+\.css$/.test(rel(f)) && colors.every(c=>['#051719','#164238','#34796c','#0000','#00000000'].includes(c))) continue
       if (colors.length === 0) continue
       const role = /^--c-([a-z-]+)$/.exec(prop)?.[1]
       if (blockPalette && role && (ROLES as readonly string[]).includes(role)) {

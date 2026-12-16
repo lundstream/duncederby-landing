@@ -213,3 +213,10 @@ Seeds 1 through 10000 in scripts/simulate.mjs. Counts are visitor wins, draws, l
 | Two columns | 6419 / 953 / 2628 | 6642 / 983 / 2375 |
 | Four columns | 2686 / 994 / 6320 | 2815 / 1013 / 6172 |
 | Best | 8896 / 1104 / 0 | 9121 / 879 / 0 |
+
+### Painted depth review
+
+The updated cold totals are 473865 bytes on all three desktop sizes, 85249 on both
+360 px phones at DPR 1 and 129412 at 360x700 DPR 2. Cake dimensions unchanged.
+Checked 1335x2286, 720x1080 and 1920x740, scroll offsets and reduced motion,
+the closing feed and the return link. Local Chromium emulation only.

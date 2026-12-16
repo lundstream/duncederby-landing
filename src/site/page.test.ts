@@ -7,12 +7,13 @@ const body = page.slice(page.indexOf('<body'))
 const text = body.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 describe('the landing page copy', () => {
-  it('ends with the ask: one heading, one paragraph, asked once, no form and no link', () => {
+  it('ends with the ask: one heading, one paragraph, asked once, only a return link and no form', () => {
     const section = /<section class="block invite page"[\s\S]*?<\/section>/.exec(body)?.[0] ?? ''
     expect(section).toContain(`<h2 class="section__heading" id="invite-title">What's the next cake?</h2>`)
     const paragraphs = [...section.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1])
     expect(paragraphs).toEqual(['What could everyone try on their phone that would look ridiculous on the TV? Tell me next time we talk.'])
-    expect(section).not.toMatch(/<form|<input|<button|<a\b/)
+    expect(section).not.toMatch(/<form|<input|<button/)
+    expect(section.match(/<a [^>]+>/g)).toEqual(['<a href="#demo">'])
     expect(text.split('What could everyone try on their phone').length).toBe(2)
     expect(text).not.toContain('Got an idea')
   })

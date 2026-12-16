@@ -67,6 +67,10 @@ for width in [480, 960]:
     sheet.paste(compose(width, h, raised=True).crop((right, 0, width, h)), (right, h))
     sheet.paste(size(master('gavel'), width//8), (width//2, h))
     export('header-' + str(width), sheet)
+# A single flattened closing shot on narrow screens, loaded only near the invitation.
+closing = size(master('studio'), 960)
+closing.alpha_composite(size(master('audience'), 960), (0, 80))
+export('closing', closing.convert('RGB'))
 size(master('mark'), 180).save(out/'apple-touch-icon.png')
 icons = [master('favicon-' + str(n)) for n in (16, 32, 64)]
 # Embed each approved size unchanged.
