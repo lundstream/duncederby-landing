@@ -325,3 +325,37 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
   #hint { font-size:clamp(18px,3.8cqh,48px) }
   #how { font-size:clamp(16px,2.95cqh,34px) }
 }
+
+/* The pinned shot releases naturally into the rest of the page. */
+#opening { padding:0; position:relative }
+#opening #demo { position:sticky; top:0 }
+#opening { height:calc(min(100svh, max(72vw,540px)) * 1.65) }
+#episode { display:none }
+#wordmark { top:0; width:min(40vw,76cqh); height:auto; transform-origin:top center; pointer-events:none }
+#balance { width:min(48vw,79cqh); top:41%; pointer-events:none; filter:drop-shadow(0 5px 4px #051719) }
+.weighing #balance,.done #balance,.done #enter { display:none }
+#demo #enter {
+  z-index:2; top:74%; color:var(--c-primary); font-size:clamp(23px,4.2cqh,48px);
+  text-decoration:none; padding:.25em .7em; white-space:nowrap; text-shadow:0 3px var(--c-outline);
+}
+#enter span { display:block; font: bold 1.25em/.8 sans-serif }
+#demo:not(.painted) #wordmark { visibility:hidden }
+#demo .brand { white-space:nowrap }
+#demo.opening #cake { touch-action:pan-y; pointer-events:none }
+#demo.opening #how { visibility:hidden }
+#demo.opening .speech { pointer-events:none }
+@media (width < 720px) {
+  #opening { height:calc(min(100svh,820px) * 1.65) }
+  #wordmark { width:min(86vw,50cqh) }
+  #demo #episode {
+    display:block; top:calc(var(--head) * .30); left:49%; color:var(--c-primary);
+    font-size:calc(var(--head) * .21); line-height:.86; text-shadow:0 2px var(--c-danger);
+  }
+
+  #demo.opening #tagline { display:block; top:68%; font-size:min(7vw,4cqh) }
+  #balance { width:min(94vw,64cqh); top:45% }
+  #demo #enter { top:80% }
+}
+@media (prefers-reduced-motion: reduce), (max-height:559px), (max-aspect-ratio: 9/10) and (min-width:720px) {
+  #opening { height:auto }
+}

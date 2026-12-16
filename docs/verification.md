@@ -220,3 +220,11 @@ The updated cold totals are 473865 bytes on all three desktop sizes, 85249 on bo
 360 px phones at DPR 1 and 129412 at 360x700 DPR 2. Cake dimensions unchanged.
 Checked 1335x2286, 720x1080 and 1920x740, scroll offsets and reduced motion,
 the closing feed and the return link. Local Chromium emulation only.
+
+### Scroll opening experiment
+
+Cold totals including navigation are 492468 bytes on desktop, 92137 on the 360 px phones
+at DPR 1 and 146957 at DPR 2. The cake keeps the previous dimensions. On each primary
+viewport capture intro, scale, playable, win and loss. Verify the logo shrinks and restores,
+the landing link skips to the game, touch scrolling never submits a cut, and the animated
+verdict leaves the cake stable. The full-page still uses reduced motion to show the game.

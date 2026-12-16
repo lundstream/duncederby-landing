@@ -35,10 +35,40 @@
     <a class="skip-link" href="#demo">Skip to the cake</a>
 
     <main id="main">
+      <div id="opening">
       <section id="demo" aria-labelledby="demo-title">
         <canvas id="room" aria-hidden="true"></canvas>
         <canvas id="studio" aria-hidden="true"></canvas>
         <canvas id="crowd" aria-hidden="true"></canvas>
+        <div id="episode" aria-hidden="true">HALF<br>BAKED</div>
+        <canvas id="wordmark" aria-hidden="true"></canvas>
+        <a id="enter" href="#demo">Scroll to play<span aria-hidden="true">⌄</span></a>
+        <svg id="balance" aria-hidden="true" viewBox="0 0 640 360" fill="url(#brass)">
+          <defs>
+            <linearGradient id="brass" x2="0" y2="1">
+              <stop stop-color="#fff5a4"/><stop offset=".23" stop-color="#eba238"/>
+              <stop offset=".56" stop-color="#a44a13"/><stop offset=".78" stop-color="#ffce55"/>
+              <stop offset="1" stop-color="#773112"/>
+            </linearGradient>
+            <linearGradient id="shaft">
+              <stop stop-color="#823211"/><stop offset=".33" stop-color="#fff79a"/>
+              <stop offset=".53" stop-color="#ffbd39"/><stop offset="1" stop-color="#9f4510"/>
+            </linearGradient>
+            <g id="pan">
+              <path d="M-66 132 0 0 66 132 M0 0V132" stroke="#f8c059" stroke-width="2" fill="none"/>
+              <circle r="8" stroke="#fff1a7" stroke-width="2"/>
+              <path d="M-70 130Q-60 167 0 167T70 130Z" stroke="#6b270c" stroke-width="3"/>
+              <ellipse cy="130" rx="70" ry="7" stroke="#ffdc68" stroke-width="4" fill="#af561a"/>
+              <path d="M-51 148Q-35 159 0 160" fill="none" stroke="#ffec99" stroke-width="3"/>
+            </g>
+          </defs>
+          <path d="M313 47H327L341 302H299Z" fill="url(#shaft)"/>
+          <path d="M242 335V324Q242 315 264 315H279L300 296H340L361 315H376Q398 315 398 324V335Z"/>
+          <rect x="232" y="331" width="176" height="13" rx="6"/>
+          <path d="M81 107Q180 98 320 57Q460 98 559 107L559 118Q444 113 320 79Q196 113 81 118Z"/>
+          <circle cx="320" cy="68" r="31"/><circle cx="320" cy="68" r="19" fill="#a43417" stroke="#ffed89" stroke-width="5"/>
+          <use href="#pan" x="81" y="112"/><use href="#pan" x="559" y="112"/>
+        </svg>
         <div class="brand">Dunce Derby</div>
         <p id="tagline">Somebody has to wear the cap.</p>
         <h1 class="duel__title" id="demo-title">Cut the cake in half.</h1>
@@ -60,6 +90,7 @@
           <p>Every bit of cake weighs the same. The split closest to half wins. We compare exact areas before rounding. The Host picks his line before you play.</p>
         </details>
       </section>
+      </div>
 
       <section class="block page" aria-labelledby="modes-title">
         <h2 class="section__heading section__heading--lead" id="modes-title">Three ways to wear the cap.</h2>

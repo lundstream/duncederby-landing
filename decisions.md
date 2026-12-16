@@ -322,3 +322,10 @@ Only the loser wears the cap. The D in the logo is the brand exception.
 - Use the existing registered camera feed in the closing scene. Phones fetch one additional flat audience crop only when the invitation enters view.
 - Redraw the mode symbols, restore the star dividers and add a local return link. Keep the invitation wording.
 - Larger fruit, cream swirls and gilded porcelain echo the warmer stage lighting. Only the original mask contributes to score.
+
+## Scroll opening experiment
+
+- Lead with the logo. The first 46% of a stage height brings up the balance and then the cake. Another 19% keeps the game framed through the end of a wheel step.
+- Use native sticky positioning and measured scroll progress. No wheel interception, timer or pointer-driven scenery. Reverse freely until cutting. Keep the verdict visible after the cut and restart at the cake.
+- A click or keyboard activation skips to the game. Reduced motion, very short screens and tall desktop portraits start at the playable frame to avoid extra travel and empty space.
+- Keep the phone artwork in one file with a separately positioned wordmark in the sheet. Reveal the code-drawn scale before the cake and keep the original weighing sequence after cutting.

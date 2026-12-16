@@ -149,6 +149,7 @@ const again = get('again')
 const board = get('demo')
 function submit() {
   playing = false
+  depth()
   canvas.tabIndex = -1
   ;(get('how') as HTMLDetailsElement).open = false
   const {left,right} = splitAt(cake,cut)
@@ -204,6 +205,7 @@ function submit() {
     studio.presenter = win?'defeated':'smug'
     board.dataset.winner = duel.winner ?? 'tie'
     board.classList.add('done')
+    depth()
     studio.draw()
     if (document.activeElement===canvas) again.focus({preventScroll:true})
   }
@@ -222,6 +224,7 @@ again.onclick = () => {
   studio.done = studio.raised = studio.frozen = false
   delete board.dataset.winner
   board.classList.remove('done')
+  showGame()
   get('host').textContent = hostBrag(cake.seed)
   get('judge').textContent = 'One cut. Closest wins.'
   hint.textContent = instructions()
@@ -230,31 +233,91 @@ again.onclick = () => {
   if (keyboard) canvas.focus({preventScroll:true})
 }
 
-// Scroll changes only scenery. All targets and the scored mask stay in page coordinates.
+// The wrapper supplies natural scroll distance. Only the scenery moves after the reveal.
+const opening = get('opening')
 const room = get('room')
 const crowd = get('crowd')
 const closing = get('closing') as HTMLCanvasElement
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
+const enter = get('enter')
+const mark = get('wordmark')
+const scales = get('balance')
+const label = get('tagline')
+const cast = get('studio')
+const travel = () => Math.max(0,opening.offsetHeight-board.offsetHeight)
+const clamp = (x:number) => Math.min(1,Math.max(0,x))
+const ease = (x:number) => x*x*(3-2*x)
 let pending = false
+
 function depth() {
   pending = false
   const wide = innerWidth >= 720
-  const y = motion.matches || !wide ? 0 : Math.min(Math.max(0,scrollY),board.clientHeight)
+  const h = board.offsetHeight, w = board.offsetWidth
+  const length = travel()
+  const progress = !length || !playing ? 1 : clamp(scrollY/(length*.71))
+  const p = ease(progress), intro = 1-p
+  const y = motion.matches || !wide ? 0 : Math.min(Math.max(0,scrollY-length),h)
+  const head = cast.clientHeight
+  const headerWidth = Math.min(w,head*2.4)
+  const targetWidth = wide ? Math.min(w*.225,h*.33)*(studio.done ? .4 : 1) : headerWidth*.37
+  const targetTop = wide ? h*.026 : head*.135
+  const size = mark.offsetWidth || 1
+  const start = wide ? h*.33-size*.315 : (head+h*.68-size*.63)/2
+  const arriving = progress<1
+  const title = get('demo-title')
+  const opacity = ease(clamp((progress-.65)/.35))
+  const rise = ease(clamp((progress-.51)/.49))
+
+  board.classList.toggle('opening',arriving)
+  board.classList.toggle('weighing',!playing)
+  canvas.inert = arriving
+  board.dataset.shot = arriving ? 'intro' : 'play'
+  enter.hidden = progress>=.5
+  enter.style.opacity = String(clamp(1-progress*2))
+  mark.style.translate = (wide ? 0 : -headerWidth*.02*p)+'px '+(start*intro+targetTop*p)+'px'
+  mark.style.transform = 'translateX(-50%) scale('+(intro+targetWidth/size*p)+')'
+  get('demo').querySelector<HTMLElement>('.brand')!.style.translate = '0 '+h*.25*intro+'px'
+  label.style.translate = '0 '+(wide ? (start+size*.63+h*.025-h*.24)*intro : 0)+'px'
+  label.style.transform = 'translateX(-50%) scale('+(1+(wide ? .26 : 0)*intro)+')'
+  label.style.opacity = String(wide ? 1-.16*p : clamp(1-progress*2))
+  studio.frame(intro)
+  get('episode').style.opacity = String(clamp(1-progress*3))
+  room.style.transform = 'translateX(-50%) scale('+(1+.11*intro)+')'
   room.style.translate = '0 '+Math.round(y*.32)+'px'
-  crowd.style.translate = '0 '+Math.round(-Math.min(y*.17,board.clientHeight*.11))+'px'
+  crowd.style.translate = '0 '+Math.round(-Math.min(y*.17,h*.11)-h*.052*intro)+'px'
+  for (const element of [title,hint,get('judge'),get('host')]) {
+    element.style.opacity = String(opacity)
+    element.style.translate = '0 '+(1-opacity)*h*.06+'px'
+  }
+  canvas.style.opacity = String(rise)
+  canvas.style.translate = '0 '+(1-rise)*h*.59+'px'
+  scales.style.translate = '0 '+(1-ease(clamp((progress-.09)/.54)))*h*.64+'px'
+  scales.style.opacity = String(1-rise)
   const distance = document.documentElement.scrollHeight-innerHeight-scrollY
   closing.style.translate = '0 '+Math.round(motion.matches ? 0 : Math.min(90,Math.max(0,distance)*.22))+'px'
 }
+
 function scheduleDepth() {
   if (!pending) requestAnimationFrame(depth)
   pending = true
 }
+function showGame() {
+  scrollTo(0,Math.ceil(travel()*.8))
+  depth()
+}
+for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#demo"]')) {
+  link.onclick = event => {
+    event.preventDefault()
+    showGame()
+    if (event.detail===0) (playing ? canvas : again).focus({preventScroll:true})
+  }
+}
 addEventListener('scroll',scheduleDepth,{passive:true})
 addEventListener('resize',scheduleDepth)
 motion.addEventListener('change',scheduleDepth)
-depth()
-
-
+new ResizeObserver(scheduleDepth).observe(board)
+if (location.hash==='#demo') showGame()
+else depth()
 const narrow = matchMedia('(width < 720px)')
 const ending = new IntersectionObserver(entries => {
   if (!entries.some(entry=>entry.isIntersecting) || !narrow.matches) return

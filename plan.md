@@ -129,3 +129,4 @@ Pushed 88aeda7 on approval and played ten cakes on the public site first (record
 - P9 done. Link preview, plain board and format fallback.
 - P10 done locally. 1118 tests, build, distribution audit, painted browser assertions and 24 profile and route checks passed. Awaiting review.
 - P11 done. Scroll depth, solid desk, richer frosting, mode art and closing shot. 1118 tests and browser checks passed.
+- P12 done. Scroll opening, direct play link and reduced motion. 1118 tests, build, distribution audit and browser checks passed.

@@ -44,7 +44,14 @@ export class Studio {
     this.draw()
   }
 
-  draw(angle = 0) {
+  private intro = 0
+  frame(intro:number) {
+    if (this.intro === intro) return
+    this.intro = intro
+    if (this.installed && this.key==='wide') this.draw(0,true)
+  }
+
+  draw(angle = 0, castOnly = false) {
     const c = this.canvas
     const ratio = innerWidth<720 ? Math.min(devicePixelRatio,2) : 1
     const w = c.width = Math.round(c.clientWidth*ratio), h = c.height = Math.round(c.clientHeight*ratio)
@@ -57,11 +64,15 @@ export class Studio {
       const i = art(name)
       ctx.drawImage(i,x,y,width,width*i.height/i.width)
     }
+    const mark = document.getElementById('wordmark') as HTMLCanvasElement
     const lost = this.presenter === 'defeated'
     if (this.key !== 'wide') {
       const width = Math.min(w,h*2.4)
       const sheet = art('header-'+this.key)
-      const sw = sheet.width, sh = sheet.height/2, scale = width/sw
+      const sw = sheet.width, sh = sw*5/12, scale = width/sw
+      mark.width = Math.round(sw*.8)
+      mark.height = sheet.height-sh*2
+      mark.getContext('2d')!.drawImage(sheet,0,-sh*2)
       ctx.translate((w-width)/2,0)
       ctx.scale(scale,scale)
       ctx.drawImage(sheet,0,0,sw,sh,0,0,sw,sh)
@@ -84,7 +95,7 @@ export class Studio {
       surface.height = h
       return surface.getContext('2d')!
     }
-    if (!angle) {
+    if (!angle && !castOnly) {
       ctx = layer('room')
       const back = Math.max(w,h*1942/809)
       put('studio',(w-back)/2,0,back)
@@ -95,8 +106,10 @@ export class Studio {
       put('presenter-'+this.presenter,x,y,s)
       if (lost) put('cap-d',x+s*.225,y-s*.236,s*.216)
     }
-    actor(w*.164-size*.46,h*(lost ? .199 : .117),size)
-    const j = size*1.03, x = w*.82-j*.50, y = h*.138
+    const shift = this.intro*size
+    const figure = size-shift*.12
+    actor(w*.164-size*.46+shift*.055,h*(lost ? .199 : .117)+shift*.105,figure)
+    const j = figure*1.03, x = w*.82-j*.50+shift*.026, y = h*.138+shift*.105
     put(this.raised?'judge-raised':'judge-unimpressed',x,y,j)
     ctx.save()
     ctx.translate(x+334*j/1254,y+717*j/1254)
@@ -127,9 +140,11 @@ export class Studio {
     inset.addColorStop(1,'transparent')
     ctx.fillStyle = inset
     ctx.fillRect(0,rail,w,h-rail)
-    const logo = Math.min(w*.225,h*.33)*(this.done ? .4 : 1)
-    put('logo',(w-logo)/2,h*.026,logo)
-    if (angle) return
+    if (angle || castOnly) return
+    const logo = art('logo')
+    mark.width = logo.width
+    mark.height = logo.height
+    mark.getContext('2d')!.drawImage(logo,0,0)
     ctx = layer('crowd')
     const f = Math.min(w,2.1*h)/2172, top = h-724*f
     ctx.save()

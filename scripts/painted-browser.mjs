@@ -46,7 +46,7 @@ export async function painted(base) {
     await sleep(55)
     assert.ok(await visible(['again','scores','line','call','how']))
   }
-  const visible = ids => read(`scrollY===0 && document.documentElement.scrollWidth<=innerWidth &&
+  const visible = ids => read(`document.documentElement.scrollWidth<=innerWidth &&
     ${JSON.stringify(ids)}.every(id=>{const b=document.getElementById(id).getBoundingClientRect()
       return b.width && b.x>=0 && b.right<=innerWidth+0.1 && b.y>=0 && b.bottom<=innerHeight+0.1})`)
   try {
@@ -54,6 +54,7 @@ export async function painted(base) {
     for (const [width,height,dpr=1] of [[1920,1080],[1366,768],[1280,720],[360,800],[360,640],[360,700,2]]) {
       const touch = width<720
       await send('Network.clearBrowserCache')
+      await page.setReducedMotion(false)
       await size(width,height,dpr)
       await go()
       await settle()
@@ -66,14 +67,48 @@ export async function painted(base) {
       assert.ok(info[0]>=(width===1920?303:202) && info[1]>=(width===1920?240:160))
       assert.ok(info[2]<=(touch?250000:800000))
       assert.equal(info[3],touch?1:10)
+      const shot = "document.querySelector('#demo').dataset.shot"
+      const logo = "document.querySelector('#wordmark').getBoundingClientRect().width"
+      const scroll = async fraction => {
+        await read('scrollTo(0,innerHeight*'+fraction+')')
+        await sleep(175)
+      }
+      await scroll(0)
+      assert.equal(await read(shot),'intro')
+      assert.ok(await read("document.querySelector('#cake').inert"))
+      const initial = await read(logo)
+      await page.screenshot(name+'-intro.png')
+      await scroll(.24)
+      assert.ok(await read(logo)<initial)
+      assert.ok(await read("document.querySelector('#balance').getBoundingClientRect().bottom<innerHeight"))
+      await page.screenshot(name+'-balance.png')
+      await scroll(.50)
+      assert.equal(await read(shot),'play')
+      assert.ok(await read(logo)<initial*.6)
       assert.ok(await visible(['cake','demo-title','host','hint','how']))
       await page.screenshot(name+'-first.png')
-      if (width===1920) await page.screenshot(name+'-full.png',{x:0,y:0,width,height:await read('document.documentElement.scrollHeight')})
-      await page.setReducedMotion(false)
+      await scroll(0)
+      assert.equal(await read(logo),initial)
+      if (touch) {
+        await page.touch('touchStart',width/2,height*.65)
+        for(let i=1;i<=5;i++) {
+          await page.touch('touchMove',width/2,height*(.65-i*.08))
+          await sleep(40)
+        }
+        await page.touch('touchEnd')
+        await sleep(250)
+        assert.equal(await read(winner),undefined)
+        await scroll(0)
+      }
+      await read("document.querySelector('#enter').click()")
+      await sleep(100)
+      assert.equal(await read(shot),'play')
       await cut(best,'you',touch,true)
       await page.screenshot(name+'-win.png')
       await page.setReducedMotion(true)
+      await sleep(130)
       await reset()
+      if (width===1920) await page.screenshot(name+'-full.png',{x:0,y:0,width,height:await read('document.documentElement.scrollHeight')})
       await sleep(90)
       await cut(12,'host',touch)
       await page.screenshot(name+'-loss.png')
@@ -115,7 +150,7 @@ export async function painted(base) {
       await page.screenshot(path+width+'x'+height+'-review.png')
     }
     await page.setReducedMotion(false)
-    await read('scrollTo(0,320)')
+    await read('scrollTo(0,innerHeight*.86)')
     await sleep(140)
     const position = id => read("document.querySelector('#"+id+"').getBoundingClientRect().top")
     assert.ok(await position('room') > await position('studio'))
