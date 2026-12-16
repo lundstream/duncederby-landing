@@ -45,7 +45,8 @@ export class Studio {
 
   draw(angle = 0) {
     const c = this.canvas
-    const w = c.width = c.clientWidth, h = c.height = c.clientHeight
+    const ratio = innerWidth<720 ? Math.min(devicePixelRatio,2) : 1
+    const w = c.width = Math.round(c.clientWidth*ratio), h = c.height = Math.round(c.clientHeight*ratio)
     if (!this.ready || (!this.installed && this.frozen)) return
     this.installed = true
     c.parentElement!.classList.add('painted')

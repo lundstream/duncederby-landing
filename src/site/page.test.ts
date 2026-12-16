@@ -17,10 +17,10 @@ describe('the landing page copy', () => {
     expect(text).not.toContain('Got an idea')
   })
 
-  it('has the headline, the poster line and the section headings of the brief', () => {
+  it('has the headline, the studio tagline and the section headings of the brief', () => {
     expect(body).toContain('<h1 class="duel__title" id="demo-title">Cut the cake in half.</h1>')
-    expect(text).toContain("Tiny games for one screen and everyone's phones.")
-    expect(text).toContain('In the making.')
+    expect(text).toContain('Three ways to wear the cap.')
+    expect(text).toContain("Mine's dead center.")
     expect(text).toContain('Somebody has to wear the cap.')
     expect(text).toContain('Inside the pack')
   })
