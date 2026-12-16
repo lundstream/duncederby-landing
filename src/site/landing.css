@@ -216,14 +216,16 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
 }
 
 #result,.done #hint,.done #demo-title,.done #tagline { display:none }
-.done #cake { top: 10%; height: 24%; width: min(28svh,32vw); cursor: default; pointer-events:none }
-.done #result { display:block; top:34%; width:min(45vw,79svh) }
+.done #cake { top: 8%; height: 36%; width: min(48cqh,44vw); cursor: default; pointer-events:none }
+.done #result { display:block; top:42%; width:min(45vw,79svh) }
 #scores { display:grid; grid-template-columns:1fr 1fr; color:var(--c-primary); font-size:min(3vw,5svh) }
 #scores div+div { border-left: 2px solid var(--c-paper) }
 #scores strong { display:block; font-size:.9em; font-weight:400; color:var(--c-paper); white-space:nowrap }
-#scores canvas { width:min(70%,15svh); margin:.18em auto; display:block }
+#wins { position:relative; display:grid; grid-template-columns:1fr 1fr; align-items:center; margin:.24em auto }
+#wins span { position:absolute; left:50%; transform:translateX(-50%); font-size:clamp(15px,min(1.65vw,2.7cqh),32px); color:var(--c-primary); white-space:nowrap; letter-spacing:.03em }
+#wins canvas { width:min(54%,15cqh); margin:auto; display:block }
 #call { font-size:min(8vw,14svh); color:var(--c-primary); text-shadow:0 4px var(--c-danger),0 7px var(--c-outline) }
-#line { margin:.25em auto .6em; max-width:80%; font-size:min(2.4vw,4svh) }
+#line { margin:.14em auto .39em; max-width:80%; font-size:min(2.4vw,4svh) }
 #again { font:inherit; font-size:min(2.6vw,4.6svh); min-height:44px; padding:.22em .55em }
 
 @media (width < 720px) {
@@ -238,11 +240,13 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
   #hint { top:auto; bottom:48px }
   #how { bottom:14px }
   .done #studio { height:17% }
-  .done #cake { top:17%; height:21%; width:min(25svh,62vw) }
-  .done #result { width:min(98vw,520px); top:39% }
-  #scores { font-size:min(8.6vw,4.7svh) }
-  #scores strong { font-size:min(6.7vw,4svh) }
-  #call { margin-top:.12em; font-size:min(17vw,10svh) }
+  .done #cake { top:15.5%; height:32%; width:min(42.67cqh,96vw) }
+  .done #result { width:min(98vw,520px); top:46% }
+  #scores { font-size:min(8.6vw,4.7cqh) }
+  #wins span { font-size:min(4.5vw,2.6cqh) }
+  #wins canvas { width:min(40%,14cqh) }
+  #scores strong { font-size:min(6.7vw,4cqh) }
+  #call { margin-top:.03em; font-size:min(17vw,10svh) }
   #line { font-size:min(6vw,3.5svh); max-width:95% }
   #again { font-size:min(7vw,4svh) }
 }
@@ -316,11 +320,11 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
 
 @media (min-width:720px) {
   #demo-title { font-size: min(5.9cqh,4.6vw) }
-  .done #result { width:min(45vw,79cqh) }
+  .done #result { width:min(40vw,79cqh) }
   #cake { width:min(42vw,59cqh); height:min(40vw,54cqh) }
-  .done #cake { width:min(28cqh,32vw) }
+
   .speech { top:min(57%,calc(11% + 24vw)) }
-  #scores canvas { width:min(70%,15cqh) }
+
   #call { font-size:min(8vw,14cqh) }
   #hint { font-size:clamp(18px,3.8cqh,48px) }
   #how { font-size:clamp(16px,2.95cqh,34px) }
@@ -330,7 +334,7 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
 #opening { padding:0; position:relative }
 #opening #demo { position:sticky; top:0 }
 #opening { height:calc(min(100svh, max(72vw,540px)) * 1.65) }
-#episode { display:none }
+
 #wordmark { top:0; width:min(40vw,76cqh); height:auto; transform-origin:top center; pointer-events:none }
 #balance { width:min(48vw,79cqh); top:41%; pointer-events:none; filter:drop-shadow(0 5px 4px #051719) }
 .weighing #balance,.done #balance,.done #enter { display:none }
@@ -341,20 +345,13 @@ summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3p
 #enter span { display:block; font: bold 1.25em/.8 sans-serif }
 #demo:not(.painted) #wordmark { visibility:hidden }
 #demo .brand { white-space:nowrap }
+#demo.opening { cursor:pointer }
 #demo.opening #cake { touch-action:pan-y; pointer-events:none }
 #demo.opening #how { visibility:hidden }
 #demo.opening .speech { pointer-events:none }
 @media (width < 720px) {
-  #opening { height:calc(min(100svh,820px) * 1.65) }
-  #wordmark { width:min(86vw,50cqh) }
-  #demo #episode {
-    display:block; top:calc(var(--head) * .30); left:49%; color:var(--c-primary);
-    font-size:calc(var(--head) * .21); line-height:.86; text-shadow:0 2px var(--c-danger);
-  }
-
-  #demo.opening #tagline { display:block; top:68%; font-size:min(7vw,4cqh) }
-  #balance { width:min(94vw,64cqh); top:45% }
-  #demo #enter { top:80% }
+  #opening { height:auto }
+  #wordmark,#enter,#balance { display:none }
 }
 @media (prefers-reduced-motion: reduce), (max-height:559px), (max-aspect-ratio: 9/10) and (min-width:720px) {
   #opening { height:auto }

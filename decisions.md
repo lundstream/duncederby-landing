@@ -329,3 +329,10 @@ Only the loser wears the cap. The D in the logo is the brand exception.
 - Use native sticky positioning and measured scroll progress. No wheel interception, timer or pointer-driven scenery. Reverse freely until cutting. Keep the verdict visible after the cut and restart at the cake.
 - A click or keyboard activation skips to the game. Reduced motion, very short screens and tall desktop portraits start at the playable frame to avoid extra travel and empty space.
 - Keep the phone artwork in one file with a separately positioned wordmark in the sheet. Reveal the code-drawn scale before the cake and keep the original weighing sequence after cutting.
+
+## First-play review
+
+- Phones below 720 px open at the cake. Bake the logo back into the single phone header to save bytes.
+- Let a click anywhere in the desktop opening advance to the game. After 160 ms of scroll inactivity beyond half the reveal, settle into the playable frame. Leave scrolling beyond the stage alone.
+- Preload the six opening layers from the document. Load the four reaction assets at low priority once the first shot can draw, so late reactions cannot hold it up.
+- The verdict scale uses a consistent 4:3 drawing surface. Fit both pieces at the same scale and seat each at its own lowest occupied row. Label the chalk tally WINS THIS VISIT.

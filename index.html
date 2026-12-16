@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Start the opening shot during HTML parsing, before the entry module runs. -->
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 720px)" href="/show/studio.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 720px)" href="/show/logo.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 720px)" href="/show/presenter-smug.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 720px)" href="/show/judge-unimpressed.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 720px)" href="/show/foreground.avif" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 720px)" href="/show/gavel.avif" />
     <title>Dunce Derby: somebody has to wear the cap</title>
     <meta
       name="description"
@@ -40,9 +47,8 @@
         <canvas id="room" aria-hidden="true"></canvas>
         <canvas id="studio" aria-hidden="true"></canvas>
         <canvas id="crowd" aria-hidden="true"></canvas>
-        <div id="episode" aria-hidden="true">HALF<br>BAKED</div>
         <canvas id="wordmark" aria-hidden="true"></canvas>
-        <a id="enter" href="#demo">Scroll to play<span aria-hidden="true">⌄</span></a>
+        <a id="enter" href="#demo">Click or scroll to play<span aria-hidden="true">⌄</span></a>
         <svg id="balance" aria-hidden="true" viewBox="0 0 640 360" fill="url(#brass)">
           <defs>
             <linearGradient id="brass" x2="0" y2="1">
@@ -78,8 +84,13 @@
         <p id="hint">Move to aim. Click to cut.</p>
         <div id="result" aria-live="polite">
           <div id="scores">
-            <div>YOU<strong id="you-split"></strong><canvas width="240" height="48" id="you-marks"></canvas></div>
-            <div>HOST<strong id="host-split"></strong><canvas width="240" height="48" id="host-marks"></canvas></div>
+            <div>YOU<strong id="you-split"></strong></div>
+            <div>HOST<strong id="host-split"></strong></div>
+          </div>
+          <div id="wins">
+            <canvas width="240" height="48" id="you-marks"></canvas>
+            <span>WINS THIS VISIT</span>
+            <canvas width="240" height="48" id="host-marks"></canvas>
           </div>
           <p id="call"></p>
           <p id="line"></p>

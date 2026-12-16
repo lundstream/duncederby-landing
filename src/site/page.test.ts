@@ -26,6 +26,16 @@ describe('the landing page copy', () => {
     expect(text).toContain('Inside the pack')
   })
 
+  it('labels visit wins and preloads only the opening poses on desktop', () => {
+    expect(text).toContain('WINS THIS VISIT')
+    const links = page.match(/<link rel="preload"[^>]+>/g) ?? []
+    expect(links).toHaveLength(6)
+    for (const link of links) {
+      expect(link).toContain('media="(min-width: 720px)"')
+      expect(link).not.toMatch(/nervous|defeated|raised|cap-d/)
+    }
+  })
+
   it('uses no en or em dashes, and promises no match format', () => {
     expect(page).not.toMatch(/–|—|&ndash;|&mdash;/)
     expect(text).not.toMatch(/first to \w+|best of \w+|\brounds?\b|Host \d+-\d+/i)

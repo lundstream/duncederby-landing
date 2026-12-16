@@ -1,9 +1,10 @@
 type Presenter = 'smug' | 'nervous' | 'defeated'
-const layers = ['studio','foreground','presenter-smug','presenter-nervous','presenter-defeated',
-  'judge-unimpressed','judge-raised','gavel','cap-d','logo']
+const layers = ['studio','foreground','presenter-smug','judge-unimpressed','gavel','logo']
+const reactions = ['presenter-nervous','presenter-defeated','judge-raised','cap-d']
 
 async function load(name: string) {
   const img = new Image()
+  img.fetchPriority = reactions.includes(name) ? 'low' : 'high'
   img.src = '/show/' + name + '.avif'
   try { await img.decode() } catch {
     img.src = '/show/' + name + '.webp'
@@ -26,6 +27,18 @@ export class Studio {
     new ResizeObserver(() => this.fit()).observe(canvas)
   }
 
+  // A slow or missing reaction must never hold up the opening or replace the board mid-cut.
+  private loadReactions() {
+    const current = this.images
+    for (const name of reactions) {
+      void load(name).then(image => {
+        if (this.images !== current || this.key !== 'wide') return
+        current[name] = image
+        if (this.done) this.draw()
+      }).catch(() => {}) // Keep the available pose.
+    }
+  }
+
   private fit() {
     const key = innerWidth >= 720 ? 'wide' : innerWidth * devicePixelRatio <= 480 ? '480' : '960'
     if (key !== this.key) {
@@ -39,6 +52,7 @@ export class Studio {
         this.images = Object.fromEntries(names.map((name,i) => [name, images[i]!]))
         this.ready = true
         this.draw()
+        if (key === 'wide') this.loadReactions()
       }).catch(() => {}) // Keep the text board.
     }
     this.draw()
@@ -70,9 +84,6 @@ export class Studio {
       const width = Math.min(w,h*2.4)
       const sheet = art('header-'+this.key)
       const sw = sheet.width, sh = sw*5/12, scale = width/sw
-      mark.width = Math.round(sw*.8)
-      mark.height = sheet.height-sh*2
-      mark.getContext('2d')!.drawImage(sheet,0,-sh*2)
       ctx.translate((w-width)/2,0)
       ctx.scale(scale,scale)
       ctx.drawImage(sheet,0,0,sw,sh,0,0,sw,sh)
@@ -103,14 +114,16 @@ export class Studio {
     ctx = cast
     const size = Math.min(w*.354,h*.68)
     const actor = (x:number,y:number,s:number) => {
-      put('presenter-'+this.presenter,x,y,s)
-      if (lost) put('cap-d',x+s*.225,y-s*.236,s*.216)
+      const pose = 'presenter-'+this.presenter
+      if (lost && !this.images[pose]) return
+      put(this.images[pose] ? pose : 'presenter-smug',x,y,s)
+      if (lost && this.images['cap-d']) put('cap-d',x+s*.225,y-s*.236,s*.216)
     }
     const shift = this.intro*size
     const figure = size-shift*.12
     actor(w*.164-size*.46+shift*.055,h*(lost ? .199 : .117)+shift*.105,figure)
     const j = figure*1.03, x = w*.82-j*.50+shift*.026, y = h*.138+shift*.105
-    put(this.raised?'judge-raised':'judge-unimpressed',x,y,j)
+    put(this.raised && this.images['judge-raised']?'judge-raised':'judge-unimpressed',x,y,j)
     ctx.save()
     ctx.translate(x+334*j/1254,y+717*j/1254)
     ctx.rotate(angle)

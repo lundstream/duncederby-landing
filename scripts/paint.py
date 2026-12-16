@@ -45,8 +45,7 @@ def compose(width, height, lost=False, raised=False):
     if lost:
         layer('cap-d', .067, .004, .09)
     layer('judge-raised' if raised else 'judge-unimpressed', .638, .085, .4)
-    if width == 1200:
-        layer('logo', .295, .135, .37)
+    layer('logo', .295, .135, .37)
     layer('audience', 0, .43, 1)
     return image.convert('RGB')
 
@@ -60,9 +59,7 @@ for name, width in [('studio', 1942), ('foreground', 1920), ('gavel', 206),
 for width in [480, 960]:
     # One request: flat header, two precomposed replacement crops and a grip-registered gavel.
     h = width*5//12
-    logo = size(master('logo'), round(width*.80))
-    sheet = Image.new('RGBA', (width, h*2+logo.height))
-    sheet.paste(logo,(0,h*2))
+    sheet = Image.new('RGBA', (width, h*2))
     sheet.paste(compose(width, h), (0, 0))
     left = width*34//100
     right = width*65//100

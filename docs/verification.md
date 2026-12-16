@@ -228,3 +228,10 @@ at DPR 1 and 146957 at DPR 2. The cake keeps the previous dimensions. On each pr
 viewport capture intro, scale, playable, win and loss. Verify the logo shrinks and restores,
 the landing link skips to the game, touch scrolling never submits a cut, and the animated
 verdict leaves the cake stable. The full-page still uses reduced motion to show the game.
+
+### First-play review
+
+Local production preview in Chromium. At 1366x768, stopping at 300 CSS px settled into a fully playable cake with the instruction below it. A click on the presenter opened play without cutting. Phones at 360x640, 360x800 and 360x700 DPR 2 started at the playable cake without scrolling. The studio also appeared with reaction assets blocked.
+
+Cold totals were 493009 bytes desktop, 87551 bytes phone DPR 1 and 131714 bytes phone DPR 2.
+On a simulated 2 Mbit/s connection with 80 ms latency and cache disabled, the first painted frame at 1366x768 took 2322, 2306 and 2332 ms on ad3e4c8 versus 1611, 1604 and 1588 ms after the change. These measurements compare local builds, not the live server or a physical phone.

@@ -171,7 +171,11 @@ function submit() {
       requestAnimationFrame(frame)
       return
     }
-    draw(1200)
+    // Give the settled pieces the same proportions on tall and wide screens.
+    const finalCell = Number(canvas.dataset.cell)
+    canvas.width = 1200
+    canvas.height = 900
+    weigh(ctx,cake,cut,finalCell,duel.you.tilt)(1200)
     tally.record(duel.winner)
     const result = splits(duel)
     for (const who of ['you','host'] as const) {
@@ -195,7 +199,7 @@ function submit() {
         pen.stroke()
       }
     }
-    get('scores').setAttribute('aria-label',tallyText(tally.score))
+    get('wins').setAttribute('aria-label','Wins this visit. '+tallyText(tally.score))
     get('call').textContent = win?'YOU WIN':loss?'HOST WINS':'DEAD HEAT'
     get('line').textContent = (duel.winner ? duel.verdict : 'Same distance from half.') + result.note
     get('host').textContent = win?'I demand a recount.':loss?'Told you.':'Beginner’s luck.'
@@ -243,8 +247,9 @@ const enter = get('enter')
 const mark = get('wordmark')
 const scales = get('balance')
 const label = get('tagline')
-const cast = get('studio')
+
 const travel = () => Math.max(0,opening.offsetHeight-board.offsetHeight)
+const revealEnd = () => travel()*.71
 const clamp = (x:number) => Math.min(1,Math.max(0,x))
 const ease = (x:number) => x*x*(3-2*x)
 let pending = false
@@ -254,15 +259,13 @@ function depth() {
   const wide = innerWidth >= 720
   const h = board.offsetHeight, w = board.offsetWidth
   const length = travel()
-  const progress = !length || !playing ? 1 : clamp(scrollY/(length*.71))
+  const progress = !length || !playing ? 1 : clamp(scrollY/revealEnd())
   const p = ease(progress), intro = 1-p
   const y = motion.matches || !wide ? 0 : Math.min(Math.max(0,scrollY-length),h)
-  const head = cast.clientHeight
-  const headerWidth = Math.min(w,head*2.4)
-  const targetWidth = wide ? Math.min(w*.225,h*.33)*(studio.done ? .4 : 1) : headerWidth*.37
-  const targetTop = wide ? h*.026 : head*.135
+  const targetWidth = Math.min(w*.225,h*.33)*(studio.done ? .4 : 1)
+  const targetTop = h*.026
   const size = mark.offsetWidth || 1
-  const start = wide ? h*.33-size*.315 : (head+h*.68-size*.63)/2
+  const start = h*.33-size*.315
   const arriving = progress<1
   const title = get('demo-title')
   const opacity = ease(clamp((progress-.65)/.35))
@@ -274,14 +277,13 @@ function depth() {
   board.dataset.shot = arriving ? 'intro' : 'play'
   enter.hidden = progress>=.5
   enter.style.opacity = String(clamp(1-progress*2))
-  mark.style.translate = (wide ? 0 : -headerWidth*.02*p)+'px '+(start*intro+targetTop*p)+'px'
+  mark.style.translate = '0 '+(start*intro+targetTop*p)+'px'
   mark.style.transform = 'translateX(-50%) scale('+(intro+targetWidth/size*p)+')'
   get('demo').querySelector<HTMLElement>('.brand')!.style.translate = '0 '+h*.25*intro+'px'
   label.style.translate = '0 '+(wide ? (start+size*.63+h*.025-h*.24)*intro : 0)+'px'
   label.style.transform = 'translateX(-50%) scale('+(1+(wide ? .26 : 0)*intro)+')'
   label.style.opacity = String(wide ? 1-.16*p : clamp(1-progress*2))
   studio.frame(intro)
-  get('episode').style.opacity = String(clamp(1-progress*3))
   room.style.transform = 'translateX(-50%) scale('+(1+.11*intro)+')'
   room.style.translate = '0 '+Math.round(y*.32)+'px'
   crowd.style.translate = '0 '+Math.round(-Math.min(y*.17,h*.11)-h*.052*intro)+'px'
@@ -289,6 +291,7 @@ function depth() {
     element.style.opacity = String(opacity)
     element.style.translate = '0 '+(1-opacity)*h*.06+'px'
   }
+  if (arriving) hint.style.opacity = '0'
   canvas.style.opacity = String(rise)
   canvas.style.translate = '0 '+(1-rise)*h*.59+'px'
   scales.style.translate = '0 '+(1-ease(clamp((progress-.09)/.54)))*h*.64+'px'
@@ -301,19 +304,35 @@ function scheduleDepth() {
   if (!pending) requestAnimationFrame(depth)
   pending = true
 }
-function showGame() {
-  scrollTo(0,Math.ceil(travel()*.8))
+let settleTimer = 0
+function showGame(animate = false) {
+  clearTimeout(settleTimer)
+  scrollTo({top:Math.ceil(travel()*.8), behavior:animate && !motion.matches ? 'smooth' : 'instant'})
   depth()
 }
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#demo"]')) {
   link.onclick = event => {
     event.preventDefault()
-    showGame()
+    showGame(link===enter && event.detail!==0)
     if (event.detail===0) (playing ? canvas : again).focus({preventScroll:true})
   }
 }
-addEventListener('scroll',scheduleDepth,{passive:true})
-addEventListener('resize',scheduleDepth)
+// Settle only inside the reveal, never pull a reader back from the sections below.
+function onScroll() {
+  scheduleDepth()
+  clearTimeout(settleTimer)
+  if (playing && scrollY>0 && scrollY<revealEnd()) {
+    settleTimer = window.setTimeout(() => {
+      const finish = revealEnd()
+      if (playing && scrollY>=finish/2 && scrollY<finish) showGame(true)
+    },160)
+  }
+}
+board.addEventListener('click', event => {
+  if (board.classList.contains('opening') && !(event.target as Element).closest('a')) showGame(true)
+})
+addEventListener('scroll',onScroll,{passive:true})
+addEventListener('resize',onScroll)
 motion.addEventListener('change',scheduleDepth)
 new ResizeObserver(scheduleDepth).observe(board)
 if (location.hash==='#demo') showGame()
