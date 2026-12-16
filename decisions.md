@@ -307,6 +307,10 @@ The landing is a painted studio with a code-drawn task. Painted layers including
 brand images and studio are exempt from the 16-color limit. Keep Jersey 10 for headings and
 numerals. Presenter in code is HOST here because he competes. Props belong to their game.
 Only the loser wears the cap. The D in the logo is the brand exception.
-- Preserve full registration and bake the phone loser into a second small composite so phones never fetch cast layers. Retire the poster with its last use in P4.
+- Preserve full registration and pack the phone loser, eyebrow and gavel into the same flat header file so phones never fetch cast layers. Retire the poster with its last use in P4.
 - Use one responsive studio canvas and a separate cake canvas. Vendor the game painting and geometry with local imports so the scored mask drives the picture offline.
 - Roll the opponent once at cake creation. Keep the existing bands and reduce excellent rolls to 12 percent. Benchmark floor midpoint, nearest halfway and offsets toward midpoint.
+
+- Use complementary tenths computed from the smaller share. Keep exact comparisons and explain apparent ties before rounding.
+- Keep the tallies in memory, switching to figures after fifteen on either side to avoid growing the result.
+- Collapse the header only at the verdict. The phone crop keeps the entire face and D visible.

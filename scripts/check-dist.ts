@@ -10,12 +10,8 @@
  *    CSS must be a var(--c-...) token, `transparent` or `currentColor`. JS may only contain hex
  *    colors that are palette colors (the palette data itself), and no rgb()/hsl() colors.
  *    No inline style attributes in HTML (the CSP would block them anyway).
- * 3. Images: every pixel of the favicon and the touch icon is in the default palette, fully opaque
- *    or fully transparent. The one exception is the social preview, a painted cover: it must be
- *    byte for byte the committed assets/social/cover-1200x630.png (1200 x 630, no metadata chunks).
- *    og:image on every page points at a file of the build with the declared size and an alt text.
- * 3b. The poster (painted): its AVIF and JPEG files must be byte for byte the committed ones,
- *    each within its budget; no other photo or painting ships.
+ *    The landing canvas entry and its painted backdrop are exempt.
+ * 3. Compare studio images and icons with the committed SHA-256 manifest and check the social PNG.
  * 4. Only the site's own file types; nothing from docs/reference/.
  * 5. The imported cast (Host and Judge) is in the bundle, built from the committed role grids.
  * Rendered colors per palette are checked in a real browser by scripts/verify-browser.mjs.

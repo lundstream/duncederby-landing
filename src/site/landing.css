@@ -12,6 +12,7 @@ body { background: #051719 }
   text-shadow: 0 2px 3px var(--c-outline);
 }
 #demo > * { position: absolute; left: 50%; transform: translateX(-50%) }
+#demo canvas { image-rendering:auto }
 #studio { width: 100%; height: 100%; top: 0 }
 .brand { top: 6%; font-size: 2em; color: var(--c-primary) }
 .painted .brand { visibility: hidden }
@@ -19,7 +20,7 @@ body { background: #051719 }
 #demo-title { top: 29%; font: inherit; font-size: min(5.9svh,4.6vw); width: 100%; text-shadow: 0 3px var(--c-danger),0 5px var(--c-outline) }
 #demo-title::before, #demo-title::after { content: '✦'; font: 45% sans-serif; color: var(--c-primary); vertical-align: middle; margin: 0 .7em }
 #cake { top: 36%; width: min(42vw,59svh); height: min(40vw,54svh); touch-action: none; cursor: crosshair }
-#hint { top: 91%; width: 100% }
+#hint { top: 90%; width: 100% }
 #how { bottom: 1%; font-size: max(18px,.78em); width: min(95%,480px); z-index: 3 }
 #how[open] { background: var(--c-bg); padding: 16px; border: 2px solid var(--c-paper) }
 summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px }

@@ -5,6 +5,17 @@ import { mountGrid } from '../profile/sprite-view.ts'
 import { initTheme } from '../profile/theme.ts'
 import { GAME_ICONS, isGameIconId } from './game-icons.ts'
 import { Studio } from './studio.ts'
+import { generateCake } from '../half-baked/cake.ts'
+import { drawPaintedCake } from '../half-baked/painted-cake.ts'
+import { cakeTransform, plateRadii } from '../half-baked/painted-geometry.ts'
+import { opponent } from './opponent.ts'
+import { hostBrag } from '../half-baked/host.ts'
+import { splitAt } from '../half-baked/cake.ts'
+import { judgeCut } from '../half-baked/scoring.ts'
+import { judgeDuel } from '../half-baked/duel.ts'
+import { weigh } from './balance.ts'
+import { Tally, tallyStrokes, tallyText, showsFigures } from './tally.ts'
+import { splits } from './splits.ts'
 
 initTheme()
 for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) {
@@ -17,9 +28,6 @@ const studio = new Studio(get('studio') as HTMLCanvasElement)
 studio.draw()
 
 
-import { generateCake } from '../half-baked/cake.ts'
-import { drawPaintedCake } from '../half-baked/painted-cake.ts'
-import { cakeTransform, plateRadii } from '../half-baked/painted-geometry.ts'
 
 const seeds = new URLSearchParams(location.search).get('cake')?.split(',').map(Number).filter(Number.isSafeInteger) ?? []
 const next = () => generateCake(seeds.shift() ?? crypto.getRandomValues(new Uint32Array(1))[0]!)
@@ -31,8 +39,13 @@ function paint() {
   const box = canvas.getBoundingClientRect()
   const {a,b} = plateRadii(cake)
   const cell = Math.max(1,Math.floor(Math.min(box.width/(2*a+5),box.height/(2*b+9))*3))
-  const w = canvas.width = Math.round(box.width*3)
-  const h = canvas.height = Math.round(box.height*3)
+  const w = Math.round(box.width*3), h = Math.round(box.height*3)
+  if (canvas.width!==w || canvas.height!==h) {
+    canvas.width = w
+    canvas.height = h
+  }
+  ctx.clearRect(0,0,w,h)
+  ctx.setLineDash([])
   const t = cakeTransform(cake,w/2,h/2,cell)
   Object.assign(canvas.dataset,{seed:cake.seed,cell,cols:cake.width,rows:cake.height,ox:t.ox})
   drawPaintedCake(ctx,cake,t)
@@ -73,11 +86,6 @@ function paint() {
 }
 new ResizeObserver(paint).observe(canvas)
 
-import { opponent } from './opponent.ts'
-import { hostBrag } from '../half-baked/host.ts'
-import { splitAt } from '../half-baked/cake.ts'
-import { judgeCut } from '../half-baked/scoring.ts'
-import { judgeDuel } from '../half-baked/duel.ts'
 
 let host = opponent(cake)
 let cut = 0
@@ -103,7 +111,10 @@ canvas.onpointerdown = e => {
   canvas.setPointerCapture(pointer)
   point(e)
 }
-canvas.onpointermove = canvas.onpointerenter = e => {
+canvas.onpointerenter = e => {
+  if (playing && e.pointerType==='mouse' && (e.movementX || e.movementY)) point(e)
+}
+canvas.onpointermove = e => {
   if (playing && e.isPrimary && (pointer===e.pointerId || e.pointerType==='mouse')) point(e)
 }
 canvas.onpointerup = e => {
@@ -132,9 +143,6 @@ canvas.onkeydown = e => {
   }
 }
 
-import { weigh } from './balance.ts'
-import { Tally, tallyStrokes, tallyText, showsFigures } from './tally.ts'
-import { splits } from './splits.ts'
 
 const tally = new Tally()
 const again = get('again')
@@ -142,10 +150,11 @@ const board = get('demo')
 function submit() {
   playing = false
   canvas.tabIndex = -1
+  ;(get('how') as HTMLDetailsElement).open = false
   const {left,right} = splitAt(cake,cut)
   const duel = judgeDuel(judgeCut(left,right),host.result)
   const win = duel.winner==='you', loss = duel.winner==='host'
-  hint.textContent = 'Solid line: you. Dashed line: Host.'
+  hint.textContent = cut===host.cut ? 'You picked the same line.' : 'Solid line is yours. Dashes are his.'
   studio.presenter = 'nervous'
   studio.raised = [duel.you,duel.host].some(r=>Math.max(r.left,r.right)*5>r.total*4)
   studio.draw()
@@ -209,6 +218,7 @@ again.onclick = () => {
   playing = true
   canvas.tabIndex = 0
   studio.presenter = 'smug'
+  ;(get('how') as HTMLDetailsElement).open = false
   studio.done = studio.raised = studio.frozen = false
   delete board.dataset.winner
   board.classList.remove('done')

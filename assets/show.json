@@ -226,51 +226,27 @@
     },
     "header-480.avif": {
       "width": 480,
-      "height": 200,
-      "bytes": 13712,
-      "sha256": "3f1ed57736d427082cc39ae7102cd13633b74a0579e43f84f8b8e4961fb6e2db"
+      "height": 400,
+      "bytes": 25225,
+      "sha256": "2e20db0fc5738440d5ff5e0eac6d8bfb241464084f784aef273e3b9cf0eb8852"
     },
     "header-480.webp": {
       "width": 480,
-      "height": 200,
-      "bytes": 23298,
-      "sha256": "a7f313a884deef015a9a007ecc5b1a79a2e7b4377034803e3a7b0923767c22c0"
-    },
-    "lost-480.avif": {
-      "width": 480,
-      "height": 200,
-      "bytes": 13734,
-      "sha256": "e4345c46daf6cb6c6412b6f8e99e8829e6d555ae10ff6a063a879e36d5c031dd"
-    },
-    "lost-480.webp": {
-      "width": 480,
-      "height": 200,
-      "bytes": 23574,
-      "sha256": "61b86ea5bf7d467a69d0f8ad36b40fab13648bd8811769117a4915d1d236724a"
+      "height": 400,
+      "bytes": 41502,
+      "sha256": "3af2df1a9f03f864cc033e734113efb28dd82ddae93e64151250a35318667713"
     },
     "header-960.avif": {
       "width": 960,
-      "height": 400,
-      "bytes": 37751,
-      "sha256": "671820adb57e1c58884c88b14432eeeacc29f5502a43b662c55bfdde04c0d2a5"
+      "height": 800,
+      "bytes": 69388,
+      "sha256": "e96c47423bb9d90f4b3261418dcf84ff328ef5fd78b6181c547543aad08f9b9b"
     },
     "header-960.webp": {
       "width": 960,
-      "height": 400,
-      "bytes": 65612,
-      "sha256": "dd29a762020985205f82d14f0264420ed45607afd589e5509e0aefba66ebc216"
-    },
-    "lost-960.avif": {
-      "width": 960,
-      "height": 400,
-      "bytes": 37862,
-      "sha256": "302dd29ae0dd3224fd1c07668fe05249545357e80747513b4467715c0493eec6"
-    },
-    "lost-960.webp": {
-      "width": 960,
-      "height": 400,
-      "bytes": 66022,
-      "sha256": "333bb04692966a4535d232b38c085ee305d1c0b76158ec641aa106d352aa04bb"
+      "height": 800,
+      "bytes": 118082,
+      "sha256": "d60638fe40587d722b558b20c0c87cd64f4fd885e88fa354277ceb6774ce7e1d"
     },
     "favicon.ico": {
       "width": 64,

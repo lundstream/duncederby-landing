@@ -184,3 +184,32 @@ margins), `landing-360-top.png` and `landing-1366-top.png` (the top before the c
 - **Tablets.** 768 x 1024 (the tall layout at 3x) was looked at only during the work.
 - **A real stream.** The capture view is pixel-exact, but no capture through streaming software was
   judged.
+
+## Painted landing, local production build
+
+Seed 4, DPR 1, CSS mask and cold Resource Timing bytes including navigation, cache cleared per size.
+
+| Viewport | Original | Painted | Bytes |
+|---|---|---|---|
+| 1920x1080 | 303x240 | 471.3x373.3 | 471668 |
+| 1366x768 | 202x160 | 336.7x266.7 | 471668 |
+| 1280x720 | 202x160 | 303x240 | 471668 |
+| 360x800 | 202x160 | 269.3x213.3 | 83052 |
+| 360x640 | 202x160 | 235.7x186.7 | 83052 |
+
+At DPR 2, 360x700, one flattened header and 127215 bytes. Captures under .verify/painted-landing.
+The browser pass exercises normal and reduced motion, inputs, tally, reload, WebP fallback,
+blocked art and a width sweep. A separate touch run won ten successive seeds 1 through 10
+with best cuts. Local Chromium emulation only. No physical devices or deployment tested.
+A clean index export used the installed dependencies and no reference files. Two optional
+sprite source comparisons skip there and pass in the original checkout.
+
+Seeds 1 through 10000 in scripts/simulate.mjs. Counts are visitor wins, draws, losses.
+
+| Strategy | Original | Painted |
+|---|---|---|
+| Midpoint | 2778 / 595 / 6627 | 2908 / 609 / 6483 |
+| Halfway | 5905 / 887 / 3208 | 6114 / 909 / 2977 |
+| Two columns | 6419 / 953 / 2628 | 6642 / 983 / 2375 |
+| Four columns | 2686 / 994 / 6320 | 2815 / 1013 / 6172 |
+| Best | 8896 / 1104 / 0 | 9121 / 879 / 0 |

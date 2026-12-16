@@ -122,8 +122,9 @@ Pushed 88aeda7 on approval and played ten cakes on the public site first (record
 - P2 done. Painted direction recorded.
 - P3 done. Pass the approved PNG directory to python scripts/paint.py.
 - P4 done. Studio, registered viewfinder and board, retired poster.
-- P5 implemented. Compare both profiles with node --experimental-strip-types scripts/simulate.mjs.
+- P5 done. Compare both profiles with node --experimental-strip-types scripts/simulate.mjs.
 - P6 done. 10,000 seeds, halfway 61.14% wins vs 59.05%, midpoint 64.83% losses vs 66.27%.
 - P7 done. Modes remain unlinked, invitation unchanged.
 - P8 done. Checked touch and reduced motion at 360x640.
 - P9 done. Link preview, plain board and format fallback.
+- P10 done locally. 1118 tests, build, distribution audit, painted browser assertions and 24 profile and route checks passed. Awaiting review.

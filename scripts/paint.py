@@ -37,16 +37,16 @@ def export(name, image):
         record('files', path, image)
 
 
-def compose(width, height, lost=False):
+def compose(width, height, lost=False, raised=False):
     image = ImageOps.fit(master('studio'), (width, height))
     def layer(name, x, y, w):
         image.alpha_composite(size(master(name), round(width*w)), (round(width*x), round(height*y)))
     layer('presenter-defeated' if lost else 'presenter-smug', -.025, .24 if lost else .065, .403)
     if lost:
         layer('cap-d', .067, .004, .09)
-    layer('judge-unimpressed', .638, .085, .4)
-    layer('logo', .295, .115, .41)
-    layer('audience', 0, .54, 1)
+    layer('judge-raised' if raised else 'judge-unimpressed', .638, .085, .4)
+    layer('logo', .295, .135, .37)
+    layer('audience', 0, .43, 1)
     return image.convert('RGB')
 
 
@@ -57,8 +57,16 @@ for name, width in [('studio', 1942), ('foreground', 1920), ('gavel', 206),
                     ('presenter-defeated', 820)]:
     export(name, size(master(name), width))
 for width in [480, 960]:
-    export('header-' + str(width), compose(width, width*5//12))
-    export('lost-' + str(width), compose(width, width*5//12, True))
+    # One request: flat header, two precomposed replacement crops and a grip-registered gavel.
+    h = width*5//12
+    sheet = Image.new('RGBA', (width, h*2))
+    sheet.paste(compose(width, h), (0, 0))
+    left = width*34//100
+    right = width*65//100
+    sheet.paste(compose(width, h, True).crop((0, 0, left, h)), (0, h))
+    sheet.paste(compose(width, h, raised=True).crop((right, 0, width, h)), (right, h))
+    sheet.paste(size(master('gavel'), width//8), (width//2, h))
+    export('header-' + str(width), sheet)
 size(master('mark'), 180).save(out/'apple-touch-icon.png')
 icons = [master('favicon-' + str(n)) for n in (16, 32, 64)]
 # Embed each approved size unchanged.
