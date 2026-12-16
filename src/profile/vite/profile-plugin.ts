@@ -49,6 +49,7 @@ export function profilePlugin(options: ProfilePluginOptions = {}): Plugin {
     const social = options.socialImage
     const images = buildBrandImages(loadSpriteOverrides(root).grids, { social: !social })
     if (social) {
+      for (const image of images) image.data = readFileSync(resolve(root, 'public/show', image.fileName))
       const file = resolve(root, social.source)
       if (!existsSync(file)) throw new Error(`The social image ${social.source} is missing`)
       images.push({ fileName: social.fileName, contentType: 'image/png', data: readFileSync(file) })

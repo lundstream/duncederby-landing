@@ -1,0 +1,76 @@
+"""Offline only. Run python scripts/paint.py <directory of approved PNGs>."""
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+from PIL import Image, ImageOps
+
+source = Path(sys.argv[1])
+out = Path('public/show')
+out.mkdir(parents=True, exist_ok=True)
+manifest = {'masters': {}, 'files': {}, 'grip': [244, 287]}
+
+
+def record(group, path, image):
+    data = path.read_bytes()
+    manifest[group][path.name] = dict(width=image.width, height=image.height,
+                                      bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+
+
+def master(name):
+    path = source / (name + '.png')
+    image = Image.open(path).convert('RGBA')
+    record('masters', path, image)
+    return image
+
+
+def size(image, width):
+    assert width <= image.width
+    return image.resize((width, round(image.height * width / image.width)), Image.Resampling.LANCZOS)
+
+
+def export(name, image):
+    for fmt, quality in [('avif', 52), ('webp', 74)]:
+        path = out / (name + '.' + fmt)
+        image.save(path, quality=quality)
+        record('files', path, image)
+
+
+def compose(width, height, lost=False):
+    image = ImageOps.fit(master('studio'), (width, height))
+    def layer(name, x, y, w):
+        image.alpha_composite(size(master(name), round(width*w)), (round(width*x), round(height*y)))
+    layer('presenter-defeated' if lost else 'presenter-smug', -.025, .24 if lost else .065, .403)
+    if lost:
+        layer('cap-d', .067, .004, .09)
+    layer('judge-unimpressed', .638, .085, .4)
+    layer('logo', .295, .115, .41)
+    layer('audience', 0, .54, 1)
+    return image.convert('RGB')
+
+
+for name, width in [('studio', 1942), ('foreground', 1920), ('gavel', 206),
+                    ('logo', 640), ('cap-d', 220), ('mark', 180),
+                    ('judge-unimpressed', 820), ('judge-raised', 820),
+                    ('presenter-smug', 820), ('presenter-nervous', 820),
+                    ('presenter-defeated', 820)]:
+    export(name, size(master(name), width))
+for width in [480, 960]:
+    export('header-' + str(width), compose(width, width*5//12))
+    export('lost-' + str(width), compose(width, width*5//12, True))
+size(master('mark'), 180).save(out/'apple-touch-icon.png')
+icons = [master('favicon-' + str(n)) for n in (16, 32, 64)]
+# Embed each approved size unchanged.
+data = b''
+directory = struct.pack('<HHH', 0, 1, len(icons))
+for icon in icons:
+    n = icon.width
+    png = (source / f'favicon-{n}.png').read_bytes()
+    directory += struct.pack('<BBBBHHII', n, n, 0, 0, 1, 32, len(png), 54 + len(data))
+    data += png
+(out/'favicon.ico').write_bytes(directory + data)
+for name in ['favicon.ico', 'apple-touch-icon.png']:
+    record('files', out/name, Image.open(out/name))
+Path('assets/show.json').write_text(json.dumps(manifest, indent=2) + '\n')
+

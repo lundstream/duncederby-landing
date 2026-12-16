@@ -307,3 +307,4 @@ The landing is a painted studio with a code-drawn task. Painted layers including
 brand images and studio are exempt from the 16-color limit. Keep Jersey 10 for headings and
 numerals. Presenter in code is HOST here because he competes. Props belong to their game.
 Only the loser wears the cap. The D in the logo is the brand exception.
+- Preserve full registration and bake the phone loser into a second small composite so phones never fetch cast layers. Retire the poster with its last use in P4.

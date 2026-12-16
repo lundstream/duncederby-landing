@@ -1,0 +1,292 @@
+{
+  "masters": {
+    "studio.png": {
+      "width": 1942,
+      "height": 809,
+      "bytes": 2080765,
+      "sha256": "ee20d03783ed39e1e95ca7f77e849cf0e5258fe089f045b21292f3b0e75c7246"
+    },
+    "foreground.png": {
+      "width": 2172,
+      "height": 724,
+      "bytes": 1014394,
+      "sha256": "8dc552694c156ac4c8a7b7684ead6764117dc2515cbcfc510e1be33c51046111"
+    },
+    "gavel.png": {
+      "width": 330,
+      "height": 305,
+      "bytes": 108733,
+      "sha256": "d5e356ec44eca7c876effc34e0aa9d19ea357310463fd70225c626d506dcdc40"
+    },
+    "logo.png": {
+      "width": 1654,
+      "height": 1042,
+      "bytes": 2110870,
+      "sha256": "bcc018c5f3057c08532b49cdc1b13080187141d5daaefd8f5f6a2cc1669f74bd"
+    },
+    "cap-d.png": {
+      "width": 1024,
+      "height": 1536,
+      "bytes": 2398241,
+      "sha256": "fae697d69ecfb7e403944786d85055d89ff7083fac5a64360581cb2a5fb26b31"
+    },
+    "mark.png": {
+      "width": 1536,
+      "height": 1536,
+      "bytes": 1847417,
+      "sha256": "c7d89c300ef1ac4b17a0e2f73ac13d49ab5e6e2054b5f3a6fb1f77863ca3ddef"
+    },
+    "judge-unimpressed.png": {
+      "width": 1254,
+      "height": 1254,
+      "bytes": 2075444,
+      "sha256": "7bb148ed2158235647851cf5ce151ea6ba2cb42a854117f47b644f8b990b5239"
+    },
+    "judge-raised.png": {
+      "width": 1254,
+      "height": 1254,
+      "bytes": 2066787,
+      "sha256": "d1dd6676c8ed0805621272ebc578b217329c84ec59ac048ee7556525c70c64b8"
+    },
+    "presenter-smug.png": {
+      "width": 887,
+      "height": 887,
+      "bytes": 777628,
+      "sha256": "1998728033b34f6ad86c2ee1c5be3fb91d1a48a5dac3a2401b8faaf1ffaf1923"
+    },
+    "presenter-nervous.png": {
+      "width": 887,
+      "height": 887,
+      "bytes": 770439,
+      "sha256": "955948c3d93ea7574c25519a8c0ef2006258eeb6526e5d2e1442179eec81d2b9"
+    },
+    "presenter-defeated.png": {
+      "width": 887,
+      "height": 887,
+      "bytes": 776385,
+      "sha256": "6206ecc5ff18ae252dd2dc40e15a8a2da9fb0db4865613d0280f7a7b0f8eb612"
+    },
+    "audience.png": {
+      "width": 2172,
+      "height": 724,
+      "bytes": 739987,
+      "sha256": "55d7e1203ab088d0fbab9d301db7ac374638b6159cfa9bf5491a3fffe8593b3a"
+    },
+    "favicon-16.png": {
+      "width": 16,
+      "height": 16,
+      "bytes": 1079,
+      "sha256": "2e25295bc502d13ff59606e1313cd51ab0cd4a976e600a58adab406e502140e8"
+    },
+    "favicon-32.png": {
+      "width": 32,
+      "height": 32,
+      "bytes": 2252,
+      "sha256": "a85d252051de3a1b79bfb87e15f40efba51f0cbd2a329f7b75b73265bfee06b4"
+    },
+    "favicon-64.png": {
+      "width": 64,
+      "height": 64,
+      "bytes": 6085,
+      "sha256": "d9a0a8de36656ebd6c9757073346aee70fdfd6945e3c7c55bdb255c1bb219a79"
+    }
+  },
+  "files": {
+    "studio.avif": {
+      "width": 1942,
+      "height": 809,
+      "bytes": 80786,
+      "sha256": "7e70b369745648b26b24585c2af4859027907906042063271b3f7b162afca45b"
+    },
+    "studio.webp": {
+      "width": 1942,
+      "height": 809,
+      "bytes": 131754,
+      "sha256": "126a92ef89fda9773dbaae1e26d2c048ef847d558e2356a34456101bfa64ede6"
+    },
+    "foreground.avif": {
+      "width": 1920,
+      "height": 640,
+      "bytes": 49237,
+      "sha256": "7a1310db2377467bee4cd02f720f61aa4da85f4d114ab9b135bd190e5d65d30a"
+    },
+    "foreground.webp": {
+      "width": 1920,
+      "height": 640,
+      "bytes": 131670,
+      "sha256": "f5b13b66b6f5e72c67b2b3caa4344eefda761d8cf2c2e8748f2c81fa06e104eb"
+    },
+    "gavel.avif": {
+      "width": 206,
+      "height": 190,
+      "bytes": 5204,
+      "sha256": "cbf61409847fcfdd669a873cdb33cfee044fc2cb520808bbdcfbc08cc59a6228"
+    },
+    "gavel.webp": {
+      "width": 206,
+      "height": 190,
+      "bytes": 10842,
+      "sha256": "1181c78490ceb764458310591f0b83637673e06375facb661e79b8f5e9acb235"
+    },
+    "logo.avif": {
+      "width": 640,
+      "height": 403,
+      "bytes": 17107,
+      "sha256": "bb77a1280447a40b6bd3ff8b60a20fafd7ca5c25b655d82787670227d8450f43"
+    },
+    "logo.webp": {
+      "width": 640,
+      "height": 403,
+      "bytes": 47368,
+      "sha256": "1e95e6c41cfd60d38d8f179cc393712262a02e55618ded557e8ae88d6bdf3948"
+    },
+    "cap-d.avif": {
+      "width": 220,
+      "height": 330,
+      "bytes": 6263,
+      "sha256": "e9a918ab99e403183e7b2f21c8a501e236495d264f3f57451ebd5f8c45420857"
+    },
+    "cap-d.webp": {
+      "width": 220,
+      "height": 330,
+      "bytes": 13562,
+      "sha256": "485903341af75f6f7fdd3cdfd7263085db6ebd103b7cdee7f3da5b93f085e8fa"
+    },
+    "mark.avif": {
+      "width": 180,
+      "height": 180,
+      "bytes": 3132,
+      "sha256": "24ae05aa1370f4d1a7aadea7188533d7a6ef7fa5ff78ad3e27b7f276c5bd9fa0"
+    },
+    "mark.webp": {
+      "width": 180,
+      "height": 180,
+      "bytes": 6336,
+      "sha256": "7bd6154e55dd83351724aee4803952f8fbf0d2d4fb6a8db52a8082fbe3498fa8"
+    },
+    "judge-unimpressed.avif": {
+      "width": 820,
+      "height": 820,
+      "bytes": 52437,
+      "sha256": "0649ed0848cc20bf2adaf1fbf70740dbda6e41f5ccd0b55e50479c607cb9b1d3"
+    },
+    "judge-unimpressed.webp": {
+      "width": 820,
+      "height": 820,
+      "bytes": 121130,
+      "sha256": "130ef92dd3eb59d7741f9f66aa3555bb1dbecd173c8290375623aea167fa93d3"
+    },
+    "judge-raised.avif": {
+      "width": 820,
+      "height": 820,
+      "bytes": 52123,
+      "sha256": "3cb46adc53cef1a922419e04205f7e21ea89df93fff230c798367cd56f603ff1"
+    },
+    "judge-raised.webp": {
+      "width": 820,
+      "height": 820,
+      "bytes": 121280,
+      "sha256": "44ea54926b2899a55764920dd052f1f7a0c92af6ece5c59c516e75f0fbd996f1"
+    },
+    "presenter-smug.avif": {
+      "width": 820,
+      "height": 820,
+      "bytes": 49512,
+      "sha256": "4963800559be437637e0bd398fbc84f73872f3828141cf53491ebbf9d043216f"
+    },
+    "presenter-smug.webp": {
+      "width": 820,
+      "height": 820,
+      "bytes": 116528,
+      "sha256": "d48267f7ff52c700598c610a46c70f545ab1dbc01c7db04fdcdb77210ce06393"
+    },
+    "presenter-nervous.avif": {
+      "width": 820,
+      "height": 820,
+      "bytes": 49158,
+      "sha256": "e8f47011a8c1c652fa78186bf969629f3b10820e72156698d7c0f25dcfcd9d20"
+    },
+    "presenter-nervous.webp": {
+      "width": 820,
+      "height": 820,
+      "bytes": 115428,
+      "sha256": "0448050130ec0c52b2c4883ec7cbd4e5ba244dd1b93244d8cf9b263ea449c295"
+    },
+    "presenter-defeated.avif": {
+      "width": 820,
+      "height": 820,
+      "bytes": 49314,
+      "sha256": "15e04efc99508a9516c08a990c3933197e5c0c6087b65d36fa845def07e4a327"
+    },
+    "presenter-defeated.webp": {
+      "width": 820,
+      "height": 820,
+      "bytes": 116076,
+      "sha256": "79c0e9ee78a2321548c4dd971ed71e13dc9d3282e052bf4c9c2952216713deef"
+    },
+    "header-480.avif": {
+      "width": 480,
+      "height": 200,
+      "bytes": 13712,
+      "sha256": "3f1ed57736d427082cc39ae7102cd13633b74a0579e43f84f8b8e4961fb6e2db"
+    },
+    "header-480.webp": {
+      "width": 480,
+      "height": 200,
+      "bytes": 23298,
+      "sha256": "a7f313a884deef015a9a007ecc5b1a79a2e7b4377034803e3a7b0923767c22c0"
+    },
+    "lost-480.avif": {
+      "width": 480,
+      "height": 200,
+      "bytes": 13734,
+      "sha256": "e4345c46daf6cb6c6412b6f8e99e8829e6d555ae10ff6a063a879e36d5c031dd"
+    },
+    "lost-480.webp": {
+      "width": 480,
+      "height": 200,
+      "bytes": 23574,
+      "sha256": "61b86ea5bf7d467a69d0f8ad36b40fab13648bd8811769117a4915d1d236724a"
+    },
+    "header-960.avif": {
+      "width": 960,
+      "height": 400,
+      "bytes": 37751,
+      "sha256": "671820adb57e1c58884c88b14432eeeacc29f5502a43b662c55bfdde04c0d2a5"
+    },
+    "header-960.webp": {
+      "width": 960,
+      "height": 400,
+      "bytes": 65612,
+      "sha256": "dd29a762020985205f82d14f0264420ed45607afd589e5509e0aefba66ebc216"
+    },
+    "lost-960.avif": {
+      "width": 960,
+      "height": 400,
+      "bytes": 37862,
+      "sha256": "302dd29ae0dd3224fd1c07668fe05249545357e80747513b4467715c0493eec6"
+    },
+    "lost-960.webp": {
+      "width": 960,
+      "height": 400,
+      "bytes": 66022,
+      "sha256": "333bb04692966a4535d232b38c085ee305d1c0b76158ec641aa106d352aa04bb"
+    },
+    "favicon.ico": {
+      "width": 64,
+      "height": 64,
+      "bytes": 9470,
+      "sha256": "3e8c976f7e1d5bbbb6f32ab7ef3b156166352365089837680a81266e9b90705a"
+    },
+    "apple-touch-icon.png": {
+      "width": 180,
+      "height": 180,
+      "bytes": 30026,
+      "sha256": "92b2dfc0261e37cabf26ff7911f0ce9717fa0d40d45e42305c059552084c92c1"
+    }
+  },
+  "grip": [
+    244,
+    287
+  ]
+}
