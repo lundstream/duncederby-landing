@@ -42,19 +42,19 @@ export interface HostCut {
 const hostRng = (seed: number) => createRng((seed ^ 0x4057_c0de) >>> 0)
 
 /** The kind of cut the Host makes on a cake, from its seed. */
-export function hostCutKind(seed: number): HostCutKind {
+export function hostCutKind(seed: number, odds = HOST_CUT_ODDS): HostCutKind {
   const roll = hostRng(seed).int(0, 99)
-  if (roll < HOST_CUT_ODDS.excellent) return 'excellent'
-  if (roll < HOST_CUT_ODDS.excellent + HOST_CUT_ODDS.near) return 'near'
+  if (roll < odds.excellent) return 'excellent'
+  if (roll < odds.excellent + odds.near) return 'near'
   return 'miss'
 }
 
 /** The Host's cut on a cake. The same cake always gets the same cut. */
-export function hostCut(cake: Cake): HostCut {
+export function hostCut(cake: Cake, odds = HOST_CUT_ODDS, bands = HOST_CUT_BANDS): HostCut {
   const rng = hostRng(cake.seed)
   rng.int(0, 99) // the kind's roll (hostCutKind)
-  const kind = hostCutKind(cake.seed)
-  const band = HOST_CUT_BANDS[kind]
+  const kind = hostCutKind(cake.seed, odds)
+  const band = bands[kind]
   const candidates: number[] = []
   let nearest = 1
   let nearestGap = Number.POSITIVE_INFINITY

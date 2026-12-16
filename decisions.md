@@ -309,3 +309,4 @@ numerals. Presenter in code is HOST here because he competes. Props belong to th
 Only the loser wears the cap. The D in the logo is the brand exception.
 - Preserve full registration and bake the phone loser into a second small composite so phones never fetch cast layers. Retire the poster with its last use in P4.
 - Use one responsive studio canvas and a separate cake canvas. Vendor the game painting and geometry with local imports so the scored mask drives the picture offline.
+- Roll the opponent once at cake creation. Keep the existing bands and reduce excellent rolls to 12 percent. Benchmark floor midpoint, nearest halfway and offsets toward midpoint.

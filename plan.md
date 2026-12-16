@@ -122,3 +122,4 @@ Pushed 88aeda7 on approval and played ten cakes on the public site first (record
 - P2 done. Painted direction recorded.
 - P3 done. Pass the approved PNG directory to python scripts/paint.py.
 - P4 done. Studio, registered viewfinder and board, retired poster.
+- P5 implemented. Compare both profiles with node --experimental-strip-types scripts/simulate.mjs.
