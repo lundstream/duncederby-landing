@@ -116,3 +116,6 @@ Pushed 88aeda7 on approval and played ten cakes on the public site first (record
 - R1 to R5 have no commits of their own: each was built into the original item named above and
   is part of that item's commit. R6 is recorded in `docs/verification.md`.
 - Open points for a next session are listed under "Not verified" in `docs/verification.md`.
+
+## Painted landing
+- P1 done. 7c65f55, seed 4, DPR 1, Vite preview. Both 360 widths and 1280/1366 show 202 x 160, 1920 shows 303 x 240 CSS px. Cold Resource Timing totals 129579, 128737, 120453, 120453, 120453 bytes at 360x800, 360x640, 1280x720, 1366x768, 1920x1080 respectively. Captures in .verify/painted-landing/.
