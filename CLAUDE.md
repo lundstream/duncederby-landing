@@ -97,3 +97,9 @@ Deploy: Portainer stack from this Git repository, see README.md.
   `docs/graphic-profile.md` current. Commit messages go through a file (`git commit -F`).
 - Never stop inside a work item; finish it or do not start it.
 - Check visual changes in a real browser (`scripts/lib/cdp.mjs`), not only with tests.
+
+## Painted show
+The landing is a painted studio with a code-drawn task. Painted layers including the cake,
+brand images and studio are exempt from the 16-color limit. Keep Jersey 10 for headings and
+numerals. Presenter in code is HOST here because he competes. Props belong to their game.
+Only the loser wears the cap. The D in the logo is the brand exception.

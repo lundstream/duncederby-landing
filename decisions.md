@@ -301,3 +301,9 @@ Every decision that the original brief did not dictate, with a one-line reason. 
 - **The cake motif to the right of the stage is replaced by a loose spiral** (this replaces "a crooked cake with a dashed wrong cut" in the seventh brief). The cake's outline was straight segments and its cut regular dashes, which read as a diagram. The spiral is one chalk line with uneven pressure (a second pixel where it pressed) and dry gaps at irregular places, its turns drifting off centre so no turn sits inside another like a ring. Its partial wipe is the patches' eraser pass (rubbing out most of the line where it pressed, leaving its dust), not a straight-edged band. The arcs on the left keep their look, as the model named in the brief.
 - **The stage's band spans the column to the outer edges of the poster's and the cards' rings.** From 720 px the scene takes the cards' right-hand margin so the stage centres in the band exactly. On a phone narrower than the stage, the stage covers the band and runs edge to edge as before; between 396 and 719 px the stage stays centred on the screen, 2 px right of the column's centre (the cards' shadow sits on the right).
 - **The ledge has no dark underside, and the footer stands at the bottom of the window when the page is shorter.** The underside was a 1-pixel outline row (3 px at 3x) that read as a black strip; below the wood the board's green now shows to the edge.
+
+## Painted show
+The landing is a painted studio with a code-drawn task. Painted layers including the cake,
+brand images and studio are exempt from the 16-color limit. Keep Jersey 10 for headings and
+numerals. Presenter in code is HOST here because he competes. Props belong to their game.
+Only the loser wears the cap. The D in the logo is the brand exception.

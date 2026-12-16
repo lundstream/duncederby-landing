@@ -651,3 +651,9 @@ that is pixel art in the palette. Neither is held to a palette. `check:dist` exe
 files, by their committed bytes (the cover by name, the poster by the hashes in its manifest), and
 the browser check leaves the painting's own box out of its screenshot test; everything else keeps
 the check, the poster's frame, logo, pins and plate included.
+
+## Painted show
+The landing is a painted studio with a code-drawn task. Painted layers including the cake,
+brand images and studio are exempt from the 16-color limit. Keep Jersey 10 for headings and
+numerals. Presenter in code is HOST here because he competes. Props belong to their game.
+Only the loser wears the cap. The D in the logo is the brand exception.
